@@ -1,0 +1,128 @@
+{
+  "id": "4031818",
+  "name": "carbon-trade",
+  "font_family": "iconfont",
+  "css_prefix_text": "icon-",
+  "description": "浙东碳交易",
+  "glyphs": [
+    {
+      "icon_id": "8361849",
+      "name": "学士帽",
+      "font_class": "icon5",
+      "unicode": "e6d0",
+      "unicode_decimal": 59088
+    },
+    {
+      "icon_id": "35202452",
+      "name": "工作台 (2)",
+      "font_class": "icon3",
+      "unicode": "e61b",
+      "unicode_decimal": 58907
+    },
+    {
+      "icon_id": "35204984",
+      "name": "圈",
+      "font_class": "icon6",
+      "unicode": "e61d",
+      "unicode_decimal": 58909
+    },
+    {
+      "icon_id": "35204985",
+      "name": "note",
+      "font_class": "icon4",
+      "unicode": "e61e",
+      "unicode_decimal": 58910
+    },
+    {
+      "icon_id": "35204986",
+      "name": "首页",
+      "font_class": "icon1",
+      "unicode": "e61f",
+      "unicode_decimal": 58911
+    },
+    {
+      "icon_id": "35204987",
+      "name": "身份",
+      "font_class": "icon7",
+      "unicode": "e620",
+      "unicode_decimal": 58912
+    },
+    {
+      "icon_id": "35204988",
+      "name": "搜索",
+      "font_class": "icon2",
+      "unicode": "e621",
+      "unicode_decimal": 58913
+    },
+    {
+      "icon_id": "14151857",
+      "name": "刷新",
+      "font_class": "refresh",
+      "unicode": "e636",
+      "unicode_decimal": 58934
+    },
+    {
+      "icon_id": "1727596",
+      "name": "409折线图-线性",
+      "font_class": "line-chart",
+      "unicode": "e904",
+      "unicode_decimal": 59652
+    },
+    {
+      "icon_id": "1995735",
+      "name": "柱状图",
+      "font_class": "bar-chart",
+      "unicode": "e6cf",
+      "unicode_decimal": 59087
+    },
+    {
+      "icon_id": "26160455",
+      "name": "选择",
+      "font_class": "select",
+      "unicode": "e635",
+      "unicode_decimal": 58933
+    },
+    {
+      "icon_id": "16910640",
+      "name": "足迹",
+      "font_class": "zuji",
+      "unicode": "e693",
+      "unicode_decimal": 59027
+    },
+    {
+      "icon_id": "18005278",
+      "name": "消息通知",
+      "font_class": "bell",
+      "unicode": "e623",
+      "unicode_decimal": 58915
+    },
+    {
+      "icon_id": "1613825",
+      "name": "退出",
+      "font_class": "out",
+      "unicode": "e60d",
+      "unicode_decimal": 58893
+    },
+    {
+      "icon_id": "9512534",
+      "name": "下载",
+      "font_class": "download",
+      "unicode": "e61a",
+      "unicode_decimal": 58906
+    },
+    {
+      "icon_id": "19992248",
+      "name": "保存",
+      "font_class": "save",
+      "unicode": "e80f",
+      "unicode_decimal": 59407
+    },
+    {
+      "icon_id": "20284911",
+      "name": "pie-chart",
+      "font_class": "pie-chart",
+      "unicode": "e7bd",
+      "unicode_decimal": 59325
+    }
+  ]
+}

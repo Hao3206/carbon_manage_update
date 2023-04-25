@@ -1,0 +1,10 @@
+export default {
+  // 测试环境
+  test: '',
+  // 生产
+  production: '',
+  // 本地开发环境
+  location: '',
+  // 开发环境（内网）
+  development: ''
+}

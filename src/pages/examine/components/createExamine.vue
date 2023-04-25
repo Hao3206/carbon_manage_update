@@ -1,0 +1,134 @@
+<template>
+  <el-dialog
+    title="创建碳排核算"
+    v-model="showDialog"
+    width="690px"
+    :modal-append-to-body="true"
+    :append-to-body="true"
+    :close-on-click-modal="false"
+    @close="close"
+  >
+    <div class="c-main">
+      <div class="tips">
+        每个场地每年可发起一次碳排核算，你可以随时编辑当前碳排核算，上报核算数据并申请认证。
+      </div>
+      <el-form ref="formRef" :model="form" :rules="rules" label-position="top">
+        <el-form-item label="年份">
+          <el-date-picker
+            v-model="form.year"
+            type="year"
+            placeholder="请选择年份"
+            :disabled-date="disDate"
+          />
+        </el-form-item>
+        <el-form-item label="年份">
+          <el-input
+            class="mb15"
+            v-for="item in selectOptions"
+            :key="item.value"
+            disabled
+            v-model="item.title"
+            type="year"
+            placeholder=""
+          />
+        </el-form-item>
+        <el-form-item label="行业" prop="industry">
+          <el-cascader
+            class="w280"
+            v-model="form.industry"
+            :options="industryOptions"
+            :props="casprops"
+            @change="industryChange"
+            placeholder="请选择行业"
+          />
+          <!-- {id ,name} -->
+        </el-form-item>
+      </el-form>
+    </div>
+    <template #footer>
+      <span class="dialog-footer">
+        <el-button @click="close()">关 闭</el-button>
+        <el-button type="primary" @click="confirm(formRef)">确 定</el-button>
+      </span>
+    </template>
+  </el-dialog>
+</template>
+<script setup>
+import {
+  defineProps,
+  defineEmits,
+  watch,
+  ref,
+  reactive,
+  getCurrentInstance,
+} from 'vue'
+const props = defineProps({
+  show: {
+    type: Boolean,
+  },
+})
+const { proxy } = getCurrentInstance()
+const emits = defineEmits(['close', 'confirm'])
+const showDialog = ref(false)
+watch(
+  () => props.show,
+  (vlaue) => {
+    showDialog.value = vlaue
+  },
+  { immediate: true }
+)
+
+let formRef = ref(null)
+const form = reactive({
+  year: new Date(), //年份
+  standard: '', //盘查标准
+  industry: '', //行业
+})
+const rules = reactive({
+  standard: { required: true, message: '必填项', trigger: 'blur' },
+  year: { required: true, message: '必填项', trigger: 'blur' },
+})
+const selectOptions = [
+  { value: 1, title: 'ISO14064-1:2018' },
+  { value: 2, title: '纳入全国碳交易边界的核算标准' },
+  { value: 3, title: '企业温室气体排放核算方法与报告指南' },
+  { value: 4, title: '核算指南(北京)' },
+  { value: 5, title: '《温室气体核算体系》(GHG Protocol)' },
+]
+const casprops = {
+  expandTrigger: 'click',
+  value: 'id',
+  label: 'name',
+}
+
+const industryOptions = proxy.constants.industryOptions
+const industryChange = (v) => {
+  console.log(v)
+}
+
+const close = () => {
+  emits('close')
+}
+const confirm = async (formRef) => {
+  await formRef.validate((valid, fields) => {
+    if (valid) {
+      let year = ''
+      if (form.year) {
+        year = new Date(form.year).getFullYear()
+      }
+      // 可以在这里ajax 或者发射到父级ajax
+      // console.log({ ...form, year })
+      emits('confirm', { ...form, year })
+    } else {
+      console.log('error submit!', fields)
+    }
+  })
+}
+const disDate = (d) => {
+  if (d.getFullYear() > 2023) {
+    return true
+  }
+  return false
+}
+</script>
+<style scoped></style>

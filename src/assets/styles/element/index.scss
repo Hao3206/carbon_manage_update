@@ -1,0 +1,28 @@
+// styles/element/index.scss
+/* 只需要重写你需要的即可 */
+@forward 'element-plus/theme-chalk/src/common/var.scss' with (
+  $colors: (
+    'primary': (
+      'base': #1F4B3F,
+    ),
+    "success": (
+      "base": #58B17D,
+    ),
+    "warning": (
+      "base": #f2711c,
+    ),
+    "danger": (
+      "base": #db2828,
+    ),
+    "error": (
+      "base": #db2828,
+    ),
+    "info": (
+      "base": #6F8BF2,
+    ),
+  ),
+);
+
+// 如果只是按需导入，则可以忽略以下内容。
+// 如果你想导入所有样式:
+@use "element-plus/theme-chalk/src/index.scss" as *;

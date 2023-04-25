@@ -1,0 +1,264 @@
+<template>
+  <div>
+    <div class="c-page-title">我的认证</div>
+    <div class="c-container">
+      <div class="c-filters">
+        <div>
+          <el-date-picker v-model="year" type="year" placeholder="选择年份" />
+          <el-select v-model="status" class="ml10" placeholder="选择状态">
+            <el-option
+              v-for="item in statusOptions"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            />
+          </el-select>
+          <el-select v-model="mode" class="ml10" placeholder="选择模式">
+            <el-option
+              v-for="item in modeOptions"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            />
+          </el-select>
+          <el-input
+            v-model="approveName"
+            class="ml10 w280"
+            placeholder="请输入因子库名称"
+            :suffix-icon="Search"
+          />
+        </div>
+        <el-button type="primary" :icon="Plus" @click="newApprove"
+          >新增认证申请</el-button
+        >
+      </div>
+      <div class="c-content">
+        <div class="c-card" v-for="i in 4" :key="i">
+          <div class="header">
+            <div class="left">
+              <div class="icon"></div>
+              <div class="state">
+                <div class="title">碳足迹报告及认证</div>
+                <div>
+                  <el-tag type="success" color="#dbeedf" class="mr20" effect="light" round>
+                    材料已上传
+                  </el-tag>
+                  <el-tag
+                    type="danger"
+                    class="mr20"
+                    color="transparent"
+                    effect="plain"
+                    round
+                  >
+                    待提交
+                  </el-tag>
+                </div>
+              </div>
+            </div>
+            <div class="right">
+              <el-button class="w90 blank-primary" size="large" round>查看</el-button>
+              <el-button
+                class="w90 f20"
+                size="large"
+                :icon="MoreFilled"
+                round
+              ></el-button>
+            </div>
+          </div>
+          <div class="line"></div>
+          <div class="c-list">
+            <div class="ul">
+              <div class="label">企业名</div>
+              <div class="value">能耗宝演示场站</div>
+              <div class="label">行业</div>
+              <div class="value">
+                制造业/橡胶和塑料制品业/橡胶制品业/轮胎制造
+              </div>
+              <div class="label">核查机构</div>
+              <div class="value">广州赛宝认证中心</div>
+              <div class="label">产品名称</div>
+              <div class="value">碳中和碳中和碳中和碳中和</div>
+            </div>
+            <div class="ul">
+              <div class="label">场地名称</div>
+              <div class="value">能耗宝演示场站</div>
+              <div class="label">备注</div>
+              <div class="value">22222</div>
+              <div class="label">核查年份</div>
+              <div class="value">2023</div>
+              <div class="label">最近更新</div>
+              <div class="value">2023.04.05 22:59</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="flex-r">
+        <el-pagination
+          layout="prev, pager, next"
+          hide-on-single-page
+          :total="1000"
+          class="c-page"
+          @prev-click="prev"
+          @next-click="next"
+          @current-change="change"
+        />
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref } from "vue";
+import { Search, Plus, MoreFilled } from "@element-plus/icons-vue";
+import { useRouter } from "vue-router";
+
+const year = ref("");
+
+const status = ref("");
+const statusOptions = [
+  {
+    value: 1,
+    label: "待提交",
+  },
+  {
+    value: 2,
+    label: "待核查",
+  },
+  {
+    value: 3,
+    label: "核查中",
+  },
+  {
+    value: 4,
+    label: "核查退回",
+  },
+  {
+    value: 5,
+    label: "认证成功",
+  },
+];
+
+const mode = ref("");
+const modeOptions = [
+  {
+    value: 1,
+    label: "卡片模式",
+  },
+  {
+    value: 2,
+    label: "简约模式",
+  },
+];
+
+const approveName = ref("");
+const router = useRouter();
+
+function newApprove() {
+  router.push({ name: "approveCreate" });
+}
+function prev(value) {
+  // alert(value);
+}
+function next(value) {
+  // alert(value);
+}
+function change(value) {
+  // alert(value);
+}
+</script>
+
+<style lang="scss" scoped>
+.c-container {
+  padding: 0 24px 30px;
+  background: #ffffff;
+  box-shadow: 0px 0px 8px rgba(63, 133, 107, 0.08);
+  border-radius: 6px;
+  .c-filters {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 30px;
+  }
+}
+.c-content {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding-top: 24px;
+  .c-card {
+    width: calc(50% - 10px);
+    background: url("@/assets/images/approve-card-BR.png") no-repeat 0 0/100%,
+      url("@/assets/images/approve-card-TL.png") no-repeat 0 0/100%;
+    background-color: #f2f8f2;
+    border-radius: 6px;
+    margin-bottom: 24px;
+    .header {
+      display: flex;
+      justify-content: space-between;
+      .left {
+        display: flex;
+        flex: 60% 0 0;
+        .icon {
+          flex: 84px 0 0;
+          height: 85px;
+          margin-left: 22px;
+          margin-top: 28px;
+          background: url("@/assets/images/approve-icon.png") no-repeat 0 0/100%;
+        }
+        .state {
+          margin-left: 34px;
+          .title {
+            padding: 37px 0 12px;
+            font-weight: 400;
+            font-size: 28px;
+            line-height: 39px;
+            color: #1f4b3f;
+          }
+        }
+      }
+      .right {
+        display: flex;
+        align-items: flex-end;
+        padding-right: 34px;
+      }
+    }
+    .c-list {
+      display: flex;
+      justify-content: space-between;
+      padding: 0 30px;
+      .ul:last-child {
+        flex: 40% 0 0;
+      }
+      .label {
+        font-weight: 400;
+        font-size: 14px;
+        line-height: 20px;
+        color: #7d9e88;
+        padding-bottom: 6px;
+      }
+      .value {
+        font-weight: 400;
+        font-size: 14px;
+        line-height: 20px;
+        color: #000000;
+        padding-bottom: 15px;
+      }
+    }
+  }
+  .line {
+    margin: 24px 30px 20px;
+    height: 0px;
+    border: 1px solid #c8e3d1;
+  }
+}
+</style>
+<style scoped>
+  :deep().el-tag{
+    height: 25px;
+
+  }
+  :deep().el-tag--plain.el-tag--danger {
+    background-color: transparent;
+    border-color: #EA6B6B;
+    color: #EA6B6B;
+}
+</style>

@@ -1,0 +1,452 @@
+<template>
+  <div>
+    <div class="c-top">
+      <el-button class="icon" @click="back" :icon="Back" circle />
+      <div class="title">申请认证</div>
+    </div>
+    <div class="c-container">
+      <el-tabs v-model="activeName" class="" @tab-click="handleChangeTab">
+        <el-tab-pane label="选择认证" name="first">
+          <div class="c-auth-state">
+            <div class="c-card" v-for="i in 4" :key="i">
+              <div class="icon"></div>
+              <div>
+                <div class="title">组织碳盘查报告</div>
+                <div class="subtitle">
+                  基于能耗宝产品碳足迹测算及结果，根据ISO
+                  14067及PCR要求输出碳足迹报告（由认证机构盖章）及证书
+                </div>
+              </div>
+            </div>
+          </div>
+        </el-tab-pane>
+        <el-tab-pane label="使用激活码" name="second"></el-tab-pane>
+      </el-tabs>
+    </div>
+
+    <el-form
+      ref="formRef"
+      :model="ruleForm"
+      :rules="rules"
+      label-position="top"
+      class="c-form"
+    >
+      <div class="c-container base-info">
+        <div class="title">填写基本信息</div>
+        <div class="content">
+          <el-form-item label="企业名称" prop="company">
+            <el-input v-model="ruleForm.company" placeholder="请输入" />
+          </el-form-item>
+          <el-form-item label="场地名称" prop="venueName">
+            <el-input v-model="ruleForm.venueName" placeholder="请输入" />
+          </el-form-item>
+          <el-form-item label="行业">
+            <el-cascader
+              class="wp"
+              v-model="ruleForm.baseProfession"
+              :options="industryOptions"
+              :props="casprops"
+              @change="industryChange"
+              placeholder="请选择行业"
+            />
+          </el-form-item>
+          <el-form-item label="核查机构" prop="region">
+            <el-select
+              class="wp"
+              v-model="ruleForm.region"
+              placeholder="请选择核查机构"
+            >
+              <el-option label="重庆凯瑞质量检测认证中心" value="1" />
+              <el-option label="广州赛宝认证中心" value="2" />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="核查年份">
+            <el-input v-model="ruleForm.year" placeholder="请输入" />
+          </el-form-item>
+          <el-form-item label="联系人" prop="contacts">
+            <el-input v-model="ruleForm.contacts" placeholder="请输入" />
+          </el-form-item>
+          <el-form-item label="联系电话" prop="phone">
+            <el-input v-model="ruleForm.phone" placeholder="请输入" />
+          </el-form-item>
+          <el-form-item label="备注">
+            <el-input v-model="ruleForm.other" placeholder="请输入" />
+          </el-form-item>
+          <el-form-item label=""></el-form-item>
+        </div>
+      </div>
+      <div class="c-container product-info">
+        <div class="product-header">
+          <div class="title">认证产品信息</div>
+          <el-button class="select-product" @click="openSelectProduct">
+            <span class="icon-select iconfont mr10"></span>选择产品
+          </el-button>
+        </div>
+        <div class="content">
+          <el-form-item label="产品名称" prop="productName">
+            <el-input v-model="ruleForm.productName" placeholder="请输入" />
+          </el-form-item>
+          <el-form-item label="功能单位碳排放量" prop="emission">
+            <el-input
+              v-model="ruleForm.emission"
+              placeholder="请输入请输入  /tCO₂e"
+            >
+              <template #append>
+                <!-- <div>/tCO₂e</div> -->
+                <el-select
+                  v-model="ruleForm.emissionUnit"
+                  placeholder=""
+                  style="width: 115px"
+                >
+                  <el-option label="千克/kg" :value="1" />
+                </el-select>
+              </template>
+            </el-input>
+          </el-form-item>
+          <el-form-item label="行业">
+            <el-cascader
+              class="wp"
+              v-model="ruleForm.productProfession"
+              :options="industryOptions"
+              :props="casprops"
+              @change="industryChange"
+              placeholder="请选择"
+            />
+          </el-form-item>
+          <el-form-item label="生命周期阶段" prop="stage">
+            <el-select class="wp" v-model="ruleForm.stage" placeholder="请选择">
+              <el-option label="重庆凯瑞质量检测认证中心" value="1" />
+              <el-option label="广州赛宝认证中心" value="2" />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="产品系列规格/型号" prop="model">
+            <el-input v-model="ruleForm.model" placeholder="请输入" />
+          </el-form-item>
+          <el-form-item label=""></el-form-item>
+          <el-form-item label="认证委托方名称" prop="entrustName">
+            <el-input v-model="ruleForm.entrustName" placeholder="请输入" />
+          </el-form-item>
+          <el-form-item label="认证委托方地方" prop="entrustAddress">
+            <el-input v-model="ruleForm.entrustAddress" placeholder="请输入" />
+          </el-form-item>
+          <el-form-item label="制造商名称" prop="makeName">
+            <el-input v-model="ruleForm.makeName" placeholder="请输入" />
+          </el-form-item>
+          <el-form-item label="制造商地址" prop="makeAddress">
+            <el-input v-model="ruleForm.makeAddress" placeholder="请输入" />
+          </el-form-item>
+          <el-form-item label="生产企业名称" prop="productionName">
+            <el-input v-model="ruleForm.productionName" placeholder="请输入" />
+          </el-form-item>
+          <el-form-item label="生产企业地址" prop="productionAddress">
+            <el-input
+              v-model="ruleForm.productionAddress"
+              placeholder="请输入"
+            />
+          </el-form-item>
+        </div>
+      </div>
+      <div class="c-container base-info">
+        <div class="title">认证材料 (可提交申请后补充)</div>
+        <div class="content">
+          <el-form-item class="wp50" label="营业执照">
+            <el-upload
+              class="wp upload"
+              drag
+              action="https://run.mocky.io/v3/9d059bf9-4660-45f2-925d-ce80ad6c4d15"
+              name="file"
+              multiple
+              :on-success="businessLicenseSuccess"
+            >
+              <!-- <el-icon class="el-icon--upload"><upload-filled /></el-icon> -->
+              <div class="upload-icon">+</div>
+              <div class="el-upload__text">点击上传文件</div>
+              <!-- <template #tip> -->
+                <div class="lhn1 color-808080">
+                  支持 pdf、png、jpg、xlsx、doc、docx、zip
+                  格式，文件大小不超过10MB
+                </div>
+              <!-- </template> -->
+            </el-upload>
+            <!-- <el-input v-model="ruleForm.businessLicense" placeholder="请输入" /> -->
+          </el-form-item>
+          <el-form-item class="wp50" label="其他凭证">
+            <el-upload
+              class="wp upload"
+              drag
+              action="https://run.mocky.io/v3/9d059bf9-4660-45f2-925d-ce80ad6c4d15"
+              name="file"
+              multiple
+            >
+              <!-- <el-icon class="el-icon--upload"><upload-filled /></el-icon> -->
+              <div class="upload-icon">+</div>
+              <div class="el-upload__text">上传其他凭证</div>
+              <!-- <template #tip> -->
+                <div class="lhn1 color-808080">
+                  支持 pdf、png、jpg、xlsx、doc、docx、zip
+                  格式，文件大小不超过10MB
+                </div>
+              <!-- </template> -->
+            </el-upload>
+            <!-- <el-input v-model="ruleForm.otherLiscence" placeholder="请输入" /> -->
+          </el-form-item>
+          <el-form-item class="wp mt-20" label="">
+            <el-checkbox v-model="ruleForm.promise"
+              >本企业承诺：本企业将遵守第三方机构的认证规则和程序，支付认证所需的文件审批、现场核查及其他有关的费用。</el-checkbox
+            >
+          </el-form-item>
+        </div>
+      </div>
+      <div class="c-container base-info">
+        <div class="title">认证寄送信息</div>
+        <div class="content">
+          <el-form-item label="收件人" prop="recipient">
+            <el-input v-model="ruleForm.recipient" placeholder="请输入" />
+          </el-form-item>
+          <el-form-item label="联系电话" prop="mobile">
+            <el-input v-model="ruleForm.mobile" placeholder="请输入" />
+          </el-form-item>
+          <el-form-item label="邮寄地址" prop="addrress">
+            <el-input v-model="ruleForm.addrress" placeholder="请输入" />
+          </el-form-item>
+        </div>
+      </div>
+    </el-form>
+    <div class="flex-c">
+      <el-button class="w80" @click="goBack">取 消</el-button>
+      <el-button class="w80" type="primary" @click="saveData">保 存</el-button>
+    </div>
+  </div>
+  <myProductVue
+    :show="showSelectPro"
+    @close="cancelSelectPro"
+    @confirm="consfirmSelectPro"
+  ></myProductVue>
+</template>
+<script setup>
+import { ref, reactive, getCurrentInstance } from 'vue'
+import { useRouter } from 'vue-router'
+import { Back } from '@element-plus/icons-vue'
+
+const { proxy } = getCurrentInstance()
+
+const router = useRouter()
+function back() {
+  router.back()
+}
+
+const activeName = ref('first')
+const handleChangeTab = (name) => {}
+
+const formRef = ref(null)
+const ruleForm = reactive({
+  company: '',
+  venueName: '',
+  baseProfession: '',
+  organization: '',
+  year: '',
+  contacts: '',
+  phone: '',
+  other: '',
+
+  productName: '',
+  emission: '',
+  emissionUnit: 1,
+  productProfession: '',
+  stage: '',
+  model: '',
+  entrustName: '',
+  entrustAddress: '',
+  makeName: '',
+  makeAddress: '',
+  productionName: '',
+  productionAddress: '',
+
+  businessLicense: [],
+  otherLiscence: [],
+  promise: true,
+
+  recipient: '',
+  mobile: '',
+  addrress: '',
+})
+
+const rules = reactive({
+  company: { required: true, message: '必填项', trigger: 'blur' },
+  venueName: { required: true, message: '必填项', trigger: 'blur' },
+  region: { required: true, message: '必填项', trigger: 'blur' },
+  contacts: { required: true, message: '必填项', trigger: 'blur' },
+  productName: { required: true, message: '必填项', trigger: 'blur' },
+  stage: { required: true, message: '必填项', trigger: 'blur' },
+  model: { required: true, message: '必填项', trigger: 'blur' },
+  entrustName: { required: true, message: '必填项', trigger: 'blur' },
+  entrustAddress: { required: true, message: '必填项', trigger: 'blur' },
+  makeName: { required: true, message: '必填项', trigger: 'blur' },
+  makeAddress: { required: true, message: '必填项', trigger: 'blur' },
+  productionName: { required: true, message: '必填项', trigger: 'blur' },
+  productionAddress: { required: true, message: '必填项', trigger: 'blur' },
+  mobile: { required: true, message: '必填项', trigger: 'blur' },
+  recipient: { required: true, message: '必填项', trigger: 'blur' },
+  addrress: { required: true, message: '必填项', trigger: 'blur' },
+})
+
+const casprops = {
+  expandTrigger: 'click',
+  value: 'id',
+  label: 'name',
+}
+const industryOptions = proxy.constants.industryOptions
+const industryChange = (v) => {
+  console.log(v)
+}
+const businessLicenseSuccess = (file, files) => {
+  console.log(files)
+}
+const goBack = () => {
+  router.go(-1)
+}
+const saveData = () => {
+  router.go(-1)
+}
+
+const showSelectPro = ref(false)
+const openSelectProduct = () => {
+  showSelectPro.value = true
+}
+const cancelSelectPro = () => {
+  showSelectPro.value = false
+}
+const consfirmSelectPro = (data) => {
+  showSelectPro.value = false
+}
+</script>
+<script>
+import myProductVue from './components/myProduct.vue'
+export default {
+  components: {
+    myProductVue,
+  },
+}
+</script>
+<style lang="scss" scoped>
+.c-top {
+  display: flex;
+  align-items: center;
+  padding: 23px 0;
+  .icon {
+    width: 32px;
+    height: 32px;
+  }
+  .title {
+    margin-left: 32px;
+    text-align: center;
+    font-size: 28px;
+    line-height: 39px;
+    color: #191d23;
+  }
+}
+.c-container {
+  padding: 24px 30px;
+  margin-bottom: 24px;
+  background: #ffffff;
+  box-shadow: 0px 0px 8px rgba(63, 133, 107, 0.08);
+  border-radius: 6px;
+}
+
+.c-auth-state {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  .c-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: calc(50% - 10px);
+    height: 138px;
+    background: #f2f8f2;
+    border: 1px solid #e3ebea;
+    border-radius: 6px;
+    margin-top: 22px;
+    .icon {
+      margin: 0 22px;
+      width: 78px;
+      height: 78px;
+      background: url('@/assets/images/approve-create-icon.png') 0 0 /100% no-repeat;
+    }
+    .title {
+      font-weight: 400;
+      font-size: 18px;
+      line-height: 25px;
+      color: #000000;
+    }
+    .subtitle {
+      margin-top: 13px;
+      padding-right: 93px;
+      font-weight: 400;
+      font-size: 14px;
+      line-height: 23px;
+      color: #7d9e88;
+      opacity: 0.8;
+    }
+  }
+  .c-card:nth-child(-n + 2) {
+    margin-top: 12px;
+  }
+  .c-card::after {
+    content: '暂无可用';
+    position: absolute;
+    top: 0px;
+    right: 0px;
+    width: 65px;
+    height: 22px;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 25px;
+    text-align: center;
+    color: #94b09d;
+    background: url('@/assets/images/approve-create-badge.png') 0 0 /100% no-repeat;
+  }
+}
+.base-info {
+  .title {
+    margin-bottom: 22px;
+    font-size: 20px;
+    line-height: 25px;
+    color: #191d23;
+  }
+}
+
+.product-header {
+  display: flex;
+  justify-content: space-between;
+  .select-product {
+    width: 116px;
+    height: 36px;
+  }
+}
+
+.content {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.mt-20{
+  margin-top: -20px;
+}
+</style>
+<style scoped>
+:deep().el-form-item {
+  width: calc(33.33% - 12px);
+  padding-bottom: 5px;
+}
+:deep().wp50.el-form-item {
+  flex: calc(50% - 12px) 0 0;
+}
+:deep().el-upload-dragger {
+  background: #f7f8f9;
+}
+:deep().el-checkbox__input.is-checked + .el-checkbox__label,
+:deep().el-checkbox__label{
+  color: #808080;
+}
+</style>

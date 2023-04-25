@@ -1,0 +1,862 @@
+<template>
+  <div @click="closePopover">
+    <div class="c-page-title">组织碳盘查</div>
+    <div class="c-container">
+      <div class="filters">
+        <div class="flex-bt">
+          <span class="title pr20">核算与报告依据</span>
+          <el-select
+            class="w280"
+            v-model="standard"
+            placeholder="请选择碳盘查标准"
+          >
+            <el-option
+              v-for="item in selectOptions"
+              :key="item.value"
+              :label="item.title"
+              :value="item.value"
+            />
+          </el-select>
+          <el-button class="ml10" :icon="Plus" @click="openCreateExamine"
+            >新增碳排查报告</el-button
+          >
+        </div>
+        <div>
+          <el-button class="ml10" :icon="Delete" @click="deleteAct"
+            >删除设施/活动</el-button
+          >
+          <el-button disabled class="ml10" :icon="DocumentCopy"
+            >复制模版</el-button
+          >
+          <el-button disabled type="primary" class="ml10" :icon="Download"
+            >批量导入数据</el-button
+          >
+        </div>
+      </div>
+      <div
+        class="main"
+        :class="tepClasses[lIndex % 3]"
+        v-for="(list, lIndex) in listData"
+        :key="lIndex"
+      >
+        <div class="header pr15">
+          <div class="flex-l">
+            <div class="c-toggle">
+              <el-icon @click="list.show = !list.show">
+                <ArrowDown v-if="list.show" />
+                <ArrowRight v-if="!list.show" />
+              </el-icon>
+            </div>
+            范围一：碳排总量 碳排总量 75.31tCO₂e，占比 2.80%
+          </div>
+          <el-button
+            size="small"
+            class="c-button-blank"
+            :icon="Plus"
+            @click="createCat(lIndex)"
+            >新增类别</el-button
+          >
+        </div>
+        <div
+          class="box"
+          v-for="(item, dIndex) in list.datas"
+          :key="dIndex"
+          v-show="list.show"
+        >
+          <div class="sub-header">
+            <div class="label flex-c">
+              <template v-if="item.id">
+                {{ item.label }}
+              </template>
+              <template v-else>
+                <el-select
+                  class="w280 mr10"
+                  v-model="item.label"
+                  placeholder="请选择设施/活动名称"
+                >
+                  <el-option
+                    v-for="item in nameOptions"
+                    :key="item.value"
+                    :label="item.title"
+                    :value="item.value"
+                  />
+                </el-select>
+                <el-icon><Delete /></el-icon>
+              </template>
+            </div>
+            <div
+              class="data pr15"
+              @click="openCreateAct(lIndex, dIndex, item.tableData)"
+            >
+              <el-icon class="mr5"><CirclePlus /></el-icon>
+              新增设施活动
+            </div>
+          </div>
+          <div v-show="item.show">
+            <el-table
+              border
+              :data="item.tableData"
+              style="width: 100%"
+              :row-class-name="tableRowClassName"
+              @selection-change="
+                (v) => {
+                  handleSelectionChange(v, lIndex, dIndex)
+                }
+              "
+            >
+              <el-table-column type="selection" width="55" />
+              <el-table-column prop="name" label="设施/活动名称" />
+              <el-table-column prop="from" label="排放源" />
+              <el-table-column label="状态">
+                <template #default="scope">
+                  <div
+                    class="circle-icon"
+                    :class="scope.row.status == 0 ? 'stop' : ''"
+                  ></div>
+                  {{ scope.row.status == 1 ? '生效' : '停用' }}
+                </template>
+              </el-table-column>
+              <el-table-column label="数据类型">
+                <template #default="scope">
+                  {{ scope.row.dataType == 1 ? '原始数据' : '碳排数据' }}
+                </template>
+              </el-table-column>
+              <el-table-column prop="data" label="数值">
+                <template #default="scope">
+                  <el-popover
+                    placement="bottom"
+                    :width="310"
+                    :visible="scope.row.visible"
+                  >
+                    <template #reference>
+                      <div
+                        class="select-month"
+                        @click.stop="openSetData(lIndex, dIndex, scope.$index)"
+                      >
+                        {{ dataList.total ? dataList.total : '月份'
+                        }}<el-icon><ArrowDown /></el-icon>
+                      </div>
+                    </template>
+                    <div class="popup">
+                      <div class="title">
+                        <el-icon>
+                          <ArrowLeftBold @click="changeYear(0)" />
+                        </el-icon>
+                        {{ curYear }}
+                        <el-icon>
+                          <ArrowRightBold @click="changeYear(1)" />
+                        </el-icon>
+                      </div>
+                      <ul class="c-monthes">
+                        <li v-for="item in dataList.monthes" :key="item.id">
+                          <el-checkbox class="round" v-model="item.checked">{{
+                            item.label
+                          }}</el-checkbox>
+                          <el-input
+                            size="small"
+                            class="w86"
+                            v-model="item.value"
+                            type="number"
+                            placeholder=""
+                          />
+                        </li>
+                      </ul>
+                      <div class="flex-r pt20 pb20 pr30">
+                        <el-button @click="cancelDatas" class="mr10"
+                          >取消</el-button
+                        >
+                        <el-button @click="saveDatas" class="c-button-blank"
+                          >保存</el-button
+                        >
+                      </div>
+                    </div>
+                  </el-popover>
+                </template>
+              </el-table-column>
+              <el-table-column prop="dataUnit" label="数据单位" />
+              <el-table-column prop="factor" label="因子">
+                <template #default="scope"> - </template>
+              </el-table-column>
+              <el-table-column prop="percent" label="修改时间" width="256">
+                <template #default="scope"> 2023-03-22 16:11:24 </template>
+              </el-table-column>
+              <el-table-column label="操作">
+                <template #default="scope">
+                  <div class="flex-l">
+                    <div class="edit-icon"></div>
+                    <div class="ml30">
+                      <el-dropdown
+                        @command="
+                          (command) =>
+                            handleCommand(command, lIndex, dIndex, scope.$index)
+                        "
+                      >
+                        <span class="el-dropdown-link">
+                          <el-icon style="color: #474c54"
+                            ><MoreFilled
+                          /></el-icon>
+                        </span>
+                        <template #dropdown>
+                          <el-dropdown-menu>
+                            <el-dropdown-item
+                              v-if="scope.row.status == 1"
+                              command="stop"
+                              >停用</el-dropdown-item
+                            >
+                            <el-dropdown-item v-else command="open"
+                              >启用</el-dropdown-item
+                            >
+                            <el-dropdown-item command="del"
+                              >删除</el-dropdown-item
+                            >
+                          </el-dropdown-menu>
+                        </template>
+                      </el-dropdown>
+                    </div>
+                  </div>
+                </template>
+              </el-table-column>
+            </el-table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <createActVue
+    :show="showCreateAct"
+    @close="cancelAct"
+    @confirm="saveAct"
+  ></createActVue>
+  <createExamineVue
+    :show="showCreateExamine"
+    @close="cancelExamine"
+    @confirm="saveExamine"
+  ></createExamineVue>
+</template>
+
+<script setup>
+import { ref, reactive, getCurrentInstance } from 'vue'
+import { Plus, Delete, DocumentCopy, Download } from '@element-plus/icons-vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
+const { proxy } = getCurrentInstance()
+// name: '', //设施活动名称
+//   emissionSource: '', //排放源
+//   dataType: '', //数据类型
+//   unit: 1, //单位
+//   dataUnit: 5, //数据单位
+//   dataOrigin: '', //数据来源
+//   dataDesc: '', //数据说明
+//   factorData: '', //因子
+//   isCal: false, //是否计算公式
+//   factorDesc: '', //因子说明
+const tepClasses = proxy.constants.tepClasses
+const listData = reactive([
+  {
+    datas: [
+      {
+        id: 51,
+        label: '逸散排放',
+        tableData: [
+          {
+            id: 1,
+            name: '污水处理站',
+            from: 'CH\u2084',
+            dataUnit: 'tCO₂e',
+            percent: 40,
+            status: 1,
+            visible: false,
+            dataType: 2,
+          },
+          {
+            id: 2,
+            name: '化粪池',
+            from: 'R-404A',
+            dataUnit: 'gCO₂e',
+            percent: 40,
+            status: 1,
+            visible: false,
+            dataType: 1,
+          },
+          
+        ],
+        show: true,
+      },
+      {
+        id: 52,
+        label: '灭火设备',
+        tableData: [
+          {
+            id: 3,
+            name: '移动式空调',
+            from: 'R-404A',
+            dataUnit: 'gCO₂e',
+            percent: 40,
+            status: 1,
+            visible: false,
+            dataType: 2,
+          },
+        ],
+        show: true,
+      },
+    ],
+    show: true,
+  },
+  {
+    datas: [
+      {
+        id: 53,
+        label: '外购工业气体',
+        tableData: [
+          {
+            id: 4,
+            name: '焊接设备',
+            from: 'R-404A',
+            dataUnit: 'gCO₂e',
+            percent: 40,
+            status: 0,
+            visible: false,
+            dataType: 1,
+          },
+          {
+            id: 5,
+            name: '焊接设备',
+            from: 'R-404A',
+            dataUnit: 'gCO₂e',
+            percent: 40,
+            status: 0,
+            visible: false,
+            dataType: 1,
+          },
+        ],
+        show: true,
+      },
+      {
+        id: 54,
+        label: '灭火设备',
+        tableData: [
+          {
+            id: 6,
+            name: '移动式空调',
+            from: 'R-404A',
+            dataUnit: 'gCO₂e',
+            percent: 40,
+            status: 1,
+            visible: false,
+            dataType: 1,
+          },
+        ],
+        show: true,
+      },
+    ],
+    show: true,
+  },
+  {
+    datas: [
+      {
+        id: 55,
+        label: '灭火设备',
+        tableData: [
+          {
+            id: 7,
+            name: '移动式空调',
+            from: 'R-404A',
+            dataUnit: 'gCO₂e',
+            percent: 40,
+            status: 1,
+            visible: false,
+            dataType: 1,
+          },
+          {
+            id: 8,
+            name: '移动式空调',
+            from: 'R-404A',
+            dataUnit: 'gCO₂e',
+            percent: 40,
+            status: 1,
+            visible: false,
+            dataType: 1,
+          },
+        ],
+        show: true,
+      },
+      {
+        id: 56,
+        label: '外购工业气体',
+        tableData: [
+          {
+            id: 9,
+            name: '焊接设备',
+            from: 'R-404A',
+            dataUnit: 'gCO₂e',
+            percent: 40,
+            status: 1,
+            visible: false,
+            dataType: 1,
+          },
+        ],
+        show: true,
+      },
+    ],
+    show: true,
+  },
+])
+
+const standard = ref(1)
+const selectOptions = [
+  { value: 1, title: 'ISO14064-1:2018' },
+  { value: 2, title: '纳入全国碳交易边界的核算标准' },
+  { value: 3, title: '企业温室气体排放核算方法与报告指南' },
+  { value: 4, title: '核算指南(北京)' },
+  { value: 5, title: '《温室气体核算体系》(GHG Protocol)' },
+]
+
+// 设置数据的弹窗数据
+let baseMonthes = [
+  {
+    id: 1,
+    label: '一月',
+    value: 0,
+    checked: false,
+  },
+  {
+    id: 2,
+    label: '二月',
+    value: 0,
+    checked: false,
+  },
+  {
+    id: 3,
+    label: '三月',
+    value: 0,
+    checked: false,
+  },
+  {
+    id: 4,
+    label: '四月',
+    value: 0,
+    checked: false,
+  },
+  {
+    id: 5,
+    label: '五月',
+    value: 0,
+    checked: false,
+  },
+  {
+    id: 6,
+    label: '六月',
+    value: 0,
+    checked: false,
+  },
+  {
+    id: 7,
+    label: '七月',
+    value: 0,
+    checked: false,
+  },
+  {
+    id: 8,
+    label: '八月',
+    value: 0,
+    checked: false,
+  },
+  {
+    id: 9,
+    label: '九月',
+    value: 0,
+    checked: false,
+  },
+  {
+    id: 10,
+    label: '十月',
+    value: 0,
+    checked: false,
+  },
+  {
+    id: 11,
+    label: '十一月',
+    value: 0,
+    checked: false,
+  },
+  {
+    id: 12,
+    label: '十二月',
+    value: 0,
+    checked: false,
+  },
+]
+const dataList = ref({
+  total: 111436,
+  monthes: JSON.parse(JSON.stringify(baseMonthes)),
+})
+let nowYear = new Date().getFullYear()
+const curYear = ref(nowYear)
+const updateMonthes = () => {
+  // 接口拿新数据
+  dataList.value.monthes = JSON.parse(JSON.stringify(baseMonthes))
+}
+
+/**存储打开弹窗关联的数据 */
+const monthDatas = reactive({
+  row: 0,
+  index: 0,
+  sindex: 0,
+})
+
+/**打开设置数据弹窗 */
+const openSetData = (row, index, sindex) => {
+  if (listData[row].datas[index].tableData[sindex].status == 0) return
+  monthDatas.row = row
+  monthDatas.index = index
+  monthDatas.sindex = sindex
+  console.log(
+    '设置月份数据indexs',
+    index,
+    sindex,
+    listData[row].datas[index].tableData[sindex].visible
+  )
+  listData[row].datas[index].tableData[sindex].visible =
+    !listData[row].datas[index].tableData[sindex].visible
+}
+const changeYear = (type) => {
+  // 更新月份信息
+  updateMonthes()
+  if (type == 0) {
+    curYear.value = curYear.value > 2000 ? curYear.value - 1 : curYear.value
+  } else {
+    if (curYear.value < nowYear) curYear.value = curYear.value + 1
+  }
+}
+/**取消保存数据 */
+const cancelDatas = () => {
+  listData[monthDatas.row].datas[monthDatas.index].tableData[
+    monthDatas.sindex
+  ].visible = false
+}
+/**保存数据 */
+const saveDatas = () => {
+  listData[monthDatas.row].datas[monthDatas.index].tableData[
+    monthDatas.sindex
+  ].visible = false
+}
+const closePopover = () => {
+  try {
+    listData[monthDatas.row].datas[monthDatas.index].tableData[
+      monthDatas.sindex
+    ].visible = false
+  } catch (e) {}
+}
+
+/**设置停用样式 */
+const tableRowClassName = ({ row, rowIndex }) => {
+  if (row.status == 0) {
+    return 'cell-stop'
+  } else {
+    return ''
+  }
+}
+
+// 新增设施活动
+const showCreateAct = ref(false)
+const openCreateAct = (lIndex, dIndex, item) => {
+  showCreateAct.value = true
+  monthDatas.row = lIndex
+  monthDatas.index = dIndex
+}
+const cancelAct = () => {
+  showCreateAct.value = false
+}
+const saveAct = (data) => {
+  console.log(data)
+  // showCreateAct.value = false
+}
+//操作
+const handleCommand = (command, lIndex, dIndex, tIndex) => {
+  let item = listData[lIndex].datas[dIndex].tableData[tIndex]
+  if (command == 'stop') {
+    item.status = 0
+  } else if (command == 'open') {
+    item.status = 1
+  } else {
+    // 删除
+    ElMessageBox.confirm('确认删除吗？', 'Warning', {
+      confirmButtonText: '确认',
+      cancelButtonText: '取消',
+      type: 'warning',
+    })
+      .then(() => {
+        ElMessage({
+          type: 'success',
+          message: '删除成功',
+        })
+        listData[lIndex].datas[dIndex].tableData.splice(index, 1)
+      })
+      .catch(() => {
+        ElMessage({
+          type: 'info',
+          message: '删除已取消',
+        })
+      })
+  }
+}
+// 选择，删除
+const allSels = ref({})
+const handleSelectionChange = (list, lIndex, dIndex) => {
+  allSels.value['path_' + lIndex + '_' + dIndex] = list
+  console.log(allSels.value)
+}
+const deleteAct = () => {
+  let ids = []
+  for (let p in allSels.value) {
+    allSels.value[p].forEach((it) => {
+      ids.push(it.id)
+    })
+  }
+  if (ids.length == 0) {
+    ElMessage({
+      message: '请选择设施/活动',
+      type: 'warning',
+    })
+    return
+  }
+  // 请求刷新数据
+  /**测试代码 start */
+  listData.forEach((list) => {
+    list.datas.forEach((data) => {
+      if (data.tableData.length > 0) {
+        for (let i = data.tableData.length - 1; i >= 0; i--) {
+          let it = data.tableData[i]
+          if (ids.indexOf(it.id) > -1) {
+            data.tableData.splice(i, 1)
+          }
+        }
+      }
+    })
+  })
+  /**测试代码end */
+  allSels.value = {}
+}
+
+/**新增碳排核算 */
+const showCreateExamine = ref(false)
+const openCreateExamine = () => {
+  showCreateExamine.value = true
+}
+const cancelExamine = () => {
+  showCreateExamine.value = false
+}
+const saveExamine = (data) => {
+  showCreateExamine.value = false
+}
+/**新增类别 */
+const createCat = (lIndex) => {
+  listData[lIndex].datas.push({
+    datas: [
+      {
+        label: '外购工业气体',
+        tableData: [],
+        show: true,
+      },
+    ],
+    show: true,
+  })
+}
+const nameOptions = [
+  { value: 1, title: '乘用车' },
+  { value: 2, title: '面包车、皮卡车和SUV' },
+  { value: 3, title: '重型车辆' },
+  { value: 4, title: '组合式卡车' },
+  { value: 4, title: '公共汽车' },
+  { value: 4, title: '施工设备' },
+  { value: 4, title: '农业设备' },
+  { value: 4, title: '叉车' },
+]
+</script>
+<script>
+import createActVue from './components/createAct.vue'
+import createExamineVue from './components/createExamine.vue'
+export default {
+  components: {
+    createActVue,
+    createExamineVue,
+  },
+}
+</script>
+<style lang="scss" scoped>
+.popup {
+  width: 310px;
+  background: #fff;
+  // box-shadow: 0px 0px 18px rgba(45, 50, 46, 0.2);
+  border-radius: 3px;
+  z-index: 10;
+  height: 450px;
+  .title {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 600;
+    font-size: 20px;
+    text-align: center;
+    color: #191d23;
+    line-height: 60px;
+    padding: 10px 30px 0 15px;
+    .el-icon {
+      width: 34px;
+      height: 34px;
+      border: 1px solid #fff;
+      border-radius: 5px;
+      color: #474a4f;
+      margin-top: 10px;
+      &:hover {
+        border: 1px solid #e3e6eb;
+      }
+    }
+  }
+  .c-monthes {
+    height: 310px;
+    overflow: auto;
+    li {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 30px 10px 18px;
+      &:hover {
+        background: #c2ddcb;
+      }
+    }
+    .w86 {
+      width: 86px;
+    }
+  }
+}
+.select-month {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  .el-icon {
+    color: #808080;
+  }
+}
+.circle-icon {
+  width: 8px;
+  height: 8px;
+  background: #58b17d;
+  border-radius: 50%;
+  margin-right: 10px;
+  display: inline-block;
+  &.stop {
+    background: #bfc3c2;
+  }
+}
+.yellow.main .header {
+  border-top: 4px solid #ffa049;
+  color: #ffa049;
+  background: rgba(255, 160, 73, 0.1);
+}
+.blue.main .header {
+  border-top: 4px solid #6f8bf2;
+  color: #6f8bf2;
+  background: rgba(111, 139, 242, 0.1);
+}
+.main {
+  .edit-icon {
+    width: 20px;
+    height: 20px;
+    background: url('@/assets/images/edit-icon.png') no-repeat 0 0/20px 20px;
+  }
+  margin-bottom: 24px;
+  border-radius: 6px;
+  overflow: hidden;
+  .header {
+    display: flex;
+    padding: 14px;
+    background: rgba(91, 187, 123, 0.1);
+    border-top: 4px solid #5bbb7b;
+    border-bottom: 1px solid #e3ebea;
+    color: #58b17d;
+    justify-content: space-between;
+    .c-toggle {
+      margin-top: 2px;
+      .el-icon {
+        color: #1f4b3f;
+      }
+      .el-icon svg {
+        transform: scale(0.6);
+      }
+    }
+  }
+  .box {
+    .sub-header {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 500;
+      font-size: 14px;
+      line-height: 48px;
+      height: 48px;
+      background: #f9f9f9;
+      padding-left: 16px;
+
+      .c-progress {
+        width: 245px;
+      }
+      .label {
+        display: flex;
+        color: #191d23;
+      }
+      .data {
+        color: #1f4b3f;
+        display: flex;
+        align-items: center;
+        font-weight: 400;
+        font-size: 12px;
+        .el-icon {
+          font-size: 16px;
+        }
+        .label {
+          display: inline;
+          color: #808080;
+        }
+      }
+    }
+  }
+  .unit {
+    font-size: 12px;
+    line-height: 25px;
+    color: rgba(128, 128, 128, 0.8);
+    padding-left: 10px;
+  }
+}
+.c-toggle {
+  width: 16px;
+  line-height: 14px;
+  height: 16px;
+  text-align: center;
+  color: #1f4b3f;
+  background: #ffffff;
+  border: 1px solid #d1d5dc;
+  border-radius: 3px;
+  margin-top: 15px;
+  margin-right: 10px;
+}
+</style>
+
+<style lang="scss" scoped>
+.c-container {
+  padding: 0 22px 30px;
+  background: #ffffff;
+  box-shadow: 0px 0px 8px rgba(63, 133, 107, 0.08);
+  border-radius: 6px;
+  .filters {
+    display: flex;
+    padding: 20px 0;
+    line-height: 30px;
+    justify-content: space-between;
+    .title {
+      font-size: 20px;
+      display: flex;
+      color: #191d23;
+    }
+  }
+}
+.warning-row {
+  background: red;
+}
+</style>
