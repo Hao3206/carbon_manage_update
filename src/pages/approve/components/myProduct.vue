@@ -43,19 +43,19 @@
           <div class="c-details">
             <div class="cell">
               <div class="label">企业名</div>
-              <div class="value">能耗宝演示场站</div>
+              <div class="value">浙东碳平台演示场站</div>
             </div>
             <div class="cell">
               <div class="label">产品类型</div>
-              <div class="value">能耗宝演示场站</div>
+              <div class="value">浙东碳平台演示场站</div>
             </div>
             <div class="cell">
               <div class="label">数据统计时段</div>
-              <div class="value">能耗宝演示场站</div>
+              <div class="value">浙东碳平台演示场站</div>
             </div>
             <div class="cell">
               <div class="label">产品型号</div>
-              <div class="value">能耗宝演示场站</div>
+              <div class="value">浙东碳平台演示场站</div>
             </div>
             <div class="cell">
               <div class="label">数量/单位</div>
