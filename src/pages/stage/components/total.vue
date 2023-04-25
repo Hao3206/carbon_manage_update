@@ -22,7 +22,7 @@
       <div class="box">
         <div class="title2">
           <img src="~@/assets/images/icon-pie.png" alt="" />
-          碳排总量<span class="unit">/tCO₂e</span>
+          碳排总量<span class="unit">tCO₂e</span>
         </div>
         <div class="flex-bt pb20">
           <div class="con">203.15<span class="unit"></span></div>
@@ -40,7 +40,7 @@
       <div class="box">
         <div class="title2">
           <img src="~@/assets/images/icon-pie.png" alt="" />
-          碳排总量<span class="unit">/tCO₂e</span>
+          碳排总量<span class="unit">tCO₂e</span>
         </div>
         <div class="flex-bt pb20">
           <div class="con">2685.14<span class="unit"></span></div>
@@ -58,7 +58,7 @@
       <div class="box">
         <div class="title2">
           <img src="~@/assets/images/icon-pie.png" alt="" />
-          碳排总量<span class="unit">/tCO₂e</span>
+          碳排总量<span class="unit">tCO₂e</span>
         </div>
         <div class="flex-bt pb20">
           <div class="con">4369.24<span class="unit"></span></div>
@@ -191,7 +191,7 @@ const option3 = ref({
     orient: 'vertical',
     left: '60%',
     top: 'center',
-    data: ['Direct', 'Email', 'Ad Networks', 'Video Ads', 'Search Engines'],
+    data: ['净外购电力', '净外购热力'],
   },
   series: [
     {
@@ -204,11 +204,9 @@ const option3 = ref({
       radius: ['40%', '80%'],
       center: ['27%', '50%'],
       data: [
-        { value: 335, name: 'Direct' },
-        { value: 310, name: 'Email' },
-        { value: 234, name: 'Ad Networks' },
-        { value: 135, name: 'Video Ads' },
-        { value: 148, name: 'Search Engines' },
+        { value: 2047.8, name: '净外购电力' },
+        { value: 637.34, name: '净外购热力' },
+    
       ],
       emphasis: {
         itemStyle: {
@@ -230,7 +228,7 @@ const option4 = ref({
     orient: 'vertical',
     left: '60%',
     top: 'center',
-    data: ['Direct', 'Email', 'Ad Networks', 'Video Ads', 'Search Engines'],
+    data: ['上游运输和配送', '运营中产生的废弃物', '采购的货物和服务'],
   },
   series: [
     {
@@ -243,11 +241,10 @@ const option4 = ref({
       radius: ['40%', '80%'],
       center: ['27%', '50%'],
       data: [
-        { value: 335, name: 'Direct' },
-        { value: 310, name: 'Email' },
-        { value: 234, name: 'Ad Networks' },
-        { value: 135, name: 'Video Ads' },
-        { value: 148, name: 'Search Engines' },
+        { value: 5.1, name: '上游运输和配送' },
+        { value: 741.93, name: '运营中产生的废弃物' },
+        { value: 3622.19, name: '采购的货物和服务' },
+       
       ],
       emphasis: {
         itemStyle: {

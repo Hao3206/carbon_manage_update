@@ -115,7 +115,7 @@
               </div>
             </template>
           </el-table-column>
-          <el-table-column prop="actualYearValue" label="实际">
+          <el-table-column prop="actualYearValue" label="实际" width="120">
             <template #default="scope">
               <span v-if="!editable">{{ scope.row.actualYearValue }}</span>
               <div v-else>
@@ -140,7 +140,7 @@
               </div>
             </template>
           </el-table-column>
-          <el-table-column :prop="'actualMonth' + i" label="实际">
+          <el-table-column :prop="'actualMonth' + i" label="实际" width="120">
             <template #default="scope">
               <span v-if="!editable">{{ scope.row['actualMonth' + i] }}</span>
               <div v-else>
@@ -445,8 +445,8 @@ const planMonthData = ref([
     actualMonth11: 500000,
     targetMonth12: 500000,
     actualMonth12: 500000,
-    targetYearValue: 500000,
-    actualYearValue: 500000,
+    targetYearValue: 6000000,
+    actualYearValue: 6000000,
   },
   {
     id: 1144,
