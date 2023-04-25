@@ -254,7 +254,7 @@ const chineseNums = ['一', '二', '三']
 const tepClasses = proxy.constants.tepClasses
 const listData = reactive([
   {
-    total: 75.31,
+    total: 203.15,
     percent: 2.8,
     datas: [
       {
@@ -343,6 +343,7 @@ const listData = reactive([
             status: 1,
             visible: false,
             dataType: 2,
+            dataNum:1.5425,
           },
           {
             id: 92,
@@ -353,6 +354,7 @@ const listData = reactive([
             status: 1,
             visible: false,
             dataType: 2,
+            dataNum:1.6258,
           },
           {
             id: 93,
@@ -363,6 +365,7 @@ const listData = reactive([
             status: 1,
             visible: false,
             dataType: 2,
+            dataNum:0.00032,
           },
         ],
         show: true,
@@ -494,7 +497,7 @@ const listData = reactive([
     show: true,
   },
   {
-    total: 132.95,
+    total: 4369.24,
     percent: 60.2,
     datas: [
       {

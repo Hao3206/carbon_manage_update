@@ -25,10 +25,10 @@
           碳排总量<span class="unit">/tCO₂e</span>
         </div>
         <div class="flex-bt pb20">
-          <div class="con">3.28<span class="unit">千万</span></div>
+          <div class="con">203.15<span class="unit"></span></div>
           <div class="compare pt20">
-            上年<span class="ml10">40</span>
-            <span class="ml20 c-tag">20%</span>
+            上年<span class="ml10">-</span>
+            <span class="ml20 c-tag">-</span>
           </div>
         </div>
         <div class="chart-wrap">
@@ -43,10 +43,10 @@
           碳排总量<span class="unit">/tCO₂e</span>
         </div>
         <div class="flex-bt pb20">
-          <div class="con">6.28<span class="unit">千万</span></div>
+          <div class="con">2685.14<span class="unit"></span></div>
           <div class="compare pt20">
-            上年<span class="ml10">40</span>
-            <span class="ml20 c-tag">20%</span>
+            上年<span class="ml10">-</span>
+            <span class="ml20 c-tag">-</span>
           </div>
         </div>
         <div class="chart-wrap">
@@ -61,10 +61,10 @@
           碳排总量<span class="unit">/tCO₂e</span>
         </div>
         <div class="flex-bt pb20">
-          <div class="con">2.28<span class="unit">千万</span></div>
+          <div class="con">4369.24<span class="unit"></span></div>
           <div class="compare pt20">
-            上年<span class="ml10">40</span>
-            <span class="ml20 c-tag">20%</span>
+            上年<span class="ml10">-</span>
+            <span class="ml20 c-tag">-</span>
           </div>
         </div>
         <div class="chart-wrap">
@@ -127,9 +127,9 @@ const option1 = ref({
       radius: ['40%', '80%'],
       center: ['25%', '50%'],
       data: [
-        { value: 335, name: '范围一' },
-        { value: 310, name: '范围二' },
-        { value: 234, name: '范围三' },
+        { value: 203.15, name: '范围一' },
+        { value: 2685.14, name: '范围二' },
+        { value: 4360.24, name: '范围三' },
         
       ],
       emphasis: {
@@ -152,7 +152,7 @@ const option2 = ref({
     orient: 'vertical',
     left: '60%',
     top: 'center',
-    data: ['Direct', 'Email', 'Ad Networks', 'Video Ads', 'Search Engines'],
+    data: ["逸散排放","制冷/空调设备","固定排放源","移动排放源"],
   },
   series: [
     {
@@ -165,11 +165,11 @@ const option2 = ref({
       radius: ['40%', '80%'],
       center: ['25%', '50%'],
       data: [
-        { value: 335, name: 'Direct' },
-        { value: 310, name: 'Email' },
-        { value: 234, name: 'Ad Networks' },
-        { value: 135, name: 'Video Ads' },
-        { value: 148, name: 'Search Engines' },
+        { value: 16.04, name: '逸散排放' },
+        { value: 16.60, name: '制冷/空调设备' },
+        { value: 33.20, name: '固定排放源' },
+        { value: 144.01, name: '移动排放源' },
+        
       ],
       emphasis: {
         itemStyle: {
