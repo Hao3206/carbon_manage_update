@@ -47,7 +47,8 @@
                 <ArrowRight v-if="!list.show" />
               </el-icon>
             </div>
-            范围一：碳排总量 碳排总量 75.31tCO₂e，占比 2.80%
+            范围{{ chineseNums[lIndex] }}：碳排总量 碳排总量 {{list.total}}tCO₂e，占比
+            {{list.percent}}%
           </div>
           <el-button
             size="small"
@@ -106,7 +107,7 @@
             >
               <el-table-column type="selection" width="55" />
               <el-table-column prop="name" label="设施/活动名称" />
-              <el-table-column prop="from" label="排放源" />
+              <el-table-column prop="from" label="排放源" width="140" />
               <el-table-column label="状态">
                 <template #default="scope">
                   <div
@@ -133,7 +134,7 @@
                         class="select-month"
                         @click.stop="openSetData(lIndex, dIndex, scope.$index)"
                       >
-                        {{ dataList.total ? dataList.total : '月份'
+                        {{ scope.row.dataNum ? scope.row.dataNum : '月份'
                         }}<el-icon><ArrowDown /></el-icon>
                       </div>
                     </template>
@@ -249,9 +250,12 @@ const { proxy } = getCurrentInstance()
 //   factorData: '', //因子
 //   isCal: false, //是否计算公式
 //   factorDesc: '', //因子说明
+const chineseNums = ['一', '二', '三']
 const tepClasses = proxy.constants.tepClasses
 const listData = reactive([
   {
+    total: 75.31,
+    percent: 2.8,
     datas: [
       {
         id: 51,
@@ -266,30 +270,93 @@ const listData = reactive([
             status: 1,
             visible: false,
             dataType: 2,
+            dataNum: 9.8436,
           },
           {
             id: 2,
             name: '化粪池',
-            from: 'R-404A',
-            dataUnit: 'gCO₂e',
+            from: 'CH₄',
+            dataUnit: 'tCO₂e',
             percent: 40,
             status: 1,
             visible: false,
-            dataType: 1,
+            dataType: 2,
+            dataNum: 6.209,
           },
-          
         ],
         show: true,
       },
       {
-        id: 52,
-        label: '灭火设备',
+        id: 80,
+        label: '制冷/空调设备',
         tableData: [
           {
-            id: 3,
-            name: '移动式空调',
-            from: 'R-404A',
-            dataUnit: 'gCO₂e',
+            id: 87,
+            name: 'A区办公区空调',
+            from: 'R22',
+            dataUnit: 'tCO₂e',
+            percent: 40,
+            status: 1,
+            visible: false,
+            dataType: 2,
+            dataNum: 1.3082,
+          },
+          {
+            id: 88,
+            name: 'A区生产区空调',
+            from: 'R410A',
+            dataUnit: 'tCO₂e',
+            percent: 40,
+            status: 1,
+            visible: false,
+            dataType: 2,
+            dataNum: 1.9845,
+          },
+          {
+            id: 89,
+            name: 'A区生活区空调',
+            from: 'R32',
+            dataUnit: 'tCO₂e',
+            percent: 40,
+            status: 1,
+            visible: false,
+            dataType: 2,
+          },
+          {
+            id: 90,
+            name: 'B区办公区空调',
+            from: 'R22',
+            dataUnit: 'tCO₂e',
+            percent: 40,
+            status: 1,
+            visible: false,
+            dataType: 2,
+          },
+          {
+            id: 91,
+            name: 'B区生产区空调',
+            from: 'R410A',
+            dataUnit: 'tCO₂e',
+            percent: 40,
+            status: 1,
+            visible: false,
+            dataType: 2,
+          },
+          {
+            id: 92,
+            name: 'B区生活区空调',
+            from: 'R22',
+            dataUnit: 'tCO₂e',
+            percent: 40,
+            status: 1,
+            visible: false,
+            dataType: 2,
+          },
+          {
+            id: 93,
+            name: '二氧化碳灭火器',
+            from: 'CO₂',
+            dataUnit: 'tCO₂e',
             percent: 40,
             status: 1,
             visible: false,
@@ -298,51 +365,125 @@ const listData = reactive([
         ],
         show: true,
       },
+      {
+        id: 94,
+        label: '固定排放源',
+        tableData: [
+          {
+            id: 95,
+            name: 'A区食堂燃气灶',
+            from: 'CO₂、CH₄、N₂O',
+            dataUnit: 'tCO₂e',
+            percent: 40,
+            status: 1,
+            visible: false,
+            dataType: 2,
+            dataNum: 13.4141,
+          },
+          {
+            id: 96,
+            name: 'B区食堂燃气灶',
+            from: 'CO₂、CH₄、N₂O',
+            dataUnit: 'tCO₂e',
+            percent: 40,
+            status: 1,
+            visible: false,
+            dataType: 2,
+            dataNum: 12.1245,
+          },
+          {
+            id: 97,
+            name: '柴油发电机',
+            from: 'CO₂、CH₄、N₂O',
+            dataUnit: 'tCO₂e',
+            percent: 40,
+            status: 1,
+            visible: false,
+            dataType: 2,
+            dataNum: 7.674,
+          },
+        ],
+        show: true,
+      },
+      {
+        id: 98,
+        label: '移动排放源',
+        tableData: [
+          {
+            id: 99,
+            name: '叉车',
+            from: 'CO₂、CH₄、N₂O',
+            dataUnit: 'tCO₂e',
+            percent: 40,
+            status: 1,
+            visible: false,
+            dataType: 2,
+            dataNum: 16.1813,
+          },
+          {
+            id: 100,
+            name: '公务车汽油燃烧排放',
+            from: 'CO₂、CH₄、N₂O',
+            dataUnit: 'tCO₂e',
+            percent: 40,
+            status: 1,
+            visible: false,
+            dataType: 2,
+            dataNum: 54.8914,
+          },
+          {
+            id: 101,
+            name: '员工通勤汽油燃烧排放',
+            from: 'CO₂、CH₄、N₂O',
+            dataUnit: 'tCO₂e',
+            percent: 40,
+            status: 1,
+            visible: false,
+            dataType: 2,
+            dataNum: 72.9469,
+          },
+        ],
+        show: true,
+      },
     ],
     show: true,
   },
   {
+    total: 2685.14,
+    percent: 37.0,
     datas: [
       {
         id: 53,
-        label: '外购工业气体',
+        label: '净外购电力',
         tableData: [
           {
             id: 4,
-            name: '焊接设备',
-            from: 'R-404A',
-            dataUnit: 'gCO₂e',
+            name: '用电设备',
+            from: 'CO₂',
+            dataUnit: 'tCO₂e',
             percent: 40,
-            status: 0,
+            status: 1,
             visible: false,
-            dataType: 1,
-          },
-          {
-            id: 5,
-            name: '焊接设备',
-            from: 'R-404A',
-            dataUnit: 'gCO₂e',
-            percent: 40,
-            status: 0,
-            visible: false,
-            dataType: 1,
+            dataType: 2,
+            dataNum: 2047.799,
           },
         ],
         show: true,
       },
       {
         id: 54,
-        label: '灭火设备',
+        label: '净外购热力',
         tableData: [
           {
             id: 6,
-            name: '移动式空调',
-            from: 'R-404A',
-            dataUnit: 'gCO₂e',
+            name: '蒸汽烘干设备',
+            from: 'CO₂',
+            dataUnit: 'tCO₂e',
             percent: 40,
             status: 1,
             visible: false,
-            dataType: 1,
+            dataType: 2,
+            dataNum: 637.3437,
           },
         ],
         show: true,
@@ -351,47 +492,70 @@ const listData = reactive([
     show: true,
   },
   {
+    total: 132.95,
+    percent: 60.2,
     datas: [
       {
         id: 55,
-        label: '灭火设备',
+        label: '上游运输和配送',
         tableData: [
           {
             id: 7,
-            name: '移动式空调',
-            from: 'R-404A',
+            name: '原材料运输汽油燃烧排放',
+            from: 'CO₂、CH₄、N₂O',
             dataUnit: 'gCO₂e',
             percent: 40,
             status: 1,
             visible: false,
-            dataType: 1,
-          },
-          {
-            id: 8,
-            name: '移动式空调',
-            from: 'R-404A',
-            dataUnit: 'gCO₂e',
-            percent: 40,
-            status: 1,
-            visible: false,
-            dataType: 1,
+            dataType: 2,
+            dataNum: 5.1072,
           },
         ],
         show: true,
       },
       {
         id: 56,
-        label: '外购工业气体',
+        label: '运营中产生的废弃物',
         tableData: [
           {
             id: 9,
-            name: '焊接设备',
-            from: 'R-404A',
-            dataUnit: 'gCO₂e',
+            name: '委外处置的废弃物排放',
+            from: 'CO₂',
+            dataUnit: 'tCO₂e',
             percent: 40,
             status: 1,
             visible: false,
-            dataType: 1,
+            dataType: 2,
+            dataNum: 734.0094,
+          },
+          {
+            id: 9,
+            name: '生活垃圾处置排放',
+            from: 'CO₂',
+            dataUnit: 'tCO₂e',
+            percent: 40,
+            status: 1,
+            visible: false,
+            dataType: 2,
+            dataNum: 7.9256,
+          },
+        ],
+        show: true,
+      },
+      {
+        id: 56,
+        label: '采购的货物和服务',
+        tableData: [
+          {
+            id: 9,
+            name: '原材料排放',
+            from: 'CO₂',
+            dataUnit: 'tCO₂e',
+            percent: 40,
+            status: 1,
+            visible: false,
+            dataType: 2,
+            dataNum: 3622.1963,
           },
         ],
         show: true,

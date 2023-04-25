@@ -21,7 +21,7 @@
             <ArrowRight v-if="!list.show" />
           </el-icon>
         </div>
-        范围一：碳排总量 碳排总量 10351214.06tCO₂e，占比 100%
+        范围{{chineseNums[lIndex]}}：碳排总量 碳排总量 10351214.06tCO₂e，占比 100%
       </div>
       <div
         class="box"
@@ -94,6 +94,7 @@ const props = defineProps({
     type: Boolean,
   },
 })
+const chineseNums = ['一', '二', '三']
 const emits = defineEmits(['close', 'confirm'])
 const close = () => {
   emits('close')

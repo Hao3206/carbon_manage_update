@@ -8,7 +8,7 @@
           <div class="box">
             <div class="title2">
               <img src="~@/assets/images/icon-pie.png" alt="" />
-              碳排总量<span class="unit">/tCO₂e</span>
+              碳排总量<span class="unit">tCO₂e</span>
             </div>
             <div class="con">7257.53<span class="unit"></span></div>
             <div class="compare">
