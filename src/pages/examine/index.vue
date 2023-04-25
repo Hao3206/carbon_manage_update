@@ -321,6 +321,7 @@ const listData = reactive([
             status: 1,
             visible: false,
             dataType: 2,
+            dataNum: 1.5425,
           },
           {
             id: 90,
@@ -331,6 +332,7 @@ const listData = reactive([
             status: 1,
             visible: false,
             dataType: 2,
+            dataNum: 1.8642,
           },
           {
             id: 91,
