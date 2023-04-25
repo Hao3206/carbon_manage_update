@@ -106,8 +106,8 @@
               "
             >
               <el-table-column type="selection" width="55" />
-              <el-table-column prop="name" label="设施/活动名称" />
-              <el-table-column prop="from" label="排放源" width="140" />
+              <el-table-column prop="name" :show-overflow-tooltip="true" label="设施/活动名称" />
+              <el-table-column prop="from" :show-overflow-tooltip="true" label="排放源" width="140" />
               <el-table-column label="状态">
                 <template #default="scope">
                   <div
@@ -117,7 +117,7 @@
                   {{ scope.row.status == 1 ? '生效' : '停用' }}
                 </template>
               </el-table-column>
-              <el-table-column label="数据类型">
+              <el-table-column label="数据类型" :show-overflow-tooltip="true">
                 <template #default="scope">
                   {{ scope.row.dataType == 1 ? '原始数据' : '碳排数据' }}
                 </template>
