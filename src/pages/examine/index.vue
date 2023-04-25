@@ -82,7 +82,7 @@
                     :value="item.value"
                   />
                 </el-select>
-                <el-icon><Delete /></el-icon>
+                <el-icon @click="deleteCat(lIndex, dIndex)"><Delete /></el-icon>
               </template>
             </div>
             <div
@@ -106,8 +106,8 @@
               "
             >
               <el-table-column type="selection" width="55" />
-              <el-table-column prop="name" label="设施/活动名称" />
-              <el-table-column prop="from" label="排放源" width="140" />
+              <el-table-column prop="name" :show-overflow-tooltip="true" label="设施/活动名称" />
+              <el-table-column prop="from" :show-overflow-tooltip="true" label="排放源" width="140" />
               <el-table-column label="状态">
                 <template #default="scope">
                   <div
@@ -117,7 +117,7 @@
                   {{ scope.row.status == 1 ? '生效' : '停用' }}
                 </template>
               </el-table-column>
-              <el-table-column label="数据类型">
+              <el-table-column label="数据类型" :show-overflow-tooltip="true">
                 <template #default="scope">
                   {{ scope.row.dataType == 1 ? '原始数据' : '碳排数据' }}
                 </template>
@@ -840,6 +840,26 @@ const nameOptions = [
   { value: 4, title: '农业设备' },
   { value: 4, title: '叉车' },
 ]
+const deleteCat = (lIndex, dIndex) => {
+  ElMessageBox.confirm('确认删除吗？', 'Warning', {
+      confirmButtonText: '确认',
+      cancelButtonText: '取消',
+      type: 'warning',
+    })
+      .then(() => {
+        ElMessage({
+          type: 'success',
+          message: '删除成功',
+        })
+        listData[lIndex].datas.splice(dIndex, 1)
+      })
+      .catch(() => {
+        ElMessage({
+          type: 'info',
+          message: '删除已取消',
+        })
+      })
+}
 </script>
 <script>
 import createActVue from './components/createAct.vue'
