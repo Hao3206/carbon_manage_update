@@ -69,7 +69,7 @@
           <div class="c-list">
             <div class="ul">
               <div class="label">企业名</div>
-              <div class="value">能耗宝演示场站</div>
+              <div class="value">浙东碳管理平台演示场站</div>
               <div class="label">行业</div>
               <div class="value">
                 制造业/橡胶和塑料制品业/橡胶制品业/轮胎制造
@@ -81,7 +81,7 @@
             </div>
             <div class="ul">
               <div class="label">场地名称</div>
-              <div class="value">能耗宝演示场站</div>
+              <div class="value">浙东碳管理平台演示场站</div>
               <div class="label">备注</div>
               <div class="value">22222</div>
               <div class="label">核查年份</div>

@@ -347,7 +347,7 @@ const tableData = ref({
       state: '1',
       editRight: true,
       action: null,
-      institutionName: '阿里云能耗宝演示组织',
+      institutionName: '阿里云浙东碳管理平台演示组织',
       factoryId: null,
       factoryType: null,
       pageSize: null,

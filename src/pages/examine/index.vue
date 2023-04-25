@@ -178,7 +178,7 @@
               <el-table-column prop="factor" label="因子">
                 <template #default="scope"> - </template>
               </el-table-column>
-              <el-table-column prop="percent" label="修改时间" width="256">
+              <el-table-column label="修改时间" width="256">
                 <template #default="scope"> 2023-03-22 16:11:24 </template>
               </el-table-column>
               <el-table-column label="操作">

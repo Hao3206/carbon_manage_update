@@ -79,7 +79,7 @@ const selectOptions2 = [
 ]
 
 let curYear = new Date().getFullYear()
-const year = ref([curYear])
+const year = ref([curYear - 1])
 const yearOptions = []
 for (let i = 0; i < 15; i++) {
   let v = curYear--

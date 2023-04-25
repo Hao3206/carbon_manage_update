@@ -13,7 +13,7 @@
               <div>
                 <div class="title">组织碳盘查报告</div>
                 <div class="subtitle">
-                  基于能耗宝产品碳足迹测算及结果，根据ISO
+                  基于浙东碳管理平台产品碳足迹测算及结果，根据ISO
                   14067及PCR要求输出碳足迹报告（由认证机构盖章）及证书
                 </div>
               </div>

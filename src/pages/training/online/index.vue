@@ -8,7 +8,7 @@
             <div class="c-cell" v-for="i in 6" :key="i">
               <div class="title">双碳战略规划高级研修班</div>
               <div class="desc">
-                基于能耗宝产品碳足迹测算及结果，根据ISO
+                基于浙东碳管理平台产品碳足迹测算及结果，根据ISO
                 14067及PCR要求输出碳足迹报告（由认证机构盖章）及证书
               </div>
             </div>
@@ -19,7 +19,7 @@
             <div class="c-cell" v-for="i in 6" :key="i">
               <div class="title">碳排放交易员线上培训</div>
               <div class="desc">
-                基于能耗宝产品碳足迹测算及结果，根据ISO
+                基于浙东碳管理平台产品碳足迹测算及结果，根据ISO
                 14067及PCR要求输出碳足迹报告（由认证机构盖章）及证书
               </div>
             </div>
