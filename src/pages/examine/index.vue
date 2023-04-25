@@ -82,7 +82,7 @@
                     :value="item.value"
                   />
                 </el-select>
-                <el-icon><Delete /></el-icon>
+                <el-icon @click="deleteCat(lIndex, dIndex)"><Delete /></el-icon>
               </template>
             </div>
             <div
@@ -835,6 +835,26 @@ const nameOptions = [
   { value: 4, title: '农业设备' },
   { value: 4, title: '叉车' },
 ]
+const deleteCat = (lIndex, dIndex) => {
+  ElMessageBox.confirm('确认删除吗？', 'Warning', {
+      confirmButtonText: '确认',
+      cancelButtonText: '取消',
+      type: 'warning',
+    })
+      .then(() => {
+        ElMessage({
+          type: 'success',
+          message: '删除成功',
+        })
+        listData[lIndex].datas.splice(dIndex, 1)
+      })
+      .catch(() => {
+        ElMessage({
+          type: 'info',
+          message: '删除已取消',
+        })
+      })
+}
 </script>
 <script>
 import createActVue from './components/createAct.vue'
