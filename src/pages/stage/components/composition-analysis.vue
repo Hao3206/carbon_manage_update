@@ -35,7 +35,7 @@
             <div class="c-toggle" @click="item.show = !item.show">
               {{ item.show ? '-' : '+' }}
             </div>
-            制冷/空调设备
+            {{ item.label }}
           </div>
           <div class="data">
             <span class="pr30">
