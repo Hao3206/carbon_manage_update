@@ -125,7 +125,7 @@ const listData = reactive([
         id: 51,
         label: '逸散排放',
         percent: 0.22,
-        total: 16.0526,
+        total: 16.05,
         tableData: [
           {
             id: 1,
@@ -156,7 +156,7 @@ const listData = reactive([
         id: 80,
         label: '制冷/空调设备',
         percent: 0.13,
-        total: 1000,
+        total: 9.87,
         tableData: [
           {
             id: 87,
@@ -242,7 +242,7 @@ const listData = reactive([
         id: 94,
         label: '固定排放源',
         percent: 1.16,
-        total: 1000,
+        total: 33.21,
         tableData: [
           {
             id: 95,
@@ -284,7 +284,7 @@ const listData = reactive([
         id: 98,
         label: '移动排放源',
         percent: 1.99,
-        total: 1000,
+        total: 144.02,
         tableData: [
           {
             id: 99,
@@ -333,7 +333,7 @@ const listData = reactive([
         id: 53,
         label: '净外购电力',
         percent: 28.22,
-        total: 1000,
+        total: 2047.80,
         tableData: [
           {
             id: 4,
@@ -353,7 +353,7 @@ const listData = reactive([
         id: 54,
         label: '净外购热力',
         percent: 8.78,
-        total: 1000,
+        total: 637.34,
         tableData: [
           {
             id: 6,
@@ -380,7 +380,7 @@ const listData = reactive([
         id: 55,
         label: '上游运输和配送',
         percent: 0.07,
-        total: 1000,
+        total: 5.10,
         tableData: [
           {
             id: 7,
@@ -400,7 +400,7 @@ const listData = reactive([
         id: 56,
         label: '运营中产生的废弃物',
         percent: 10.22,
-        total: 1000,
+        total: 741.93,
         tableData: [
           {
             id: 9,
@@ -431,7 +431,7 @@ const listData = reactive([
         id: 56,
         label: '采购的货物和服务',
         percent: 49.91,
-        total: 1000,
+        total: 3622.19,
         tableData: [
           {
             id: 9,
