@@ -11,47 +11,78 @@
     <div class="c-main">
       <el-form ref="formRef" :model="form" :rules="rules" label-position="top">
         <div>
-          <div class="part-title">排放源配置</div>
+          <div class="part-title">
+            模板选择<span @click="openTemp" class="edit-icon-wrap ml20 color-999 f14"
+              ><div class="edit-icon"></div>
+              编辑模版</span
+            >
+          </div>
           <el-row>
-            <el-col :span="12">
-              <el-form-item label="设施/活动名称">
-                <el-select
-                  class="w280"
-                  v-model="form.name"
-                  placeholder="请选择设施/活动名称"
-                >
-                  <el-option
-                    v-for="item in nameOptions"
-                    :key="item.value"
-                    :label="item.title"
-                    :value="item.value"
-                  />
-                </el-select>
-              </el-form-item>
-            </el-col>
-            <el-col :span="12">
-              <el-form-item label="排放源" prop="emissionSource">
+            <el-col :span="24">
+              <el-form-item label="" prop="templates">
                 <el-cascader
                   class="w280"
-                  v-model="form.emissionSource"
-                  :options="emissionSourceOptions"
+                  v-model="form.templates"
+                  :options="templatesOptions"
                   :props="casprops"
-                  @change="emissionSourceChange"
-                  placeholder="请选择排放源"
+                  @change="templatesChange"
+                  placeholder=""
+                  :show-all-levels="false"
+                  ref="templatesCats"
                 />
               </el-form-item>
             </el-col>
           </el-row>
         </div>
         <div fill>
-          <div class="part-title">数据配置</div>
+          <div class="part-title">数据填报</div>
+          <el-row>
+            <el-col :span="24">
+              <el-table class="mb20" :data="tableData" style="width: 100%">
+                <el-table-column
+                  prop="item1"
+                  :show-overflow-tooltip="true"
+                  label=""
+                />
+                <el-table-column
+                  prop="item2"
+                  :show-overflow-tooltip="true"
+                  label=""
+                />
+                <el-table-column
+                  prop="item3"
+                  :show-overflow-tooltip="true"
+                  label=""
+                />
+                <el-table-column
+                  prop="item4"
+                  :show-overflow-tooltip="true"
+                  label=""
+                /><el-table-column
+                  prop="item5"
+                  :show-overflow-tooltip="true"
+                  label=""
+                />
+                <el-table-column
+                  prop="item6"
+                  :show-overflow-tooltip="true"
+                  label=""
+                />
+              </el-table>
+            </el-col>
+          </el-row>
+        </div>
+        <div fill>
+          <div class="part-title">
+            <div>碳排数据预览</div>
+          </div>
           <el-row>
             <el-col :span="12">
-              <el-form-item label="数据类型" prop="dataType">
+              <el-form-item label="计算公式" prop="dataType">
                 <el-select
                   class="w280"
                   v-model="form.dataType"
-                  placeholder="请选择数据类型"
+                  placeholder="请选择计算公式"
                 >
                   <el-option
                     v-for="item in dataTypeOptions"
@@ -63,105 +94,22 @@
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="数据单位" prop="dataUnit">
-                <el-cascader
-                  class="w280"
-                  v-model="form.dataUnit"
-                  :options="dataUnitOptions"
-                  :props="casprops"
-                  @change="dataUnitChange"
-                  placeholder=""
-                  :show-all-levels="false"
-                  ref="dataUnitCas"
-                />
+              <el-form-item label="公式预览" prop="dataType">
+                <el-input class="w280" v-model="form.dataType"> </el-input>
               </el-form-item>
             </el-col>
           </el-row>
           <el-row>
             <el-col :span="24">
-              <el-form-item label="数据来源">
-                <el-input
-                  v-model="form.dataOrigin"
-                  placeholder="请输入"
-                ></el-input>
-              </el-form-item>
-            </el-col>
+              <el-form-item label="计算过程预览" prop="dataType">
+                <el-input v-model="form.dataType"> </el-input> </el-form-item
+            ></el-col>
           </el-row>
           <el-row>
             <el-col :span="24">
-              <el-form-item label="数据说明">
-                <el-input
-                  type="textarea"
-                  v-model="form.dataDesc"
-                  placeholder="请输入"
-                ></el-input>
-              </el-form-item>
-            </el-col>
-          </el-row>
-        </div>
-        <div fill>
-          <div class="part-title">
-            <div>碳排因子配置</div>
-            <div class="toggle" v-if="automatic" @click="automatic = false">
-              切选 <span>选择数据来源</span>
-            </div>
-            <div class="toggle" v-else @click="automatic = true">
-              找不到对应过程？<span>手动输入</span> 碳排放因子
-            </div>
-          </div>
-          <el-row v-if="automatic">
-            <el-col :span="12" class="relative">
-              <div class="label-right">
-                <el-checkbox class="round" disabled v-model="form.isCal"
-                  >公式计算</el-checkbox
-                >
-              </div>
-              <el-form-item label="碳排因子">
-                <el-input
-                  v-model="form.factorData"
-                  placeholder="请输入"
-                  class="mr20"
-                ></el-input>
-              </el-form-item>
-            </el-col>
-            <el-col :span="12">
-              <el-form-item label="单位">
-                <el-select
-                  class="w150"
-                  v-model="form.unit"
-                  placeholder="请选择"
-                >
-                  <el-option
-                    v-for="item in unitOptions"
-                    :key="item.value"
-                    :label="item.label"
-                    :value="item.value"
-                  />
-                </el-select>
-                <el-input
-                  class="w150 ml20"
-                  disabled
-                  v-model="dataUnit2"
-                  placeholder="选择单位"
-                ></el-input>
-              </el-form-item>
-            </el-col>
-          </el-row>
-          <el-row v-else>
-            <el-col :span="24" >
-              <div class="c-by-hand"><span class="c-icon">+</span>添加碳排放因子</div>
-            </el-col>
-          </el-row>
-          <el-row>
-            <el-col :span="24">
-              <el-form-item label="碳排因子说明">
-                <el-input
-                  type="textarea"
-                  v-model="form.factorDesc"
-                  placeholder="请输入"
-                ></el-input>
-              </el-form-item>
-            </el-col>
+              <el-form-item label="碳排结果" prop="dataType">
+                <el-input v-model="form.dataType"> </el-input> </el-form-item
+            ></el-col>
           </el-row>
         </div>
       </el-form>
@@ -173,9 +121,15 @@
       </span>
     </template>
   </el-dialog>
+  <editTemplate
+    :show="showTemp"
+    @close="cancelTemp"
+    @confirm="saveTemp"
+  ></editTemplate>
 </template>
 <script setup>
 import { defineProps, defineEmits, watch, ref, reactive } from 'vue'
+import editTemplate from './editTemplate.vue'
 const props = defineProps({
   show: {
     type: Boolean,
@@ -186,13 +140,13 @@ const close = () => {
   emits('close')
 }
 let formRef = ref(null)
-let dataUnitCas = ref(null)
+let templatesCats = ref(null)
 const confirm = async (formRef) => {
   // .await formEl
   await formRef.validate((valid, fields) => {
     if (valid) {
       console.log('submit!')
-      emits('confirm',form)
+      emits('confirm', form)
     } else {
       console.log('error submit!', fields)
     }
@@ -207,12 +161,50 @@ watch(
   },
   { immediate: true }
 )
+const tableData = ref([
+  {
+    item1: '',
+    item2: 'Emission',
+    item3: '',
+    item4: '20',
+    item5: 'm3/',
+    item6: '-',
+  },
+  {
+    item1: '',
+    item2: 'CoDout',
+    item3: '',
+    item4: '20',
+    item5: 'kg/m3',
+    item6: '-',
+  },
+  {
+    item1: '进水量',
+    item2: 'coDin',
+    item3: '原始数据',
+    item4: '55',
+    item5: 'kg/m3',
+    item6: '-',
+  },
+])
+
+// 编辑模版
+const showTemp = ref(false)
+const openTemp = () => {
+  showTemp.value = true
+}
+const cancelTemp = () => {
+  showTemp.value = false
+}
+const saveTemp = (data) => {
+  console.log(data)
+  // showTemp.value = false
+}
 const form = reactive({
   name: '', //设施活动名称
   emissionSource: '', //排放源
   dataType: 1, //数据类型
-  unit: 1, //单位
-  dataUnit: 5, //数据单位
+  templates: 5, //数据单位
   dataOrigin: '', //数据来源
   dataDesc: '', //数据说明
   factorData: '', //因子
@@ -220,9 +212,9 @@ const form = reactive({
   factorDesc: '', //因子说明
 })
 const rules = reactive({
-  emissionSource: { required: true, message: '必填项', trigger: 'blur' },
-  dataType: { required: true, message: '必填项', trigger: 'blur' },
-  dataUnit: { required: true, message: '必填项', trigger: 'blur' },
+//   emissionSource: { required: true, message: '必填项', trigger: 'blur' },
+//   dataType: { required: true, message: '必填项', trigger: 'blur' },
+//   templates: { required: true, message: '必填项', trigger: 'blur' },
 })
 
 /**设施活动 */
@@ -287,69 +279,55 @@ const casprops = {
 const emissionSourceChange = (value) => {
   console.log(value)
 }
-/**数据类型 */
+/**计算公式 */
 const dataTypeOptions = [
-  { value: 1, title: '原始数据' },
-  { value: 2, title: '碳排数据' },
+  { value: 1, title: '污水公式' },
+  { value: 2, title: '碳排公式' },
 ]
-const unitOptions = [
-  {
-    value: 1,
-    label: 'kgCO₂e',
-  },
-  { value: 2, label: 'gCO₂e' },
-]
+
 /**数据单位 */
-const dataUnitOptions = [
+const templatesOptions = [
   {
     value: '1',
-    label: '常用数据单位',
+    label: '液体生物质燃料',
     children: [
       {
         value: 5,
-        label: 'Pices',
+        label: '生物柴油(100%)',
       },
       {
         value: 4,
-        label: 't',
-      },
-      {
-        value: 9,
-        label: 'kg',
+        label: '乙醇(100%)',
       },
     ],
   },
   {
     value: 2,
-    label: '能量单位',
+    label: '液体燃料',
     children: [
       {
         value: 6,
-        label: 'MJ',
-      },
-      {
-        value: 7,
-        label: 'J',
-      },
-      {
-        value: 8,
-        label: 'GJ',
+        label: 'SO2',
       },
     ],
   },
+  {
+    value: 11,
+    label: '气体燃料',
+  },
 ]
 
-const dataUnit2 = ref('')
-const dataUnitChange = (v) => {
-  let node = dataUnitCas.value.getCheckedNodes(true)
+const templates2 = ref('')
+const templatesChange = (v) => {
+  let node = templatesCats.value.getCheckedNodes(true)
   console.log(node)
-  dataUnit2.value = node[0].label
+  templates2.value = node[0].label
 }
 
 const automatic = ref(true)
 </script>
 <style scoped>
-.c-main{
+.c-main {
   margin-top: -26px;
 }
 .part-title {
@@ -359,7 +337,7 @@ const automatic = ref(true)
   color: #191d23;
   padding: 10px 0 15px;
   display: flex;
-  justify-content: space-between;
+  /* justify-content: space-between; */
 }
 .toggle {
   font-size: 14px;
@@ -376,7 +354,7 @@ const automatic = ref(true)
   color: #1f4b3f;
   font-size: 12px;
 }
-.c-by-hand{
+.c-by-hand {
   text-align: center;
   border: 1px dashed #d1d5dc;
   border-radius: 6px;
@@ -394,5 +372,13 @@ const automatic = ref(true)
   color: #1f4b3f;
   background: #e7f1e7;
   border-radius: 50%;
+}
+.edit-icon-wrap {
+  display: flex;
+}
+.edit-icon {
+  width: 20px;
+  height: 20px;
+  background: url('@/assets/images/edit-icon.png') no-repeat 0 0/20px 20px;
 }
 </style>

@@ -184,7 +184,8 @@
               <el-table-column label="操作">
                 <template #default="scope">
                   <div class="flex-l">
-                    <div class="edit-icon"></div>
+                    <!-- 编辑设施活动 -->
+                    <div class="edit-icon" @click="openCreateAct(lIndex, dIndex, item.tableData)"></div>
                     <div class="ml30">
                       <el-dropdown
                         @command="
