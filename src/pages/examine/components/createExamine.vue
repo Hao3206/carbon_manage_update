@@ -16,12 +16,13 @@
         <el-form-item label="年份">
           <el-date-picker
             v-model="form.year"
+            format="YYYY"
             type="year"
             placeholder="请选择年份"
             :disabled-date="disDate"
           />
         </el-form-item>
-        <el-form-item label="年份">
+        <!-- <el-form-item label="年份">
           <el-input
             class="mb15"
             v-for="item in selectOptions"
@@ -31,11 +32,11 @@
             type="year"
             placeholder=""
           />
-        </el-form-item>
-        <el-form-item label="行业" prop="industry">
+        </el-form-item> -->
+        <el-form-item label="行业" prop="category">
           <el-cascader
             class="w280"
-            v-model="form.industry"
+            v-model="form.category"
             :options="industryOptions"
             :props="casprops"
             @change="industryChange"
@@ -79,13 +80,14 @@ watch(
 )
 
 let formRef = ref(null)
+let nowYear = new Date().getFullYear()
 const form = reactive({
   year: new Date(), //年份
-  standard: '', //盘查标准
-  industry: '', //行业
+  // standard: '', //盘查标准
+  category: '', //行业
 })
 const rules = reactive({
-  standard: { required: true, message: '必填项', trigger: 'blur' },
+  category: { required: true, message: '必填项', trigger: 'blur' },
   year: { required: true, message: '必填项', trigger: 'blur' },
 })
 const selectOptions = [
@@ -105,7 +107,10 @@ const industryOptions = proxy.constants.industryOptions
 const industryChange = (v) => {
   console.log(v)
 }
+const saveReport = async (year) => {
+  let res = await proxy.api.examine.addReport({ ...form, year })
 
+}
 const close = () => {
   emits('close')
 }
@@ -117,8 +122,8 @@ const confirm = async (formRef) => {
         year = new Date(form.year).getFullYear()
       }
       // 可以在这里ajax 或者发射到父级ajax
-      // console.log({ ...form, year })
-      emits('confirm', { ...form, year })
+      saveReport(year)
+      emits('confirm')
     } else {
       console.log('error submit!', fields)
     }

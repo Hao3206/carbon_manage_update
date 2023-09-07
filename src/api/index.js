@@ -1,6 +1,6 @@
 import login from './modules/login/index';
-import course from './modules/course';
+import examine from './modules/examine';
 export default{
   login,
-  course,
+  examine,
 }

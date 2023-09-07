@@ -9,11 +9,7 @@ var httpData = {
   timeout: 30000,
 }
 if (process.env.NODE_ENV === 'development') {
-  let Authorization =
-    'Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiI4IiwiaWF0IjoxNjQ0MTk5ODk2LCJleHAiOjE2NDQ3ODI0MDB9.FvvaWGg4yuzZlHGEhJOaRnSZQYPH2khVzJi6a9Mc55-POMnCxuFBFHFkmU2mNS2K4EDEdxbb3Bo8gNkyZbWDyA'
-  httpData.headers = {
-    Authorization: getCookie('Authorization') || Authorization,
-  }
+  let Authorization = ''
 }
 httpData.baseURL = url
 const http = Axios.create(httpData)
@@ -46,10 +42,9 @@ http.interceptors.response.use(
   (res) => {
     if (res.status === 200) {
       if (res.request.responseType != 'blob') {
-        if (code == 200) {
-        } else {
-          
-        }
+        // if (code == 200) {
+        // } else {
+        // }
       }
       return res.data
     } else {
@@ -68,12 +63,12 @@ http.interceptors.response.use(
             } else if (process.env.NODE_ENV === 'test') {
               location.href =
                 constants.hostname +
-                '/h5/wx/login?app=gxxt&reURL=' +
+                '/login?reURL=' +
                 encodeURIComponent(location.href)
             } else {
               location.href =
                 constants.hostname +
-                '/h5/wx/login?app=gxxt&reURL=' +
+                '/login?reURL=' +
                 encodeURIComponent(location.href)
             }
 
@@ -129,7 +124,7 @@ class RequestMethod {
     return this._method(url, {
       params: data,
       method: 'get',
-      responseType: responseType || ''
+      responseType: responseType || '',
     })
   }
 

@@ -40,13 +40,15 @@
           <div class="part-title">数据项配置</div>
           <el-row>
             <el-col :span="24">
-              <el-table class="mb20" :data="tableData" style="width: 100%">
+              <el-table class="mb20" :data="dataItems" style="width: 100%">
                 <el-table-column
+                  width="100"
                   prop="item1"
                   :show-overflow-tooltip="true"
                   label="数据项中文名"
                 />
                 <el-table-column
+                  width="100"
                   prop="item2"
                   :show-overflow-tooltip="true"
                   label="数据项英文名"
@@ -54,19 +56,22 @@
                 <el-table-column
                   prop="item3"
                   :show-overflow-tooltip="true"
+                  width="100"
                   label="数据类型"
                 />
                 <el-table-column
                   prop="item4"
                   :show-overflow-tooltip="true"
                   label="缺省值"
+                  width="80"
                 /><el-table-column
                   prop="item5"
                   :show-overflow-tooltip="true"
                   label="数据单位"
+                  width="100"
                 />
                 <el-table-column
-                  width="200"
+                  width="100"
                   prop="item5"
                   :show-overflow-tooltip="true"
                   label="碳排因子"
@@ -78,12 +83,15 @@
                     </div>
                   </template>
                 </el-table-column>
-                <el-table-column
-                  width="100"
-                  prop=""
-                  :show-overflow-tooltip="true"
-                  label="操作"
-                >
+                <el-table-column prop="" :show-overflow-tooltip="true" label="">
+                  <template #header>
+                    <div class="add-data">
+                      操作
+                      <el-text type="primary" @click="addDataItem">
+                        <el-icon class="f16 color-blue"><CirclePlus /></el-icon>
+                      </el-text>
+                    </div>
+                  </template>
                   <template #default="scope">
                     <el-icon @click="deleteData(scope.$index)"
                       ><Delete
@@ -129,10 +137,15 @@
       </span>
     </template>
   </el-dialog>
-  <div class="c-select-yinzi" v-if="showYinzi">
-    <div class="flex-r">
-      <el-icon @click="closeYinzi"><Close /></el-icon>
-    </div>
+  <el-dialog
+    title="碳排因子"
+    v-model="showYinzi"
+    width="300px"
+    :modal-append-to-body="true"
+    :append-to-body="true"
+    :close-on-click-modal="false"
+    @close="closeYinzi"
+  >
     <el-cascader
       v-model="form.yinzi"
       :options="catsOptions"
@@ -142,7 +155,7 @@
       :show-all-levels="false"
       ref="yinzi"
     />
-  </div>
+  </el-dialog>
 </template>
 <script setup>
 import { defineProps, defineEmits, watch, ref, reactive } from 'vue'
@@ -239,8 +252,8 @@ const dataTypeOptions = [
   { value: 2, title: '碳排公式' },
 ]
 
-/**数据 */
-const tableData = ref([
+/**数据项 */
+const dataItems = ref([
   {
     item1: '',
     item2: 'Emission',
@@ -266,6 +279,16 @@ const tableData = ref([
     item6: '-',
   },
 ])
+const addDataItem = () => {
+  dataItems.value.push({
+    item1: '进水量',
+    item2: 'coDin',
+    item3: '原始数据',
+    item4: '55',
+    item5: 'kg/m3',
+    item6: '-',
+  })
+}
 const deleteData = (index) => {
   // 删除
   ElMessageBox.confirm('确认删除吗？', 'Warning', {
@@ -278,7 +301,7 @@ const deleteData = (index) => {
         type: 'success',
         message: '删除成功',
       })
-      tableData[index].splice(index, 1)
+      dataItems[index].splice(index, 1)
     })
     .catch(() => {
       ElMessage({
@@ -310,18 +333,10 @@ const openEdit = (index) => {}
   height: 20px;
   background: url('@/assets/images/edit-icon.png') no-repeat 0 0/20px 20px;
 }
-.c-select-yinzi {
-  position: fixed;
-  z-index: 2008;
-  background: #fff;
-  top: 30%;
-  left: 50%;
-  transform: translate(-50%, 50%);
-  padding: 20px;
-  height: 200px;
-  width: 400px;
-  border-radius: 10px;
-  box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.3);
+.add-data {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
 }
 :deep().el-popper.is-pure {
   z-index: 99999 !important;

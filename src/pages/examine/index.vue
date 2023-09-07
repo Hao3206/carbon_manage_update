@@ -4,17 +4,17 @@
     <div class="c-container">
       <div class="filters">
         <div class="flex-bt">
-          <span class="title pr20">核算与报告依据</span>
+          <span class="title pr20">选择报告</span>
           <el-select
             class="w280"
-            v-model="standard"
+            v-model="reportId"
             placeholder="请选择碳盘查标准"
           >
             <el-option
-              v-for="item in selectOptions"
-              :key="item.value"
-              :label="item.title"
-              :value="item.value"
+              v-for="item in reportsOptions"
+              :key="item.report_id"
+              :label="item.report_name"
+              :value="item.report_id"
             />
           </el-select>
           <el-button class="ml10" :icon="Plus" @click="openCreateExamine"
@@ -47,8 +47,8 @@
                 <ArrowRight v-if="!list.show" />
               </el-icon>
             </div>
-            范围{{ chineseNums[lIndex] }}：碳排总量 碳排总量 {{list.total}}tCO₂e，占比
-            {{list.percent}}%
+            范围{{ chineseNums[lIndex] }}：碳排总量 碳排总量
+            {{ list.total }}tCO₂e，占比 {{ list.percent }}%
           </div>
           <el-button
             size="small"
@@ -106,8 +106,17 @@
               "
             >
               <el-table-column type="selection" width="55" />
-              <el-table-column prop="name" :show-overflow-tooltip="true" label="设施/活动名称" />
-              <el-table-column prop="from" :show-overflow-tooltip="true" label="排放源" width="140" />
+              <el-table-column
+                prop="name"
+                :show-overflow-tooltip="true"
+                label="设施/活动名称"
+              />
+              <el-table-column
+                prop="from"
+                :show-overflow-tooltip="true"
+                label="排放源"
+                width="140"
+              />
               <el-table-column label="状态">
                 <template #default="scope">
                   <div
@@ -185,7 +194,10 @@
                 <template #default="scope">
                   <div class="flex-l">
                     <!-- 编辑设施活动 -->
-                    <div class="edit-icon" @click="openCreateAct(lIndex, dIndex, item.tableData)"></div>
+                    <div
+                      class="edit-icon"
+                      @click="openCreateAct(lIndex, dIndex, item.tableData)"
+                    ></div>
                     <div class="ml30">
                       <el-dropdown
                         @command="
@@ -344,7 +356,7 @@ const listData = reactive([
             status: 1,
             visible: false,
             dataType: 2,
-            dataNum:1.5425,
+            dataNum: 1.5425,
           },
           {
             id: 92,
@@ -355,7 +367,7 @@ const listData = reactive([
             status: 1,
             visible: false,
             dataType: 2,
-            dataNum:1.6258,
+            dataNum: 1.6258,
           },
           {
             id: 93,
@@ -366,7 +378,7 @@ const listData = reactive([
             status: 1,
             visible: false,
             dataType: 2,
-            dataNum:0.00032,
+            dataNum: 0.00032,
           },
         ],
         show: true,
@@ -570,15 +582,17 @@ const listData = reactive([
     show: true,
   },
 ])
-
-const standard = ref(1)
-const selectOptions = [
-  { value: 1, title: 'ISO14064-1:2018' },
-  { value: 2, title: '纳入全国碳交易边界的核算标准' },
-  { value: 3, title: '企业温室气体排放核算方法与报告指南' },
-  { value: 4, title: '核算指南(北京)' },
-  { value: 5, title: '《温室气体核算体系》(GHG Protocol)' },
-]
+/**报告相关 */
+const reportId = ref('')
+const reportsOptions = ref([])
+const getAllReports = async () => {
+  let res = await proxy.api.examine.getAllReports()
+  if (res.code == 200) {
+    console.log(res.data)
+    reportsOptions.value = res.data ? res.data : []
+  }
+}
+getAllReports()
 
 // 设置数据的弹窗数据
 let baseMonthes = [
@@ -843,23 +857,23 @@ const nameOptions = [
 ]
 const deleteCat = (lIndex, dIndex) => {
   ElMessageBox.confirm('确认删除吗？', 'Warning', {
-      confirmButtonText: '确认',
-      cancelButtonText: '取消',
-      type: 'warning',
+    confirmButtonText: '确认',
+    cancelButtonText: '取消',
+    type: 'warning',
+  })
+    .then(() => {
+      ElMessage({
+        type: 'success',
+        message: '删除成功',
+      })
+      listData[lIndex].datas.splice(dIndex, 1)
     })
-      .then(() => {
-        ElMessage({
-          type: 'success',
-          message: '删除成功',
-        })
-        listData[lIndex].datas.splice(dIndex, 1)
+    .catch(() => {
+      ElMessage({
+        type: 'info',
+        message: '删除已取消',
       })
-      .catch(() => {
-        ElMessage({
-          type: 'info',
-          message: '删除已取消',
-        })
-      })
+    })
 }
 </script>
 <script>

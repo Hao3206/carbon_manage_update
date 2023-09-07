@@ -12,7 +12,9 @@
       <el-form ref="formRef" :model="form" :rules="rules" label-position="top">
         <div>
           <div class="part-title">
-            模板选择<span @click="openTemp" class="edit-icon-wrap ml20 color-999 f14"
+            模板选择<span
+              @click="openTemp"
+              class="edit-icon-wrap ml20 color-999 f14"
               ><div class="edit-icon"></div>
               编辑模版</span
             >
@@ -42,31 +44,34 @@
                 <el-table-column
                   prop="item1"
                   :show-overflow-tooltip="true"
-                  label=""
+                  label="数据项中文名"
                 />
                 <el-table-column
                   prop="item2"
                   :show-overflow-tooltip="true"
-                  label=""
+                  label="数据项英文名"
                 />
                 <el-table-column
                   prop="item3"
                   :show-overflow-tooltip="true"
-                  label=""
+                  label="数据类型"
                 />
                 <el-table-column
                   prop="item4"
                   :show-overflow-tooltip="true"
-                  label=""
-                /><el-table-column
+                  label="数值"
+                >
+                  <el-input></el-input>
+                </el-table-column>
+                <el-table-column
                   prop="item5"
                   :show-overflow-tooltip="true"
-                  label=""
+                  label="数据单位"
                 />
                 <el-table-column
                   prop="item6"
                   :show-overflow-tooltip="true"
-                  label=""
+                  label="碳排因子系数"
                 />
               </el-table>
             </el-col>
@@ -79,36 +84,29 @@
           <el-row>
             <el-col :span="12">
               <el-form-item label="计算公式" prop="dataType">
-                <el-select
-                  class="w280"
-                  v-model="form.dataType"
-                  placeholder="请选择计算公式"
-                >
-                  <el-option
-                    v-for="item in dataTypeOptions"
-                    :key="item.value"
-                    :label="item.title"
-                    :value="item.value"
-                  />
-                </el-select>
+                <el-input readonly class="w280" v-model="form.dataType">
+                </el-input>
               </el-form-item>
             </el-col>
             <el-col :span="12">
               <el-form-item label="公式预览" prop="dataType">
-                <el-input class="w280" v-model="form.dataType"> </el-input>
+                <el-input readonly class="w280" v-model="form.dataType">
+                </el-input>
               </el-form-item>
             </el-col>
           </el-row>
           <el-row>
             <el-col :span="24">
               <el-form-item label="计算过程预览" prop="dataType">
-                <el-input v-model="form.dataType"> </el-input> </el-form-item
-            ></el-col>
+                <el-input readonly v-model="form.dataType"> </el-input>
+              </el-form-item>
+            </el-col>
           </el-row>
           <el-row>
             <el-col :span="24">
               <el-form-item label="碳排结果" prop="dataType">
-                <el-input v-model="form.dataType"> </el-input> </el-form-item
+                <el-input readonly v-model="form.dataType">
+                </el-input> </el-form-item
             ></el-col>
           </el-row>
         </div>
@@ -212,9 +210,9 @@ const form = reactive({
   factorDesc: '', //因子说明
 })
 const rules = reactive({
-//   emissionSource: { required: true, message: '必填项', trigger: 'blur' },
-//   dataType: { required: true, message: '必填项', trigger: 'blur' },
-//   templates: { required: true, message: '必填项', trigger: 'blur' },
+  //   emissionSource: { required: true, message: '必填项', trigger: 'blur' },
+  //   dataType: { required: true, message: '必填项', trigger: 'blur' },
+  //   templates: { required: true, message: '必填项', trigger: 'blur' },
 })
 
 /**设施活动 */

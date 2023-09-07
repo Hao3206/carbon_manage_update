@@ -6,5 +6,5 @@ export default {
   // 本地开发环境
   location: '',
   // 开发环境（内网）
-  development: ''
+  development: 'http://101.35.43.81:8887/'
 }
