@@ -9,6 +9,7 @@
             class="w280"
             v-model="reportId"
             placeholder="请选择碳盘查标准"
+            @change="changeReport"
           >
             <el-option
               v-for="item in reportsOptions"
@@ -66,7 +67,7 @@
         >
           <div class="sub-header">
             <div class="label flex-c">
-              <template v-if="item.id">
+              <template v-if="item.type_id">
                 {{ item.label }}
               </template>
               <template v-else>
@@ -93,6 +94,7 @@
               新增设施活动
             </div>
           </div>
+          <!-- 新增类别 -->
           <div v-show="item.show">
             <el-table
               border
@@ -196,7 +198,14 @@
                     <!-- 编辑设施活动 -->
                     <div
                       class="edit-icon"
-                      @click="openCreateAct(lIndex, dIndex, item.tableData)"
+                      @click="
+                        openEditAct(
+                          lIndex,
+                          dIndex,
+                          scope.$index,
+                          item.tableData
+                        )
+                      "
                     ></div>
                     <div class="ml30">
                       <el-dropdown
@@ -238,6 +247,8 @@
   </div>
   <createActVue
     :show="showCreateAct"
+    :reportId="reportId"
+    :editType="editType"
     @close="cancelAct"
     @confirm="saveAct"
   ></createActVue>
@@ -264,332 +275,41 @@ const { proxy } = getCurrentInstance()
 //   isCal: false, //是否计算公式
 //   factorDesc: '', //因子说明
 const chineseNums = ['一', '二', '三']
-const tepClasses = proxy.constants.tepClasses
-const listData = reactive([
-  {
-    total: 203.15,
-    percent: 2.8,
-    datas: [
-      {
-        id: 51,
-        label: '逸散排放',
-        tableData: [
-          {
-            id: 1,
-            name: '污水处理站',
-            from: 'CH\u2084',
-            dataUnit: 'tCO₂e',
-            percent: 40,
-            status: 1,
-            visible: false,
-            dataType: 2,
-            dataNum: 9.8436,
-          },
-          {
-            id: 2,
-            name: '化粪池',
-            from: 'CH₄',
-            dataUnit: 'tCO₂e',
-            percent: 40,
-            status: 1,
-            visible: false,
-            dataType: 2,
-            dataNum: 6.209,
-          },
-        ],
-        show: true,
-      },
-      {
-        id: 80,
-        label: '制冷/空调设备',
-        tableData: [
-          {
-            id: 87,
-            name: 'A区办公区空调',
-            from: 'R22',
-            dataUnit: 'tCO₂e',
-            percent: 40,
-            status: 1,
-            visible: false,
-            dataType: 2,
-            dataNum: 1.3082,
-          },
-          {
-            id: 88,
-            name: 'A区生产区空调',
-            from: 'R410A',
-            dataUnit: 'tCO₂e',
-            percent: 40,
-            status: 1,
-            visible: false,
-            dataType: 2,
-            dataNum: 1.9845,
-          },
-          {
-            id: 89,
-            name: 'A区生活区空调',
-            from: 'R32',
-            dataUnit: 'tCO₂e',
-            percent: 40,
-            status: 1,
-            visible: false,
-            dataType: 2,
-            dataNum: 1.5425,
-          },
-          {
-            id: 90,
-            name: 'B区办公区空调',
-            from: 'R22',
-            dataUnit: 'tCO₂e',
-            percent: 40,
-            status: 1,
-            visible: false,
-            dataType: 2,
-            dataNum: 1.8642,
-          },
-          {
-            id: 91,
-            name: 'B区生产区空调',
-            from: 'R410A',
-            dataUnit: 'tCO₂e',
-            percent: 40,
-            status: 1,
-            visible: false,
-            dataType: 2,
-            dataNum: 1.5425,
-          },
-          {
-            id: 92,
-            name: 'B区生活区空调',
-            from: 'R22',
-            dataUnit: 'tCO₂e',
-            percent: 40,
-            status: 1,
-            visible: false,
-            dataType: 2,
-            dataNum: 1.6258,
-          },
-          {
-            id: 93,
-            name: '二氧化碳灭火器',
-            from: 'CO₂',
-            dataUnit: 'tCO₂e',
-            percent: 40,
-            status: 1,
-            visible: false,
-            dataType: 2,
-            dataNum: 0.00032,
-          },
-        ],
-        show: true,
-      },
-      {
-        id: 94,
-        label: '固定排放源',
-        tableData: [
-          {
-            id: 95,
-            name: 'A区食堂燃气灶',
-            from: 'CO₂、CH₄、N₂O',
-            dataUnit: 'tCO₂e',
-            percent: 40,
-            status: 1,
-            visible: false,
-            dataType: 2,
-            dataNum: 13.4141,
-          },
-          {
-            id: 96,
-            name: 'B区食堂燃气灶',
-            from: 'CO₂、CH₄、N₂O',
-            dataUnit: 'tCO₂e',
-            percent: 40,
-            status: 1,
-            visible: false,
-            dataType: 2,
-            dataNum: 12.1245,
-          },
-          {
-            id: 97,
-            name: '柴油发电机',
-            from: 'CO₂、CH₄、N₂O',
-            dataUnit: 'tCO₂e',
-            percent: 40,
-            status: 1,
-            visible: false,
-            dataType: 2,
-            dataNum: 7.674,
-          },
-        ],
-        show: true,
-      },
-      {
-        id: 98,
-        label: '移动排放源',
-        tableData: [
-          {
-            id: 99,
-            name: '叉车',
-            from: 'CO₂、CH₄、N₂O',
-            dataUnit: 'tCO₂e',
-            percent: 40,
-            status: 1,
-            visible: false,
-            dataType: 2,
-            dataNum: 16.1813,
-          },
-          {
-            id: 100,
-            name: '公务车汽油燃烧排放',
-            from: 'CO₂、CH₄、N₂O',
-            dataUnit: 'tCO₂e',
-            percent: 40,
-            status: 1,
-            visible: false,
-            dataType: 2,
-            dataNum: 54.8914,
-          },
-          {
-            id: 101,
-            name: '员工通勤汽油燃烧排放',
-            from: 'CO₂、CH₄、N₂O',
-            dataUnit: 'tCO₂e',
-            percent: 40,
-            status: 1,
-            visible: false,
-            dataType: 2,
-            dataNum: 72.9469,
-          },
-        ],
-        show: true,
-      },
-    ],
-    show: true,
-  },
-  {
-    total: 2685.14,
-    percent: 37.0,
-    datas: [
-      {
-        id: 53,
-        label: '净外购电力',
-        tableData: [
-          {
-            id: 4,
-            name: '用电设备',
-            from: 'CO₂',
-            dataUnit: 'tCO₂e',
-            percent: 40,
-            status: 1,
-            visible: false,
-            dataType: 2,
-            dataNum: 2047.799,
-          },
-        ],
-        show: true,
-      },
-      {
-        id: 54,
-        label: '净外购热力',
-        tableData: [
-          {
-            id: 6,
-            name: '蒸汽烘干设备',
-            from: 'CO₂',
-            dataUnit: 'tCO₂e',
-            percent: 40,
-            status: 1,
-            visible: false,
-            dataType: 2,
-            dataNum: 637.3437,
-          },
-        ],
-        show: true,
-      },
-    ],
-    show: true,
-  },
-  {
-    total: 4369.24,
-    percent: 60.2,
-    datas: [
-      {
-        id: 55,
-        label: '上游运输和配送',
-        tableData: [
-          {
-            id: 7,
-            name: '原材料运输汽油燃烧排放',
-            from: 'CO₂、CH₄、N₂O',
-            dataUnit: 'gCO₂e',
-            percent: 40,
-            status: 1,
-            visible: false,
-            dataType: 2,
-            dataNum: 5.1072,
-          },
-        ],
-        show: true,
-      },
-      {
-        id: 56,
-        label: '运营中产生的废弃物',
-        tableData: [
-          {
-            id: 9,
-            name: '委外处置的废弃物排放',
-            from: 'CO₂',
-            dataUnit: 'tCO₂e',
-            percent: 40,
-            status: 1,
-            visible: false,
-            dataType: 2,
-            dataNum: 734.0094,
-          },
-          {
-            id: 9,
-            name: '生活垃圾处置排放',
-            from: 'CO₂',
-            dataUnit: 'tCO₂e',
-            percent: 40,
-            status: 1,
-            visible: false,
-            dataType: 2,
-            dataNum: 7.9256,
-          },
-        ],
-        show: true,
-      },
-      {
-        id: 56,
-        label: '采购的货物和服务',
-        tableData: [
-          {
-            id: 9,
-            name: '原材料排放',
-            from: 'CO₂',
-            dataUnit: 'tCO₂e',
-            percent: 40,
-            status: 1,
-            visible: false,
-            dataType: 2,
-            dataNum: 3622.1963,
-          },
-        ],
-        show: true,
-      },
-    ],
-    show: true,
-  },
-])
-/**报告相关 */
 const reportId = ref('')
+const tepClasses = proxy.constants.tepClasses
+let listData = reactive([])
+const changeReport = (v) => {
+  // console.log(v)
+  reportId.value = v
+  getListData()
+}
+const getListData = async () => {
+  let res = await proxy.api.examine.getActivivties(reportId.value)
+  if (res.code == 200) {
+    if (Object.prototype.toString.apply(res.data) == '[object Array]') {
+      res.data.forEach((lItem) => {
+        lItem.show = true
+        lItem.datas.forEach((ditem) => {
+          ditem.show = true
+        })
+      })
+      console.log(res.data)
+      Object.assign(listData, res.data)
+      console.log(listData)
+    }
+  }
+}
+/**报告相关 */
 const reportsOptions = ref([])
 const getAllReports = async () => {
   let res = await proxy.api.examine.getAllReports()
   if (res.code == 200) {
-    console.log(res.data)
+    // console.log(res.data)
     reportsOptions.value = res.data ? res.data : []
+    try {
+      reportId.value = res.data[0].report_id
+      getListData()
+    } catch (e) {}
   }
 }
 getAllReports()
@@ -741,18 +461,36 @@ const tableRowClassName = ({ row, rowIndex }) => {
 }
 
 // 新增设施活动
+let editType = ref('create')
 const showCreateAct = ref(false)
 const openCreateAct = (lIndex, dIndex, item) => {
+  editType.value = 'create'
   showCreateAct.value = true
   monthDatas.row = lIndex
   monthDatas.index = dIndex
 }
-const cancelAct = () => {
+const cancelAct = (type) => {
   showCreateAct.value = false
 }
-const saveAct = (data) => {
-  console.log(data)
+const saveAct = async (data) => {
+  if (editType.value == 'create') {
+    let res = await proxy.api.examine.addActivity({
+      ...data,
+      report_id: reportId.value,
+    })
+    if (res.code == 200) {
+      console.log(res)
+    }
+  } else {
+  }
   // showCreateAct.value = false
+}
+// 编辑设施活动
+const openEditAct = (lIndex, dIndex, index, item) => {
+  editType.value = 'edit'
+  showCreateAct.value = true
+  monthDatas.row = lIndex
+  monthDatas.index = dIndex
 }
 //操作
 const handleCommand = (command, lIndex, dIndex, tIndex) => {
@@ -879,6 +617,7 @@ const deleteCat = (lIndex, dIndex) => {
 <script>
 import createActVue from './components/createAct.vue'
 import createExamineVue from './components/createExamine.vue'
+
 export default {
   components: {
     createActVue,

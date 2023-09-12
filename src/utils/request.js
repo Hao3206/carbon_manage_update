@@ -7,6 +7,7 @@ var url = urls[process.env.NODE_ENV]
 
 var httpData = {
   timeout: 30000,
+  // withCredentials: true,
 }
 if (process.env.NODE_ENV === 'development') {
   let Authorization = ''

@@ -21,15 +21,15 @@
           </div>
           <el-row>
             <el-col :span="24">
-              <el-form-item label="" prop="templates">
+              <el-form-item label="模板选择" prop="template">
                 <el-cascader
                   class="w280"
-                  v-model="form.templates"
+                  v-model="form.template"
                   :options="templatesOptions"
                   :props="casprops"
                   @change="templatesChange"
                   placeholder=""
-                  :show-all-levels="false"
+                  :show-all-levels="true"
                   ref="templatesCats"
                 />
               </el-form-item>
@@ -40,36 +40,38 @@
           <div class="part-title">数据填报</div>
           <el-row>
             <el-col :span="24">
-              <el-table class="mb20" :data="tableData" style="width: 100%">
+              <el-table class="mb20" :data="dataItems" style="width: 100%">
                 <el-table-column
-                  prop="item1"
+                  prop="dataitem_name"
                   :show-overflow-tooltip="true"
                   label="数据项中文名"
                 />
                 <el-table-column
-                  prop="item2"
+                  prop="dataitem_name_eng"
                   :show-overflow-tooltip="true"
                   label="数据项英文名"
                 />
                 <el-table-column
-                  prop="item3"
+                  prop="data_type"
                   :show-overflow-tooltip="true"
                   label="数据类型"
                 />
                 <el-table-column
-                  prop="item4"
+                  prop="default_value"
                   :show-overflow-tooltip="true"
                   label="数值"
                 >
-                  <el-input></el-input>
+                  <template #default="scope">
+                    <el-input v-model="scope.row.default_value" clearable></el-input>
+                  </template>
                 </el-table-column>
                 <el-table-column
-                  prop="item5"
+                  prop="unit"
                   :show-overflow-tooltip="true"
                   label="数据单位"
                 />
                 <el-table-column
-                  prop="item6"
+                  prop="factor_value"
                   :show-overflow-tooltip="true"
                   label="碳排因子系数"
                 />
@@ -84,13 +86,13 @@
           <el-row>
             <el-col :span="12">
               <el-form-item label="计算公式" prop="dataType">
-                <el-input readonly class="w280" v-model="form.dataType">
+                <el-input readonly class="w280" v-model="form.formula_name">
                 </el-input>
               </el-form-item>
             </el-col>
             <el-col :span="12">
               <el-form-item label="公式预览" prop="dataType">
-                <el-input readonly class="w280" v-model="form.dataType">
+                <el-input readonly class="w280" v-model="form.formula_content">
                 </el-input>
               </el-form-item>
             </el-col>
@@ -98,14 +100,15 @@
           <el-row>
             <el-col :span="24">
               <el-form-item label="计算过程预览" prop="dataType">
-                <el-input readonly v-model="form.dataType"> </el-input>
+                <el-input readonly v-model="form.calculation_preview">
+                </el-input>
               </el-form-item>
             </el-col>
           </el-row>
           <el-row>
             <el-col :span="24">
               <el-form-item label="碳排结果" prop="dataType">
-                <el-input readonly v-model="form.dataType">
+                <el-input readonly v-model="form.carbon_emission">
                 </el-input> </el-form-item
             ></el-col>
           </el-row>
@@ -114,6 +117,7 @@
     </div>
     <template #footer>
       <span class="dialog-footer">
+        <el-button @click="calculatePreview()">计算预览</el-button>
         <el-button @click="close()">取 消</el-button>
         <el-button type="primary" @click="confirm(formRef)">保 存</el-button>
       </span>
@@ -126,65 +130,65 @@
   ></editTemplate>
 </template>
 <script setup>
-import { defineProps, defineEmits, watch, ref, reactive } from 'vue'
+import {
+  defineProps,
+  defineEmits,
+  watch,
+  ref,
+  reactive,
+  getCurrentInstance,
+} from 'vue'
 import editTemplate from './editTemplate.vue'
+const { proxy } = getCurrentInstance()
 const props = defineProps({
   show: {
     type: Boolean,
   },
+  reportId: {
+    type: [String, Number],
+  },
+  editType: {
+    type: String,
+  },
 })
+const showDialog = ref(false)
 const emits = defineEmits(['close', 'confirm'])
-const close = () => {
-  emits('close')
-}
 let formRef = ref(null)
 let templatesCats = ref(null)
-const confirm = async (formRef) => {
-  // .await formEl
-  await formRef.validate((valid, fields) => {
-    if (valid) {
-      console.log('submit!')
-      emits('confirm', form)
-    } else {
-      console.log('error submit!', fields)
-    }
-  })
-  // emits('close')
+
+/**模板数据 */
+const templatesOptions = ref([])
+// const templates2 = ref('')
+let templateId = ref('')
+const dataItems = ref([])
+const templatesChange = async (v) => {
+  // let node = templatesCats.value.getCheckedNodes(true)
+  // templates2.value = node[0].label
+  let id = v[v.length - 1]
+  templateId.value = id
+  let res = await proxy.api.examine.getActivityDataItems(id)
+  if (res.code == 200) {
+    console.log(res)
+    dataItems.value = res.data ? res.data : []
+  }
 }
-const showDialog = ref(false)
+const automatic = ref(true)
+const getTemplateAct = async () => {
+  let res = await proxy.api.examine.getTemplateAct()
+  if (res.code == 200) {
+    templatesOptions.value = res.data ? res.data : []
+  }
+}
 watch(
   () => props.show,
-  (vlaue) => {
-    showDialog.value = vlaue
+  (value) => {
+    showDialog.value = value
+    if (value) {
+      getTemplateAct()
+    }
   },
   { immediate: true }
 )
-const tableData = ref([
-  {
-    item1: '',
-    item2: 'Emission',
-    item3: '',
-    item4: '20',
-    item5: 'm3/',
-    item6: '-',
-  },
-  {
-    item1: '',
-    item2: 'CoDout',
-    item3: '',
-    item4: '20',
-    item5: 'kg/m3',
-    item6: '-',
-  },
-  {
-    item1: '进水量',
-    item2: 'coDin',
-    item3: '原始数据',
-    item4: '55',
-    item5: 'kg/m3',
-    item6: '-',
-  },
-])
 
 // 编辑模版
 const showTemp = ref(false)
@@ -200,129 +204,98 @@ const saveTemp = (data) => {
 }
 const form = reactive({
   name: '', //设施活动名称
-  emissionSource: '', //排放源
-  dataType: 1, //数据类型
-  templates: 5, //数据单位
-  dataOrigin: '', //数据来源
-  dataDesc: '', //数据说明
-  factorData: '', //因子
-  isCal: false, //是否计算公式
-  factorDesc: '', //因子说明
+  template: '', //模板
+  is_template: false,
+  formula_name: '', //公式名称
+  formula_content: '', //计算公式
+  calculation_preview: '', //计算过程预览
+  carbon_emission: '', //计算结果碳排
 })
 const rules = reactive({
   //   emissionSource: { required: true, message: '必填项', trigger: 'blur' },
   //   dataType: { required: true, message: '必填项', trigger: 'blur' },
-  //   templates: { required: true, message: '必填项', trigger: 'blur' },
+  template: { required: true, message: '必填项', trigger: 'blur' },
 })
 
-/**设施活动 */
-const nameOptions = [
-  { value: 1, title: '乘用车' },
-  { value: 2, title: '面包车、皮卡车和SUV' },
-  { value: 3, title: '重型车辆' },
-  { value: 4, title: '组合式卡车' },
-  { value: 4, title: '公共汽车' },
-  { value: 4, title: '施工设备' },
-  { value: 4, title: '农业设备' },
-  { value: 4, title: '叉车' },
-]
-/**排放源 */
-const emissionSourceOptions = [
-  {
-    value: '1',
-    label: '液体生物质燃料',
-    children: [
-      {
-        value: '5',
-        label: '生物柴油(100%)',
-      },
-      {
-        value: 4,
-        label: '乙醇(100%)',
-      },
-    ],
-  },
-  {
-    value: '2',
-    label: '液体燃料',
-    children: [
-      {
-        value: '6',
-        label: '煤油型喷气燃料',
-      },
-      {
-        value: '7',
-        label: '剩余燃料油',
-      },
-      {
-        value: '8',
-        label: '液化石油气(LPG)',
-      },
-      {
-        value: '9',
-        label: '车用汽油',
-      },
-    ],
-  },
-  {
-    value: '3',
-    label: '气体燃料',
-    children: [],
-  },
-]
+// /**设施活动 */
+// const nameOptions = [
+//   { value: 1, title: '乘用车' },
+//   { value: 2, title: '面包车、皮卡车和SUV' },
+//   { value: 3, title: '重型车辆' },
+//   { value: 4, title: '组合式卡车' },
+//   { value: 4, title: '公共汽车' },
+//   { value: 4, title: '施工设备' },
+//   { value: 4, title: '农业设备' },
+//   { value: 4, title: '叉车' },
+// ]
+// /**排放源 */
+// const emissionSourceOptions = [
+//   {
+//     value: '1',
+//     label: '液体生物质燃料',
+//     children: [
+//       {
+//         value: '5',
+//         label: '生物柴油(100%)',
+//       },
+//       {
+//         value: 4,
+//         label: '乙醇(100%)',
+//       },
+//     ],
+//   },
+//   {
+//     value: '2',
+//     label: '液体燃料',
+//     children: [
+//       {
+//         value: '6',
+//         label: '煤油型喷气燃料',
+//       },
+//       {
+//         value: '7',
+//         label: '剩余燃料油',
+//       },
+//       {
+//         value: '8',
+//         label: '液化石油气(LPG)',
+//       },
+//       {
+//         value: '9',
+//         label: '车用汽油',
+//       },
+//     ],
+//   },
+//   {
+//     value: '3',
+//     label: '气体燃料',
+//     children: [],
+//   },
+// ]
+// const emissionSourceChange = (value) => {
+//   console.log(value)
+// }
+const calculatePreview = async () => {}
+const close = () => {
+  emits('close')
+}
+const confirm = async (formRef) => {
+  await formRef.validate((valid, fields) => {
+    if (valid) {
+      console.log('submit!')
+      emits('confirm', {...form, template: templateId.value})
+    } else {
+      console.log('error submit!', fields)
+    }
+  })
+  // emits('close')
+}
+
 const casprops = {
   expandTrigger: 'click',
+  value: 'value',
+  label: 'label',
 }
-
-const emissionSourceChange = (value) => {
-  console.log(value)
-}
-/**计算公式 */
-const dataTypeOptions = [
-  { value: 1, title: '污水公式' },
-  { value: 2, title: '碳排公式' },
-]
-
-/**数据单位 */
-const templatesOptions = [
-  {
-    value: '1',
-    label: '液体生物质燃料',
-    children: [
-      {
-        value: 5,
-        label: '生物柴油(100%)',
-      },
-      {
-        value: 4,
-        label: '乙醇(100%)',
-      },
-    ],
-  },
-  {
-    value: 2,
-    label: '液体燃料',
-    children: [
-      {
-        value: 6,
-        label: 'SO2',
-      },
-    ],
-  },
-  {
-    value: 11,
-    label: '气体燃料',
-  },
-]
-
-const templates2 = ref('')
-const templatesChange = (v) => {
-  let node = templatesCats.value.getCheckedNodes(true)
-  console.log(node)
-  templates2.value = node[0].label
-}
-
-const automatic = ref(true)
 </script>
 <style scoped>
 .c-main {

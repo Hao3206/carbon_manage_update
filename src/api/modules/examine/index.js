@@ -46,7 +46,7 @@ export const getActivivties = (report_id) =>
   $get(`/activities/get_report_activities`, { report_id })
 
 /**模版列表，编辑活动的时候用 */
-export const getTemplates = () => $get(`/activities/get_template_activities`)
+export const getTemplateAct = () => $get(`/activities/get_template_activities`)
 
 /**
  * 数据项操作
@@ -110,6 +110,15 @@ export const getAllReports = () => $get(`/reports/get_all_reports`)
 export const getFormulas = () => $get(`/tools/all_formulas`)
 export const getFactors = () => $get(`/tools/carbon_factor_options`)
 export const getUnits = () => $get(`/tools/data_unit_options`)
+export const calculatePreview = ({ activity_id, data }) => {
+  $post(`/dataitems/calculate_preview`),
+    {
+      activity_id,
+      data,
+    }
+}
+
+export const getIndustry = () => $get(`/tools/industry_options`)
 
 export default {
   addActivity,
@@ -117,7 +126,7 @@ export default {
   deleteActivity,
   getOneActivity,
   getActivivties,
-  getTemplates,
+  getTemplateAct,
   addDataItems,
   getDataItems,
   updateDataItem,
@@ -129,4 +138,6 @@ export default {
   getFormulas,
   getFactors,
   getUnits,
+  getIndustry,
+  calculatePreview,
 }

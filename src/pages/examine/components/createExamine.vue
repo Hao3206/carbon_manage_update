@@ -36,11 +36,12 @@
         <el-form-item label="行业" prop="category">
           <el-cascader
             class="w280"
-            v-model="form.category"
+            v-model="form.categoryIds"
             :options="industryOptions"
             :props="casprops"
             @change="industryChange"
             placeholder="请选择行业"
+            ref="industryField"
           />
           <!-- {id ,name} -->
         </el-form-item>
@@ -84,7 +85,8 @@ let nowYear = new Date().getFullYear()
 const form = reactive({
   year: new Date(), //年份
   // standard: '', //盘查标准
-  category: '', //行业
+  categoryIds: [], //行业
+  category: ''
 })
 const rules = reactive({
   category: { required: true, message: '必填项', trigger: 'blur' },
@@ -103,13 +105,24 @@ const casprops = {
   label: 'name',
 }
 
-const industryOptions = proxy.constants.industryOptions
+const industryField = ref(null)
+const industryOptions = ref([])
 const industryChange = (v) => {
-  console.log(v)
+  let node =  industryField.value.getCheckedNodes()
+  form.category = node[0].text
 }
+const getIndustrys = async () => {
+  let res = await proxy.api.examine.getIndustry()
+  if (res.code == 200) {
+    industryOptions.value = res.data
+  }
+}
+getIndustrys()
 const saveReport = async (year) => {
-  let res = await proxy.api.examine.addReport({ ...form, year })
-
+  let res = await proxy.api.examine.addReport({
+    ...form,
+    year,
+  })
 }
 const close = () => {
   emits('close')
