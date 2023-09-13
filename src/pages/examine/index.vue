@@ -129,55 +129,57 @@
                     placement="bottom"
                     :width="310"
                     :visible="scope.row.visible"
+                    trigger="click"
                   >
                     <template #reference>
                       <div
                         class="select-month"
-                        @click.stop="openSetData(lIndex, dIndex, scope.$index)"
+                        @click.stop="
+                          openSetData(
+                            lIndex,
+                            dIndex,
+                            scope.$index,
+                            scope.row.activity_id
+                          )
+                        "
                       >
-                        {{ scope.row.dataNum ? scope.row.dataNum : '月份'
+                        {{ scope.row.value ? scope.row.value : '数值'
                         }}<el-icon><ArrowDown /></el-icon>
                       </div>
                     </template>
                     <div class="popup">
                       <div class="title">
                         <el-icon>
-                          <ArrowLeftBold @click="changeYear(0)" />
+                          <ArrowLeftBold @click="changeDataItem(0)" />
                         </el-icon>
-                        {{ curYear }}
+                        {{ curDataItem.name }}
                         <el-icon>
-                          <ArrowRightBold @click="changeYear(1)" />
+                          <ArrowRightBold @click="changeDataItem(1)" />
                         </el-icon>
                       </div>
                       <ul class="c-monthes">
-                        <li v-for="item in dataList.monthes" :key="item.id">
-                          <el-checkbox class="round" v-model="item.checked">{{
-                            item.label
-                          }}</el-checkbox>
+                        <li
+                          v-for="(item, index) in curDataItem.values"
+                          :key="item.id"
+                        >
+                          {{ index }}月
                           <el-input
+                            readonly
                             size="small"
                             class="w86"
-                            v-model="item.value"
+                            :value="item"
                             type="number"
                             placeholder=""
                           />
                         </li>
                       </ul>
-                      <div class="flex-r pt20 pb20 pr30">
-                        <el-button @click="cancelDatas" class="mr10"
-                          >取消</el-button
-                        >
-                        <el-button @click="saveDatas" class="c-button-blank"
-                          >保存</el-button
-                        >
-                      </div>
                     </div>
                   </el-popover>
                 </template>
               </el-table-column>
               <el-table-column prop="dataUnit" label="数据单位" />
               <el-table-column label="修改时间" width="256">
-                <template #default="scope">{{scope.row.updateTime}}</template>
+                <template #default="scope">{{ scope.row.updateTime }}</template>
               </el-table-column>
               <el-table-column label="操作">
                 <template #default="scope">
@@ -252,16 +254,6 @@ import { ref, reactive, getCurrentInstance } from 'vue'
 import { Plus, Delete, DocumentCopy, Download } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 const { proxy } = getCurrentInstance()
-// name: '', //设施活动名称
-//   emissionSource: '', //排放源
-//   dataType: '', //数据类型
-//   unit: 1, //单位
-//   dataUnit: 5, //数据单位
-//   dataOrigin: '', //数据来源
-//   dataDesc: '', //数据说明
-//   factorData: '', //因子
-//   isCal: false, //是否计算公式
-//   factorDesc: '', //因子说明
 const chineseNums = ['一', '二', '三']
 const reportId = ref('')
 const tepClasses = proxy.constants.tepClasses
@@ -302,134 +294,50 @@ const getAllReports = async () => {
 }
 getAllReports()
 
-// 设置数据的弹窗数据
-let baseMonthes = [
-  {
-    id: 1,
-    label: '一月',
-    value: 0,
-    checked: false,
-  },
-  {
-    id: 2,
-    label: '二月',
-    value: 0,
-    checked: false,
-  },
-  {
-    id: 3,
-    label: '三月',
-    value: 0,
-    checked: false,
-  },
-  {
-    id: 4,
-    label: '四月',
-    value: 0,
-    checked: false,
-  },
-  {
-    id: 5,
-    label: '五月',
-    value: 0,
-    checked: false,
-  },
-  {
-    id: 6,
-    label: '六月',
-    value: 0,
-    checked: false,
-  },
-  {
-    id: 7,
-    label: '七月',
-    value: 0,
-    checked: false,
-  },
-  {
-    id: 8,
-    label: '八月',
-    value: 0,
-    checked: false,
-  },
-  {
-    id: 9,
-    label: '九月',
-    value: 0,
-    checked: false,
-  },
-  {
-    id: 10,
-    label: '十月',
-    value: 0,
-    checked: false,
-  },
-  {
-    id: 11,
-    label: '十一月',
-    value: 0,
-    checked: false,
-  },
-  {
-    id: 12,
-    label: '十二月',
-    value: 0,
-    checked: false,
-  },
-]
-const dataList = ref({
-  total: 111436,
-  monthes: JSON.parse(JSON.stringify(baseMonthes)),
-})
-let nowYear = new Date().getFullYear()
-const curYear = ref(nowYear)
-const updateMonthes = () => {
-  // 接口拿新数据
-  dataList.value.monthes = JSON.parse(JSON.stringify(baseMonthes))
-}
-
 /**存储打开弹窗关联的数据 */
 const monthDatas = reactive({
   row: 0,
   index: 0,
   sindex: 0,
+  activity_id: '',
+  curIndex: 0, //当前数据index
 })
 
+const curDataItem = ref({})
+const actDataItems = ref([])
+const getActDataItems = async (index, id) => {
+  actDataItems.value = []
+  let res = await proxy.api.examine.getOneActivity(index, id)
+  if (res.code == 200) {
+    actDataItems.value = res.data
+    curDataItem.value = res.data.dataItems[0]
+  }
+}
+
 /**打开设置数据弹窗 */
-const openSetData = (row, index, sindex) => {
+const openSetData = (row, index, sindex, activity_id) => {
   if (listData[row].datas[index].tableData[sindex].status == 0) return
   monthDatas.row = row
   monthDatas.index = index
   monthDatas.sindex = sindex
-  console.log(
-    '设置月份数据indexs',
-    index,
-    sindex,
-    listData[row].datas[index].tableData[sindex].visible
-  )
+  monthDatas.activity_id = activity_id
+
   listData[row].datas[index].tableData[sindex].visible =
     !listData[row].datas[index].tableData[sindex].visible
+  getActDataItems(activity_id)
 }
-const changeYear = (type) => {
+const changeDataItem = (type) => {
+  let ln = actDataItems.value.dataItems.length
   // 更新月份信息
-  updateMonthes()
   if (type == 0) {
-    curYear.value = curYear.value > 2000 ? curYear.value - 1 : curYear.value
+    if (monthDatas.curIndex > 0) {
+      monthDatas.curIndex = monthDatas.curIndex - 1
+    }
   } else {
-    if (curYear.value < nowYear) curYear.value = curYear.value + 1
+    if (monthDatas.curIndex < ln - 1)
+      monthDatas.curIndex = monthDatas.curIndex + 1
   }
-}
-/**取消保存数据 */
-const cancelDatas = () => {
-  listData[monthDatas.row].datas[monthDatas.index].tableData[
-    monthDatas.sindex
-  ].visible = false
-}
-/**保存数据 */
-const saveDatas = () => {
-  listData[monthDatas.row].datas[monthDatas.index].tableData[
-    monthDatas.sindex
-  ].visible = false
+  curDataItem.value = actDataItems.value.dataItems[monthDatas.curIndex]
 }
 const closePopover = () => {
   try {
@@ -454,7 +362,6 @@ const showCreateAct = ref(false)
 const openCreateAct = () => {
   editType.value = 'create'
   showCreateAct.value = true
-  
 }
 const cancelAct = (type) => {
   showCreateAct.value = false
@@ -561,7 +468,7 @@ const saveExamine = (data) => {
 /**新增类别 */
 /**
  * @Deprecated
- * @param {*} lIndex 
+ * @param {*} lIndex
  */
 const createCat = (lIndex) => {
   listData[lIndex].datas.push({

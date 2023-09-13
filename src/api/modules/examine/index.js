@@ -1,6 +1,6 @@
 import GetData from '@/utils/request.js'
 
-const { $get, $post } = new GetData()
+const { $get, $post, $put } = new GetData()
 /**
  * 活动模版
  * @param {String} activity_template_name 模板名称
@@ -26,8 +26,26 @@ export const getOneActTemp = (template_id) =>
  * @param {Number} data.factor_id	 因子ID
  */
 
-export const addTempDataItems = (data) =>
+export const addTempDataItem = (data) =>
   $post(`/activities/templates/dataitems`, data)
+/**
+ * 
+{
+  "activity_template_id": 0,
+  "data_items": [
+    {
+      "dataitem_name": "string",
+      "dataitem_name_eng": "string",
+      "data_type": "string",
+      "default_value": "string",
+      "unit": "string",
+      "factor_id": 0
+    }
+  ]} 
+ */
+export const addDataItemsBatch = (data) => {
+  $post(`/activities/templates/dataitems/batch`, data)
+}
 
 export const deleteTempDataItem = (dataitem_id) =>
   $post(`/activities/templates/dataitems/${dataitem_id}`)
@@ -90,14 +108,13 @@ export const getFormulas = () => $get(`/tools/all_formulas`)
 export const getFactors = () => $get(`/tools/carbon_factor_options`)
 export const getUnits = () => $get(`/tools/data_unit_options`)
 
-
 export const getIndustry = () => $get(`/tools/industry_options`)
 
 export default {
   createActTemp,
   editActTemp,
   getOneActTemp,
-  addTempDataItems,
+  addTempDataItem,
   deleteTempDataItem,
   editTempDataItem,
   getTemplateAct,
@@ -112,4 +129,5 @@ export default {
   getUnits,
   getIndustry,
   calculatePreview,
+  addDataItemsBatch,
 }

@@ -55,7 +55,7 @@
                     <div v-if="scope.row.editable">
                       <el-input
                         placeholder="数据项中文名"
-                        v-model="dataItemForm.dataitem_name"
+                        v-model="scope.row.dataitem_name"
                       ></el-input>
                     </div>
                     <div v-else>
@@ -72,7 +72,7 @@
                     <div v-if="scope.row.editable">
                       <el-input
                         placeholder="数据项英文名"
-                        v-model="dataItemForm.dataitem_name_eng"
+                        v-model="scope.row.dataitem_name_eng"
                       ></el-input>
                     </div>
                     <div v-else>
@@ -90,7 +90,7 @@
                     <div v-if="scope.row.editable">
                       <el-input
                         placeholder="数据类型"
-                        v-model="dataItemForm.data_type"
+                        v-model="scope.row.data_type"
                       ></el-input>
                     </div>
                     <div v-else>
@@ -107,7 +107,7 @@
                     <div v-if="scope.row.editable">
                       <el-input
                         placeholder="缺省值"
-                        v-model="dataItemForm.default_value"
+                        v-model="scope.row.default_value"
                       ></el-input>
                     </div>
                     <div v-else>
@@ -116,26 +116,28 @@
                   </template>
                 </el-table-column>
                 <el-table-column
-                  prop="unit"
+                  prop="unit_value"
                   :show-overflow-tooltip="true"
                   label="数据单位"
                   width="100"
                 >
                   <template #default="scope">
-                    <div class="flex-mid">
-                      {{ scope.row.unit }}<el-icon><ArrowRight /></el-icon>
+                    <div class="flex-mid" @click="openUnit(scope.$index)">
+                      {{ scope.row.unit_value
+                      }}<el-icon><ArrowRight /></el-icon>
                     </div>
                   </template>
                 </el-table-column>
                 <el-table-column
                   width="100"
-                  prop="factor_id"
+                  prop="factor_value"
                   :show-overflow-tooltip="true"
                   label="碳排因子"
                 >
                   <template #default="scope">
-                    <div class="flex-mid">
-                      {{ scope.row.factor_id }}<el-icon><ArrowRight /></el-icon>
+                    <div class="flex-mid" @click="openFactor(scope.$index)">
+                      {{ scope.row.factor_value
+                      }}<el-icon><ArrowRight /></el-icon>
                     </div>
                   </template>
                 </el-table-column>
@@ -149,13 +151,18 @@
                     </div>
                   </template>
                   <template #default="scope">
-                    <el-icon class="mr10"
+                    <el-icon
+                      class="mr10"
                       v-if="!scope.row.editable"
                       @click="editDataItem(scope.$index)"
                     >
                       <Edit />
                     </el-icon>
-                    <el-icon title="保存" class="mr10" v-else @click="saveDataItem(scope.$index)"
+                    <el-icon
+                      title="保存"
+                      class="mr10"
+                      v-else
+                      @click="saveDataItem(scope.$index)"
                       ><Select
                     /></el-icon>
                     <el-icon @click="deleteData(scope.$index)"
@@ -218,13 +225,34 @@
     @close="closeFactor"
   >
     <el-cascader
-      v-model="form.yinzi"
+      v-model="factorV"
       :options="factorOptions"
-      :props="casprops"
+      :props="{
+        value: 'factorId',
+      }"
       @change="factorChange"
       placeholder=""
       :show-all-levels="false"
       ref="factorForm"
+    />
+  </el-dialog>
+  <el-dialog
+    title="数据单位"
+    v-model="showUnit"
+    width="300px"
+    :modal-append-to-body="true"
+    :append-to-body="true"
+    :close-on-click-modal="false"
+    @close="closeUnit"
+  >
+    <el-cascader
+      v-model="unitV"
+      :options="unitsOptions"
+      :props="casprops"
+      @change="unitChange"
+      placeholder=""
+      :show-all-levels="false"
+      ref="unitForm"
     />
   </el-dialog>
 </template>
@@ -251,21 +279,27 @@ const emits = defineEmits(['close', 'confirm'])
 const close = () => {
   emits('close')
 }
-const confirm = () => {
-  let data = { ...form.value, formula_id: form.value.formula.formula_id }
-  emits('close')
-}
-let templatesCats = ref(null)
+
 const casprops = {
   expandTrigger: 'click',
 }
 const showDialog = ref(false)
 // 初始化数据
+const factorV = ref('')
+const unitV = ref('')
 const formulaOptions = ref([])
 const getFormulaOptions = async () => {
   let res = await proxy.api.examine.getFormulas()
   if (res.code == 200) {
     formulaOptions.value = res.data
+  }
+}
+// 单位
+const unitsOptions = ref([])
+const getUnits = async () => {
+  let res = await proxy.api.examine.getUnits()
+  if (res.code == 200) {
+    unitsOptions.value = res.data
   }
 }
 // 碳排因子
@@ -284,6 +318,7 @@ watch(
     if (showDialog.value) {
       getFactors()
       getFormulaOptions()
+      getUnits()
     }
   },
   { immediate: true }
@@ -310,18 +345,41 @@ const rules = reactive({
 
 const factorForm = ref(null)
 const showFactor = ref(false)
-const curFactor = ref('')
+const curFactorIndex = ref(0)
 const factorChange = (v) => {
   let node = factorForm.value.getCheckedNodes(true)
-  console.log(node)
-  curFactor.value = node[0].label
+  let curLabel = node[0].label
+  dataItems.value[curFactorIndex.value].factor_value = curLabel
   showFactor.value = false
+  dataItems.value[curFactorIndex.value].factor_id =
+    factorV.value[factorV.value.length - 1]
 }
 const openFactor = (index) => {
+  curFactorIndex.value = index
   showFactor.value = true
 }
 const closeFactor = () => {
   showFactor.value = false
+}
+// 因子
+
+const unitForm = ref(null)
+const showUnit = ref(false)
+const curUnitIndex = ref(0)
+const unitChange = (v) => {
+  let node = unitForm.value.getCheckedNodes(true)
+  let curLabel = node[0].label
+  dataItems.value[curUnitIndex.value].unit_value = curLabel
+  showUnit.value = false
+  dataItems.value[curFactorIndex.value].unit_id =
+    unitV.value[unitV.value.length - 1]
+}
+const openUnit = (index) => {
+  curUnitIndex.value = index
+  showUnit.value = true
+}
+const closeUnit = () => {
+  showUnit.value = false
 }
 /**计算公式 */
 const curFormula = ref({})
@@ -331,26 +389,27 @@ const changeFormula = (v) => {
 
 /**数据项操作 */
 const dataItems = ref([])
-const dataItemForm = ref({
-  activity_template_id: '',
-  dataitem_name: '',
-  dataitem_name_eng: '',
-  data_type: '',
-  default_value: '',
-  unit: '',
-  factor_id: '',
-})
 const addDataItem = () => {
   dataItems.value.push({
-    activity_template_id: '',
     dataitem_name: '',
     dataitem_name_eng: '',
     data_type: '',
     default_value: '',
-    unit: '请选择',
-    factor_id: '请选择',
+    unit_id: '',
+    unit_value: '请选择',
+    factor_id: '',
+    factor_value: '请选择',
     editable: true,
   })
+}
+const deleteItem = async (dataitem_id) => {
+  let res = await proxy.api.examine.deleteTempDataItem(dataitem_id)
+  if ((res.data = 200)) {
+    ElMessage({
+      type: 'success',
+      message: '删除成功',
+    })
+  }
 }
 const deleteData = (index) => {
   // 删除
@@ -360,11 +419,16 @@ const deleteData = (index) => {
     type: 'warning',
   })
     .then(() => {
-      ElMessage({
-        type: 'success',
-        message: '删除成功',
-      })
-      dataItems.splice(index, 1)
+      // 在数据库的删除，不在的直接删除
+      if (dataItems.value[index].dataitem_id) {
+        deleteItem(dataItems.value[index].dataitem_id)
+      } else {
+        ElMessage({
+          type: 'success',
+          message: '删除成功',
+        })
+        dataItems.value.splice(index, 1)
+      }
     })
     .catch(() => {
       ElMessage({
@@ -373,8 +437,64 @@ const deleteData = (index) => {
       })
     })
 }
-const saveDataItem = async () => {}
+const saveDataItem = async (index) => {
+  let through = true
+  for (let p in dataItems.value[index]) {
+    if (dataItems.value[index][p] == '') {
+      through = false
+      break
+    }
+  }
+  if (!through) {
+    ElMessage({
+      type: 'warning',
+      message: '有必填项未填写',
+    })
+    return
+  }
+  if (props.tid) {
+    // 编辑的时候，逐条保存
+    let res = await proxy.api.examine.addTempDataItem(dataItems.value[index])
+    if (res.code == 200) {
+      ElMessage({
+        type: 'success',
+        message: '保存成功',
+      })
+    }
+  }
+  dataItems.value[index].editable = false
+}
 const editDataItem = async () => {}
+
+const addDataItemsBatch = async (activity_template_id) => {
+  let res = await proxy.api.examine.addDataItemsBatch({
+    activity_template_id,
+    data_items: dataItems.value,
+  })
+  if(res.code == 200) {
+    ElMessage({
+      type: 'success',
+      message: '保存数据项成功',
+    })
+  }
+}
+const saveTemplate = async (data) => {
+  let res = await proxy.api.examine.createActTemp(data)
+  if (res.code == 200) {
+    ElMessage({
+      type: 'success',
+      message: '保存模板成功',
+    })
+    if (!props.tid) {
+      addDataItemsBatch()
+    }
+  }
+}
+const confirm = () => {
+  let data = { ...form.value, formula_id: form.value.formula.formula_id }
+  saveTemplate(data)
+  emits('close')
+}
 </script>
 <style scoped>
 .c-main {

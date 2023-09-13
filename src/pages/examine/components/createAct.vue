@@ -18,11 +18,13 @@
           </el-col>
         </el-row>
         <div class="part-title">
-          模版选择<span
+          模版选择<el-link
+            type="primary"
             @click="openCreateTemp"
-            class="edit-icon-wrap ml20 color-999 f14"
-            ><div class="edit-icon"></div>
-            新增模版</span
+            class="ml20 f14"
+          >
+            <el-icon><CirclePlus /></el-icon>
+            新增模版</el-link
           >
         </div>
         <el-row>
@@ -34,11 +36,11 @@
                 node-key="value"
                 @change="templatesChange"
               >
-                <template #default="{ data: { label } }">
-                  {{ label
-                  }}<span @click.stop="openEditTemp" class="ml20"
-                    ><el-icon><EditPen /></el-icon
-                  ></span>
+                <template #default="{node, data }">
+                  {{ data.label }}
+                  <el-text type="primary" v-if="node.isLeaf" @click.stop="openEditTemp" class="ml20">
+                    <el-icon><EditPen /> </el-icon>
+                  </el-text>
                 </template>
               </el-tree-select>
             </el-form-item>
