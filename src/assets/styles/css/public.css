@@ -904,6 +904,11 @@ textarea {
 	align-items: center;
 }
 
+.flex-mid{
+	display: flex;
+	align-items: center;
+}
+
 .flex-l {
 	display: flex;
 }

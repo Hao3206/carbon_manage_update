@@ -11,27 +11,36 @@
     <div class="c-main">
       <el-form ref="formRef" :model="form" :rules="rules" label-position="top">
         <div>
-          <div class="part-title">模板选择</div>
           <el-row>
-            <el-col :span="24">
-              <el-form-item label="模板名称" prop="dataType">
-                <el-input v-model="form.name"> </el-input>
+            <el-col :span="12">
+              <el-form-item label="模板名称" prop="activity_template_name">
+                <el-input
+                  class="w280"
+                  v-model="form.activity_template_name"
+                ></el-input>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="活动类别" prop="activity_category">
+                <el-input
+                  class="w280"
+                  v-model="form.activity_category"
+                ></el-input>
               </el-form-item>
             </el-col>
           </el-row>
           <el-row>
-            <el-col :span="24">
-              <el-form-item label="模板分类" prop="dataType">
-                <el-cascader
+            <el-col :span="12">
+              <el-form-item label="活动所属范围" prop="activity_scope">
+                <el-input class="w280" v-model="form.activity_scope"></el-input>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="排放源" prop="emission_source">
+                <el-input
                   class="w280"
-                  v-model="form.cats"
-                  :options="catsOptions"
-                  :props="casprops"
-                  @change="catsChange"
-                  placeholder=""
-                  :show-all-levels="false"
-                  ref="templatesCats"
-                />
+                  v-model="form.emission_source"
+                ></el-input>
               </el-form-item>
             </el-col>
           </el-row>
@@ -41,45 +50,92 @@
           <el-row>
             <el-col :span="24">
               <el-table class="mb20" :data="dataItems" style="width: 100%">
+                <el-table-column width="100" label="数据项中文名">
+                  <template #default="scope">
+                    <div v-if="scope.row.editable">
+                      <el-input
+                        placeholder="数据项中文名"
+                        v-model="dataItemForm.dataitem_name"
+                      ></el-input>
+                    </div>
+                    <div v-else>
+                      {{ scope.row.dataitem_name }}
+                    </div>
+                  </template>
+                </el-table-column>
                 <el-table-column
                   width="100"
-                  prop="item1"
-                  :show-overflow-tooltip="true"
-                  label="数据项中文名"
-                />
-                <el-table-column
-                  width="100"
-                  prop="item2"
                   :show-overflow-tooltip="true"
                   label="数据项英文名"
-                />
+                >
+                  <template #default="scope">
+                    <div v-if="scope.row.editable">
+                      <el-input
+                        placeholder="数据项英文名"
+                        v-model="dataItemForm.dataitem_name_eng"
+                      ></el-input>
+                    </div>
+                    <div v-else>
+                      {{ scope.row.dataitem_name_eng }}
+                    </div>
+                  </template>
+                </el-table-column>
                 <el-table-column
-                  prop="item3"
+                  prop="data_type"
                   :show-overflow-tooltip="true"
                   width="100"
                   label="数据类型"
-                />
+                >
+                  <template #default="scope">
+                    <div v-if="scope.row.editable">
+                      <el-input
+                        placeholder="数据类型"
+                        v-model="dataItemForm.data_type"
+                      ></el-input>
+                    </div>
+                    <div v-else>
+                      {{ scope.row.data_type }}
+                    </div>
+                  </template>
+                </el-table-column>
                 <el-table-column
-                  prop="item4"
                   :show-overflow-tooltip="true"
                   label="缺省值"
                   width="80"
-                /><el-table-column
-                  prop="item5"
+                >
+                  <template #default="scope">
+                    <div v-if="scope.row.editable">
+                      <el-input
+                        placeholder="缺省值"
+                        v-model="dataItemForm.default_value"
+                      ></el-input>
+                    </div>
+                    <div v-else>
+                      {{ scope.row.default_value }}
+                    </div>
+                  </template>
+                </el-table-column>
+                <el-table-column
+                  prop="unit"
                   :show-overflow-tooltip="true"
                   label="数据单位"
                   width="100"
-                />
+                >
+                  <template #default="scope">
+                    <div class="flex-mid">
+                      {{ scope.row.unit }}<el-icon><ArrowRight /></el-icon>
+                    </div>
+                  </template>
+                </el-table-column>
                 <el-table-column
                   width="100"
-                  prop="item5"
+                  prop="factor_id"
                   :show-overflow-tooltip="true"
                   label="碳排因子"
                 >
                   <template #default="scope">
-                    <div class="flex-l" @click="openYinzi(scope.$index)">
-                      {{ scope.row.item5 }}
-                      <div class="edit-icon"></div>
+                    <div class="flex-mid">
+                      {{ scope.row.factor_id }}<el-icon><ArrowRight /></el-icon>
                     </div>
                   </template>
                 </el-table-column>
@@ -93,6 +149,15 @@
                     </div>
                   </template>
                   <template #default="scope">
+                    <el-icon class="mr10"
+                      v-if="!scope.row.editable"
+                      @click="editDataItem(scope.$index)"
+                    >
+                      <Edit />
+                    </el-icon>
+                    <el-icon title="保存" class="mr10" v-else @click="saveDataItem(scope.$index)"
+                      ><Select
+                    /></el-icon>
                     <el-icon @click="deleteData(scope.$index)"
                       ><Delete
                     /></el-icon>
@@ -106,24 +171,30 @@
           <div class="part-title">公式配置</div>
           <el-row>
             <el-col :span="12">
-              <el-form-item label="计算公式" prop="dataType">
+              <el-form-item label="计算公式" prop="formula">
                 <el-select
                   class="w280"
-                  v-model="form.dataType"
+                  v-model="form.formula"
                   placeholder="请选择计算公式"
+                  @change="changeFormula"
                 >
                   <el-option
-                    v-for="item in dataTypeOptions"
-                    :key="item.value"
-                    :label="item.title"
-                    :value="item.value"
+                    v-for="item in formulaOptions"
+                    :key="item.formula_id"
+                    :label="item.formula_name"
+                    :value="item"
                   />
                 </el-select>
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="公式预览" prop="dataType">
-                <el-input class="w280" v-model="form.dataType"> </el-input>
+              <el-form-item label="公式预览">
+                <el-input
+                  class="w280"
+                  readonly
+                  v-model="curFormula.formula_content"
+                >
+                </el-input>
               </el-form-item>
             </el-col>
           </el-row>
@@ -139,37 +210,49 @@
   </el-dialog>
   <el-dialog
     title="碳排因子"
-    v-model="showYinzi"
+    v-model="showFactor"
     width="300px"
     :modal-append-to-body="true"
     :append-to-body="true"
     :close-on-click-modal="false"
-    @close="closeYinzi"
+    @close="closeFactor"
   >
     <el-cascader
       v-model="form.yinzi"
-      :options="catsOptions"
+      :options="factorOptions"
       :props="casprops"
-      @change="yinziChange"
+      @change="factorChange"
       placeholder=""
       :show-all-levels="false"
-      ref="yinzi"
+      ref="factorForm"
     />
   </el-dialog>
 </template>
 <script setup>
-import { defineProps, defineEmits, watch, ref, reactive } from 'vue'
+import {
+  defineProps,
+  defineEmits,
+  watch,
+  ref,
+  reactive,
+  getCurrentInstance,
+} from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 const props = defineProps({
   show: {
     type: Boolean,
   },
+  tid: {
+    type: [String, Number],
+  },
 })
+const { proxy } = getCurrentInstance()
 const emits = defineEmits(['close', 'confirm'])
 const close = () => {
   emits('close')
 }
 const confirm = () => {
+  let data = { ...form.value, formula_id: form.value.formula.formula_id }
   emits('close')
 }
 let templatesCats = ref(null)
@@ -177,116 +260,96 @@ const casprops = {
   expandTrigger: 'click',
 }
 const showDialog = ref(false)
+// 初始化数据
+const formulaOptions = ref([])
+const getFormulaOptions = async () => {
+  let res = await proxy.api.examine.getFormulas()
+  if (res.code == 200) {
+    formulaOptions.value = res.data
+  }
+}
+// 碳排因子
+const factorOptions = ref({})
+const getFactors = async () => {
+  let res = await proxy.api.examine.getFactors()
+  if (res.code == 200) {
+    factorOptions.value = res.data
+  }
+}
+
 watch(
   () => props.show,
   (vlaue) => {
     showDialog.value = vlaue
+    if (showDialog.value) {
+      getFactors()
+      getFormulaOptions()
+    }
   },
   { immediate: true }
 )
 
 const form = ref({
-  name: '',
-  cats: '',
-  dataType: '',
-  yinzi: '',
+  activity_template_name: '',
+  activity_category: '',
+  activity_scope: '',
+  emission_source: '',
+  formula: '',
 })
-const yinzi = ref(null)
-const rules = reactive({})
+const rules = reactive({
+  activity_template_name: {
+    required: true,
+    message: '必填项',
+    trigger: 'blur',
+  },
+  formula: { required: true, message: '必填项', trigger: 'blur' },
+  activity_scope: { required: true, message: '必填项', trigger: 'blur' },
+  activity_category: { required: true, message: '必填项', trigger: 'blur' },
+  emission_source: { required: true, message: '必填项', trigger: 'blur' },
+})
 
-/**模版分类 */
-const catsOptions = [
-  {
-    value: '1',
-    label: '液体生物质燃料',
-    children: [
-      {
-        value: 5,
-        label: '生物柴油(100%)',
-      },
-      {
-        value: 4,
-        label: '乙醇(100%)',
-      },
-    ],
-  },
-  {
-    value: 2,
-    label: '液体燃料',
-    children: [
-      {
-        value: 6,
-        label: 'SO2',
-      },
-    ],
-  },
-  {
-    value: 11,
-    label: '气体燃料',
-  },
-]
-
-const templates2 = ref('')
-const catsChange = (v) => {
-  let node = templatesCats.value.getCheckedNodes(true)
+const factorForm = ref(null)
+const showFactor = ref(false)
+const curFactor = ref('')
+const factorChange = (v) => {
+  let node = factorForm.value.getCheckedNodes(true)
   console.log(node)
-  templates2.value = node[0].label
+  curFactor.value = node[0].label
+  showFactor.value = false
 }
-const showYinzi = ref(false)
-const yinzi2 = ref('')
-const yinziChange = (v) => {
-  let node = yinzi.value.getCheckedNodes(true)
-  console.log(node)
-  yinzi2.value = node[0].label
-  showYinzi.value = false
+const openFactor = (index) => {
+  showFactor.value = true
 }
-const openYinzi = (index) => {
-  showYinzi.value = true
-}
-const closeYinzi = () => {
-  showYinzi.value = false
+const closeFactor = () => {
+  showFactor.value = false
 }
 /**计算公式 */
-const dataTypeOptions = [
-  { value: 1, title: '污水公式' },
-  { value: 2, title: '碳排公式' },
-]
+const curFormula = ref({})
+const changeFormula = (v) => {
+  curFormula.value = v
+}
 
-/**数据项 */
-const dataItems = ref([
-  {
-    item1: '',
-    item2: 'Emission',
-    item3: '',
-    item4: '20',
-    item5: 'm3/',
-    item6: '',
-  },
-  {
-    item1: '',
-    item2: 'CoDout',
-    item3: '',
-    item4: '20',
-    item5: 'kg/m3',
-    item6: '-',
-  },
-  {
-    item1: '进水量',
-    item2: 'coDin',
-    item3: '原始数据',
-    item4: '55',
-    item5: 'kg/m3',
-    item6: '-',
-  },
-])
+/**数据项操作 */
+const dataItems = ref([])
+const dataItemForm = ref({
+  activity_template_id: '',
+  dataitem_name: '',
+  dataitem_name_eng: '',
+  data_type: '',
+  default_value: '',
+  unit: '',
+  factor_id: '',
+})
 const addDataItem = () => {
   dataItems.value.push({
-    item1: '进水量',
-    item2: 'coDin',
-    item3: '原始数据',
-    item4: '55',
-    item5: 'kg/m3',
-    item6: '-',
+    activity_template_id: '',
+    dataitem_name: '',
+    dataitem_name_eng: '',
+    data_type: '',
+    default_value: '',
+    unit: '请选择',
+    factor_id: '请选择',
+    editable: true,
   })
 }
 const deleteData = (index) => {
@@ -301,7 +364,7 @@ const deleteData = (index) => {
         type: 'success',
         message: '删除成功',
       })
-      dataItems[index].splice(index, 1)
+      dataItems.splice(index, 1)
     })
     .catch(() => {
       ElMessage({
@@ -310,7 +373,8 @@ const deleteData = (index) => {
       })
     })
 }
-const openEdit = (index) => {}
+const saveDataItem = async () => {}
+const editDataItem = async () => {}
 </script>
 <style scoped>
 .c-main {

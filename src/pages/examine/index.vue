@@ -23,14 +23,23 @@
           >
         </div>
         <div>
-          <el-button class="ml10" :icon="Delete" @click="deleteAct"
+          <!-- <el-button class="ml10" :icon="Delete" @click="deleteAct"
             >删除设施/活动</el-button
+          > -->
+          <el-button
+            class="c-button-blank"
+            :icon="Plus"
+            @click="openCreateAct()"
+            >新增设施活动</el-button
           >
-          <el-button disabled class="ml10" :icon="DocumentCopy"
+          <!-- <el-button disabled class="ml10" :icon="DocumentCopy"
             >复制模版</el-button
           >
           <el-button disabled type="primary" class="ml10" :icon="Download"
             >批量导入数据</el-button
+          > -->
+          <el-button disabled type="primary" class="ml10" :icon="Download"
+            >删除报告</el-button
           >
         </div>
       </div>
@@ -49,15 +58,8 @@
               </el-icon>
             </div>
             范围{{ chineseNums[lIndex] }}：碳排总量 碳排总量
-            {{ list.total }}tCO₂e，占比 {{ list.percent }}%
+            {{ list.total || '-' }}tCO₂e，占比 {{ list.percent || '-' }}%
           </div>
-          <el-button
-            size="small"
-            class="c-button-blank"
-            :icon="Plus"
-            @click="createCat(lIndex)"
-            >新增类别</el-button
-          >
         </div>
         <div
           class="box"
@@ -86,15 +88,8 @@
                 <el-icon @click="deleteCat(lIndex, dIndex)"><Delete /></el-icon>
               </template>
             </div>
-            <div
-              class="data pr15"
-              @click="openCreateAct(lIndex, dIndex, item.tableData)"
-            >
-              <el-icon class="mr5"><CirclePlus /></el-icon>
-              新增设施活动
-            </div>
           </div>
-          <!-- 新增类别 -->
+          <!-- 新增类别 弃用-->
           <div v-show="item.show">
             <el-table
               border
@@ -114,7 +109,7 @@
                 label="设施/活动名称"
               />
               <el-table-column
-                prop="from"
+                prop="emissionSource"
                 :show-overflow-tooltip="true"
                 label="排放源"
                 width="140"
@@ -126,11 +121,6 @@
                     :class="scope.row.status == 0 ? 'stop' : ''"
                   ></div>
                   {{ scope.row.status == 1 ? '生效' : '停用' }}
-                </template>
-              </el-table-column>
-              <el-table-column label="数据类型" :show-overflow-tooltip="true">
-                <template #default="scope">
-                  {{ scope.row.dataType == 1 ? '原始数据' : '碳排数据' }}
                 </template>
               </el-table-column>
               <el-table-column prop="data" label="数值">
@@ -186,11 +176,8 @@
                 </template>
               </el-table-column>
               <el-table-column prop="dataUnit" label="数据单位" />
-              <el-table-column prop="factor" label="因子">
-                <template #default="scope"> - </template>
-              </el-table-column>
               <el-table-column label="修改时间" width="256">
-                <template #default="scope"> 2023-03-22 16:11:24 </template>
+                <template #default="scope">{{scope.row.updateTime}}</template>
               </el-table-column>
               <el-table-column label="操作">
                 <template #default="scope">
@@ -252,6 +239,7 @@
     @close="cancelAct"
     @confirm="saveAct"
   ></createActVue>
+  <!-- 新增报告 -->
   <createExamineVue
     :show="showCreateExamine"
     @close="cancelExamine"
@@ -463,11 +451,10 @@ const tableRowClassName = ({ row, rowIndex }) => {
 // 新增设施活动
 let editType = ref('create')
 const showCreateAct = ref(false)
-const openCreateAct = (lIndex, dIndex, item) => {
+const openCreateAct = () => {
   editType.value = 'create'
   showCreateAct.value = true
-  monthDatas.row = lIndex
-  monthDatas.index = dIndex
+  
 }
 const cancelAct = (type) => {
   showCreateAct.value = false
@@ -559,7 +546,7 @@ const deleteAct = () => {
   allSels.value = {}
 }
 
-/**新增碳排核算 */
+/**新增报告 */
 const showCreateExamine = ref(false)
 const openCreateExamine = () => {
   showCreateExamine.value = true
@@ -570,7 +557,12 @@ const cancelExamine = () => {
 const saveExamine = (data) => {
   showCreateExamine.value = false
 }
+
 /**新增类别 */
+/**
+ * @Deprecated
+ * @param {*} lIndex 
+ */
 const createCat = (lIndex) => {
   listData[lIndex].datas.push({
     datas: [
@@ -655,8 +647,9 @@ export default {
     }
   }
   .c-monthes {
-    height: 310px;
+    height: 380px;
     overflow: auto;
+    padding-top: 20px;
     li {
       display: flex;
       justify-content: space-between;
