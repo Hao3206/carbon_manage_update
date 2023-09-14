@@ -231,6 +231,7 @@
     :show="showCreateAct"
     :reportId="reportId"
     :editType="editType"
+    :activity_id="curActItem.activity_id"
     @close="cancelAct"
     @confirm="saveAct"
   ></createActVue>
@@ -377,12 +378,34 @@ const saveAct = async (data) => {
       })
     }
   } else {
+    let res = await proxy.api.examine.updateActivity(
+      curActItem.value.activity_id,
+      {
+        ...data,
+        report_id: reportId.value,
+      }
+    )
+    if (res.code == 200) {
+      ElMessage({
+        type: 'success',
+        message: res.message,
+      })
+      getListData()
+      cancelAct()
+    } else {
+      ElMessage({
+        type: 'warning',
+        message: res.message,
+      })
+    }
   }
   // showCreateAct.value = false
 }
 // 编辑设施活动
+const curActItem = ref({})
 const openEditAct = (lIndex, dIndex, tIndex) => {
   let item = listData[lIndex].datas[dIndex].tableData[tIndex]
+  curActItem.value = item
   editType.value = 'edit'
   showCreateAct.value = true
   monthDatas.row = lIndex

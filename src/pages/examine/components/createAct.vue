@@ -36,9 +36,14 @@
                 node-key="value"
                 @change="templatesChange"
               >
-                <template #default="{node, data }">
+                <template #default="{ node, data }">
                   {{ data.label }}
-                  <el-text type="primary" v-if="node.isLeaf" @click.stop="openEditTemp(data)" class="ml20">
+                  <el-text
+                    type="primary"
+                    v-if="node.isLeaf"
+                    @click.stop="openEditTemp(data)"
+                    class="ml20"
+                  >
                     <el-icon><EditPen /> </el-icon>
                   </el-text>
                 </template>
@@ -50,11 +55,7 @@
         <div class="part-title">数据填报</div>
         <el-row>
           <el-col :span="24">
-            <el-table
-              class="mb20"
-              :data="templateDetail.data_items"
-              style="width: 100%"
-            >
+            <el-table class="mb20" :data="dataItems" style="width: 100%">
               <el-table-column
                 prop="dataitem_name"
                 :show-overflow-tooltip="true"
@@ -80,6 +81,7 @@
                     placement="bottom"
                     :width="310"
                     :visible="scope.row.visible"
+                    trigger="click"
                   >
                     <template #reference>
                       <div
@@ -93,14 +95,14 @@
                     <div class="popup">
                       <ul class="c-monthes">
                         <li
-                          v-for="item in scope.row.month_datas"
+                          v-for="(item, index) in scope.row.values"
                           :key="item.id"
                         >
-                          {{ item.label }}
+                          {{ index }}月
                           <el-input
                             size="small"
                             class="w86"
-                            v-model="item.value"
+                            v-model="scope.row.values[index]"
                             type="number"
                             placeholder=""
                           />
@@ -140,13 +142,21 @@
         <el-row>
           <el-col :span="12">
             <el-form-item label="计算公式" prop="dataType">
-              <el-input readonly class="w280" v-model="form.formula_name">
+              <el-input
+                readonly
+                class="w280"
+                v-model="formulaData.formula_name"
+              >
               </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="公式预览" prop="dataType">
-              <el-input readonly class="w280" v-model="form.formula_content">
+              <el-input
+                readonly
+                class="w280"
+                v-model="formulaData.formula_content"
+              >
               </el-input>
             </el-form-item>
           </el-col>
@@ -154,14 +164,15 @@
         <el-row>
           <el-col :span="24">
             <el-form-item label="计算过程预览" prop="dataType">
-              <el-input readonly v-model="form.calculation_preview"> </el-input>
+              <el-input readonly v-model="formulaData.calculation_preview">
+              </el-input>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="24">
             <el-form-item label="碳排结果" prop="dataType">
-              <el-input readonly v-model="form.carbon_emission">
+              <el-input readonly v-model="formulaData.carbon_emission">
               </el-input> </el-form-item
           ></el-col>
         </el-row>
@@ -169,7 +180,9 @@
     </div>
     <template #footer>
       <span class="dialog-footer">
-        <el-button @click="calculatePreview()">计算预览</el-button>
+        <el-button v-if="editType == 'edit'" @click="calculatePreview()"
+          >计算预览</el-button
+        >
         <el-button @click="close(formRef)">取 消</el-button>
         <el-button type="primary" @click="confirm(formRef)">保 存</el-button>
       </span>
@@ -183,6 +196,7 @@
   ></editTemplate>
 </template>
 <script setup>
+import { ElMessage } from 'element-plus'
 import {
   defineProps,
   defineEmits,
@@ -203,88 +217,35 @@ const props = defineProps({
   editType: {
     type: String,
   },
+  activity_id: {
+    type: [String, Number],
+  },
 })
 const showDialog = ref(false)
 const emits = defineEmits(['close', 'confirm'])
 let formRef = ref(null)
-
+const form = reactive({
+  activity_name: '', //设施活动名称
+  template_id: '', //模板
+  report_id: '',
+  report_data: [],
+})
+const formulaData = ref({
+  formula_id: '',
+  formula_name: '',
+  carbon_emission: '',
+  calculation_preview: '',
+  formula_content: '',
+})
+const rules = reactive({
+  //   emissionSource: { required: true, message: '必填项', trigger: 'blur' },
+  activity_name: { required: true, message: '必填项', trigger: 'blur' },
+  template_id: { required: true, message: '必填项', trigger: 'blur' },
+})
 /**模板数据 */
 const templatesOptions = ref([])
 const templateDetail = ref({})
-let baseMonthes = [
-  {
-    id: 1,
-    label: '一月',
-    value: 0,
-    checked: false,
-  },
-  {
-    id: 2,
-    label: '二月',
-    value: 0,
-    checked: false,
-  },
-  {
-    id: 3,
-    label: '三月',
-    value: 0,
-    checked: false,
-  },
-  {
-    id: 4,
-    label: '四月',
-    value: 0,
-    checked: false,
-  },
-  {
-    id: 5,
-    label: '五月',
-    value: 0,
-    checked: false,
-  },
-  {
-    id: 6,
-    label: '六月',
-    value: 0,
-    checked: false,
-  },
-  {
-    id: 7,
-    label: '七月',
-    value: 0,
-    checked: false,
-  },
-  {
-    id: 8,
-    label: '八月',
-    value: 0,
-    checked: false,
-  },
-  {
-    id: 9,
-    label: '九月',
-    value: 0,
-    checked: false,
-  },
-  {
-    id: 10,
-    label: '十月',
-    value: 0,
-    checked: false,
-  },
-  {
-    id: 11,
-    label: '十一月',
-    value: 0,
-    checked: false,
-  },
-  {
-    id: 12,
-    label: '十二月',
-    value: 0,
-    checked: false,
-  },
-]
+const dataItems = ref([])
 const templatesChange = async (template_id) => {
   let res = await proxy.api.examine.getOneActTemp(template_id)
   if (res.code == 200) {
@@ -293,11 +254,18 @@ const templatesChange = async (template_id) => {
     ) {
       res.data.data_items.forEach((it) => {
         it.visible = false
-        if (props.editType == 'create') {
-          it.month_datas = JSON.parse(JSON.stringify(baseMonthes))
+        it.values = {}
+        let average = 0
+        if (!isNaN(it.default_value)) {
+          average = (it.default_value / 12).toFixed(2)
+        }
+        for (let i = 0; i <= 12; i++) {
+          it.values[i] = average
         }
       })
+      dataItems.value = res.data.data_items || []
     }
+    formulaData.value.formula_id = res.data.formula_id
     templateDetail.value = res.data ? res.data : { data_items: [] }
   }
 }
@@ -308,11 +276,24 @@ const getTemplateAct = async () => {
     templatesOptions.value = res.data ? res.data : []
   }
 }
+const getAct = async () => {
+  let res = await proxy.api.examine.getOneActivity(props.activity_id)
+  if (res.code == 200) {
+    console.log(res.data)
+    form.activity_name = res.data.activityName || ''
+    form.template_id = res.data.template_id || 1 //缺少
+    form.report_data = res.data.dataItems
+    dataItems.value = res.data.dataItems
+  }
+}
 watch(
   () => props.show,
   (value) => {
     showDialog.value = value
     if (value) {
+      if (props.editType == 'edit') {
+        getAct()
+      }
       getTemplateAct()
     }
   },
@@ -337,39 +318,44 @@ const saveTemp = (data) => {
   console.log(data)
   // showTemp.value = false
 }
-const form = reactive({
-  activity_name: '', //设施活动名称
-  template_id: '', //模板
-  report_id: '',
-  report_data: [],
-})
-const rules = reactive({
-  //   emissionSource: { required: true, message: '必填项', trigger: 'blur' },
-  activity_name: { required: true, message: '必填项', trigger: 'blur' },
-  template_id: { required: true, message: '必填项', trigger: 'blur' },
-})
 // 编辑月数据
 const openEditDataItem = (index) => {
-  templateDetail.value.data_items[index].visible = true
+  dataItems.value[index].visible = true
 }
 /**取消保存数据 */
 const cancelDatas = (index) => {
-  templateDetail.value.data_items[index].visible = false
+  dataItems.value[index].visible = false
 }
 /**保存数据 */
 const saveDatas = (index) => {
-  let item = templateDetail.value.data_items[index]
-  item.values = {}
+  let item = dataItems.value[index]
   item.default_value = 0
-  item.month_datas.forEach((it) => {
-    item.default_value += it.value * 1
-    item.values[it.id] = it.value
-  })
+  for (let k in item.values) {
+    item.default_value += item.values[k] * 1
+  }
   item.visible = false
-  console.log(item)
 }
 
-const calculatePreview = async () => {}
+const calculatePreview = async () => {
+  if (!form.template_id) {
+    ElMessage({
+      type: 'warning',
+      message: '未选择模板',
+    })
+    return
+  }
+  let res = await proxy.api.examine.calculatePreview({
+    templateID: form.template_id,
+    activity_data: dataItems,
+    formulaID: formulaData.value.formula_id,
+  })
+  if (res.code == 200) {
+    formulaData.value.formula_name = res.data.formula_name
+    formulaData.value.carbon_emission = res.data.carbon_emission
+    formulaData.value.calculation_preview = res.data.calculation_preview
+    formulaData.value.formula_content = res.data.formula_content
+  }
+}
 const close = (formRef) => {
   formRef.resetFields()
   emits('close')
@@ -378,7 +364,7 @@ const confirm = async (formRef) => {
   await formRef.validate((valid, fields) => {
     if (valid) {
       form.report_data = []
-      templateDetail.value.data_items.forEach((it) => {
+      dataItems.value.forEach((it) => {
         form.report_data.push({
           dataitem_id: it.dataitem_id,
           values: it.values,
