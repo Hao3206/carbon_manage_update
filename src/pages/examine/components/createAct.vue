@@ -6,7 +6,7 @@
     :modal-append-to-body="true"
     :append-to-body="true"
     :close-on-click-modal="false"
-    @close="close"
+    @close="close(formRef)"
   >
     <div class="c-main">
       <el-form ref="formRef" :model="form" :rules="rules" label-position="top">
@@ -38,7 +38,7 @@
               >
                 <template #default="{node, data }">
                   {{ data.label }}
-                  <el-text type="primary" v-if="node.isLeaf" @click.stop="openEditTemp" class="ml20">
+                  <el-text type="primary" v-if="node.isLeaf" @click.stop="openEditTemp(data)" class="ml20">
                     <el-icon><EditPen /> </el-icon>
                   </el-text>
                 </template>
@@ -170,7 +170,7 @@
     <template #footer>
       <span class="dialog-footer">
         <el-button @click="calculatePreview()">计算预览</el-button>
-        <el-button @click="close()">取 消</el-button>
+        <el-button @click="close(formRef)">取 消</el-button>
         <el-button type="primary" @click="confirm(formRef)">保 存</el-button>
       </span>
     </template>
@@ -179,7 +179,7 @@
     :show="showTemp"
     @close="cancelTemp"
     @confirm="saveTemp"
-    :tid="form.template_id"
+    :tid="curTemplateAct.value"
   ></editTemplate>
 </template>
 <script setup>
@@ -321,11 +321,14 @@ watch(
 
 // 编辑模版
 const showTemp = ref(false)
+const curTemplateAct = ref({})
 const openCreateTemp = () => {
   showTemp.value = true
+  curTemplateAct.value = {}
 }
-const openEditTemp = () => {
+const openEditTemp = (data) => {
   showTemp.value = true
+  curTemplateAct.value = data
 }
 const cancelTemp = () => {
   showTemp.value = false
@@ -367,7 +370,8 @@ const saveDatas = (index) => {
 }
 
 const calculatePreview = async () => {}
-const close = () => {
+const close = (formRef) => {
+  formRef.resetFields()
   emits('close')
 }
 const confirm = async (formRef) => {
@@ -380,7 +384,6 @@ const confirm = async (formRef) => {
           values: it.values,
         })
       })
-      console.log(form)
       emits('confirm', form)
     } else {
       console.log('error submit!', fields)

@@ -187,14 +187,7 @@
                     <!-- 编辑设施活动 -->
                     <div
                       class="edit-icon"
-                      @click="
-                        openEditAct(
-                          lIndex,
-                          dIndex,
-                          scope.$index,
-                          item.tableData
-                        )
-                      "
+                      @click="openEditAct(lIndex, dIndex, scope.$index)"
                     ></div>
                     <div class="ml30">
                       <el-dropdown
@@ -273,9 +266,7 @@ const getListData = async () => {
           ditem.show = true
         })
       })
-      console.log(res.data)
       Object.assign(listData, res.data)
-      console.log(listData)
     }
   }
 }
@@ -363,7 +354,7 @@ const openCreateAct = () => {
   editType.value = 'create'
   showCreateAct.value = true
 }
-const cancelAct = (type) => {
+const cancelAct = () => {
   showCreateAct.value = false
 }
 const saveAct = async (data) => {
@@ -373,18 +364,40 @@ const saveAct = async (data) => {
       report_id: reportId.value,
     })
     if (res.code == 200) {
-      console.log(res)
+      ElMessage({
+        type: 'success',
+        message: res.message,
+      })
+      getListData()
+      cancelAct()
+    } else {
+      ElMessage({
+        type: 'warning',
+        message: res.message,
+      })
     }
   } else {
   }
   // showCreateAct.value = false
 }
 // 编辑设施活动
-const openEditAct = (lIndex, dIndex, index, item) => {
+const openEditAct = (lIndex, dIndex, tIndex) => {
+  let item = listData[lIndex].datas[dIndex].tableData[tIndex]
   editType.value = 'edit'
   showCreateAct.value = true
   monthDatas.row = lIndex
   monthDatas.index = dIndex
+}
+// 删除活动
+const delAct = async (activity_id) => {
+  let res = await proxy.api.examine.deleteActivity(reportId.value, activity_id)
+  if (res.code == 200) {
+    ElMessage({
+      type: 'success',
+      message: '删除成功',
+    })
+    getListData()
+  }
 }
 //操作
 const handleCommand = (command, lIndex, dIndex, tIndex) => {
@@ -401,11 +414,8 @@ const handleCommand = (command, lIndex, dIndex, tIndex) => {
       type: 'warning',
     })
       .then(() => {
-        ElMessage({
-          type: 'success',
-          message: '删除成功',
-        })
-        listData[lIndex].datas[dIndex].tableData.splice(index, 1)
+        delAct(item.activity_id)
+        // listData[lIndex].datas[dIndex].tableData.splice(index, 1)
       })
       .catch(() => {
         ElMessage({
@@ -421,6 +431,7 @@ const handleSelectionChange = (list, lIndex, dIndex) => {
   allSels.value['path_' + lIndex + '_' + dIndex] = list
   console.log(allSels.value)
 }
+// 批量删除，暂时不做
 const deleteAct = () => {
   let ids = []
   for (let p in allSels.value) {
@@ -462,6 +473,7 @@ const cancelExamine = () => {
   showCreateExamine.value = false
 }
 const saveExamine = (data) => {
+  getAllReports()
   showCreateExamine.value = false
 }
 
@@ -470,48 +482,48 @@ const saveExamine = (data) => {
  * @Deprecated
  * @param {*} lIndex
  */
-const createCat = (lIndex) => {
-  listData[lIndex].datas.push({
-    datas: [
-      {
-        label: '外购工业气体',
-        tableData: [],
-        show: true,
-      },
-    ],
-    show: true,
-  })
-}
-const nameOptions = [
-  { value: 1, title: '乘用车' },
-  { value: 2, title: '面包车、皮卡车和SUV' },
-  { value: 3, title: '重型车辆' },
-  { value: 4, title: '组合式卡车' },
-  { value: 4, title: '公共汽车' },
-  { value: 4, title: '施工设备' },
-  { value: 4, title: '农业设备' },
-  { value: 4, title: '叉车' },
-]
-const deleteCat = (lIndex, dIndex) => {
-  ElMessageBox.confirm('确认删除吗？', 'Warning', {
-    confirmButtonText: '确认',
-    cancelButtonText: '取消',
-    type: 'warning',
-  })
-    .then(() => {
-      ElMessage({
-        type: 'success',
-        message: '删除成功',
-      })
-      listData[lIndex].datas.splice(dIndex, 1)
-    })
-    .catch(() => {
-      ElMessage({
-        type: 'info',
-        message: '删除已取消',
-      })
-    })
-}
+// const createCat = (lIndex) => {
+//   listData[lIndex].datas.push({
+//     datas: [
+//       {
+//         label: '外购工业气体',
+//         tableData: [],
+//         show: true,
+//       },
+//     ],
+//     show: true,
+//   })
+// }
+// const nameOptions = [
+//   { value: 1, title: '乘用车' },
+//   { value: 2, title: '面包车、皮卡车和SUV' },
+//   { value: 3, title: '重型车辆' },
+//   { value: 4, title: '组合式卡车' },
+//   { value: 4, title: '公共汽车' },
+//   { value: 4, title: '施工设备' },
+//   { value: 4, title: '农业设备' },
+//   { value: 4, title: '叉车' },
+// ]
+// const deleteCat = (lIndex, dIndex) => {
+//   ElMessageBox.confirm('确认删除吗？', 'Warning', {
+//     confirmButtonText: '确认',
+//     cancelButtonText: '取消',
+//     type: 'warning',
+//   })
+//     .then(() => {
+//       ElMessage({
+//         type: 'success',
+//         message: '删除成功',
+//       })
+//       listData[lIndex].datas.splice(dIndex, 1)
+//     })
+//     .catch(() => {
+//       ElMessage({
+//         type: 'info',
+//         message: '删除已取消',
+//       })
+//     })
+// }
 </script>
 <script>
 import createActVue from './components/createAct.vue'

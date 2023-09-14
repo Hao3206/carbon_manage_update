@@ -1,6 +1,6 @@
 import GetData from '@/utils/request.js'
 
-const { $get, $post, $put } = new GetData()
+const { $get, $post, $put, $delete } = new GetData()
 /**
  * 活动模版
  * @param {String} activity_template_name 模板名称
@@ -96,7 +96,7 @@ export const addReport = (data) => $post(`/reports/add_report`, data)
 /** 列出所有报告*/
 export const getAllReports = () => $get(`/reports/`)
 export const deleteActivity = (report_id, activity_id) =>
-  $post(`/reports/${report_id}/activities/${activity_id}`)
+  $delete(`/reports/${report_id}/activities/${activity_id}`)
 /**筛选活动 */
 export const getActivivties = (report_id) =>
   $get(`/reports/${report_id}/details`)

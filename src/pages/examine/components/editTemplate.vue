@@ -6,9 +6,9 @@
     :modal-append-to-body="true"
     :append-to-body="true"
     :close-on-click-modal="false"
-    @close="close"
+    @close="close(formRef)"
   >
-    <div class="c-main">
+    <div class="c-main" v-loading="loading">
       <el-form ref="formRef" :model="form" :rules="rules" label-position="top">
         <div>
           <el-row>
@@ -32,7 +32,11 @@
           <el-row>
             <el-col :span="12">
               <el-form-item label="活动所属范围" prop="activity_scope">
-                <el-input class="w280" v-model="form.activity_scope"></el-input>
+                <el-select v-model="form.activity_scope">
+                  <el-option value="范围1"></el-option>
+                  <el-option value="范围2"></el-option>
+                  <el-option value="范围3"></el-option>
+                </el-select>
               </el-form-item>
             </el-col>
             <el-col :span="12">
@@ -116,15 +120,14 @@
                   </template>
                 </el-table-column>
                 <el-table-column
-                  prop="unit_value"
+                  prop="unit"
                   :show-overflow-tooltip="true"
                   label="数据单位"
                   width="100"
                 >
                   <template #default="scope">
                     <div class="flex-mid" @click="openUnit(scope.$index)">
-                      {{ scope.row.unit_value
-                      }}<el-icon><ArrowRight /></el-icon>
+                      {{ scope.row.unit }}<el-icon><ArrowRight /></el-icon>
                     </div>
                   </template>
                 </el-table-column>
@@ -181,7 +184,7 @@
               <el-form-item label="计算公式" prop="formula">
                 <el-select
                   class="w280"
-                  v-model="form.formula"
+                  v-model="form.formula_id"
                   placeholder="请选择计算公式"
                   @change="changeFormula"
                 >
@@ -189,7 +192,7 @@
                     v-for="item in formulaOptions"
                     :key="item.formula_id"
                     :label="item.formula_name"
-                    :value="item"
+                    :value="item.formula_id"
                   />
                 </el-select>
               </el-form-item>
@@ -210,8 +213,8 @@
     </div>
     <template #footer>
       <span class="dialog-footer">
-        <el-button @click="close()">关 闭</el-button>
-        <el-button type="primary" @click="confirm()">确 定</el-button>
+        <el-button @click="close(formRef)">关 闭</el-button>
+        <el-button type="primary" @click="confirm(formRef)">确 定</el-button>
       </span>
     </template>
   </el-dialog>
@@ -276,15 +279,31 @@ const props = defineProps({
 })
 const { proxy } = getCurrentInstance()
 const emits = defineEmits(['close', 'confirm'])
-const close = () => {
-  emits('close')
-}
-
+const loading = ref(false)
 const casprops = {
   expandTrigger: 'click',
+  value: 'label',
 }
 const showDialog = ref(false)
 // 初始化数据
+const form = ref({
+  activity_template_name: '',
+  activity_category: '',
+  activity_scope: '',
+  emission_source: '',
+  formula_id: '',
+})
+const rules = reactive({
+  activity_template_name: {
+    required: true,
+    message: '必填项',
+    trigger: 'blur',
+  },
+  formula_id: { required: true, message: '必填项', trigger: 'blur' },
+  activity_scope: { required: true, message: '必填项', trigger: 'blur' },
+  activity_category: { required: true, message: '必填项', trigger: 'blur' },
+  emission_source: { required: true, message: '必填项', trigger: 'blur' },
+})
 const factorV = ref('')
 const unitV = ref('')
 const formulaOptions = ref([])
@@ -311,6 +330,39 @@ const getFactors = async () => {
   }
 }
 
+// 获取编辑模版数据
+const actTemplateData = ref({})
+const getActTemplate = async () => {
+  loading.value = true
+  let res = await proxy.api.examine.getOneActTemp(props.tid)
+  loading.value = false
+  if (res.code == 200) {
+    actTemplateData.value = res.data
+    form.value = {
+      activity_template_name: res.data.activity_template_name,
+      activity_category: res.data.activity_category,
+      activity_scope: res.data.activity_scope,
+      emission_source: res.data.emission_source,
+      formula_id: res.data.formula_id,
+    }
+    changeFormula(res.data.formula_id)
+    res.data.data_items.forEach((it) => {
+      it.editable = false
+    })
+    dataItems.value = res.data.data_items
+  }
+}
+const resetForm = () => {
+  form.value = {
+    activity_template_name: '',
+    activity_category: '',
+    activity_scope: '',
+    emission_source: '',
+    formula_id: '',
+  }
+  dataItems.value = []
+  curFormula.value = {}
+}
 watch(
   () => props.show,
   (vlaue) => {
@@ -319,29 +371,15 @@ watch(
       getFactors()
       getFormulaOptions()
       getUnits()
+      console.log(props.tid)
+      resetForm()
+      if (props.tid) {
+        getActTemplate()
+      }
     }
   },
   { immediate: true }
 )
-
-const form = ref({
-  activity_template_name: '',
-  activity_category: '',
-  activity_scope: '',
-  emission_source: '',
-  formula: '',
-})
-const rules = reactive({
-  activity_template_name: {
-    required: true,
-    message: '必填项',
-    trigger: 'blur',
-  },
-  formula: { required: true, message: '必填项', trigger: 'blur' },
-  activity_scope: { required: true, message: '必填项', trigger: 'blur' },
-  activity_category: { required: true, message: '必填项', trigger: 'blur' },
-  emission_source: { required: true, message: '必填项', trigger: 'blur' },
-})
 
 const factorForm = ref(null)
 const showFactor = ref(false)
@@ -357,6 +395,7 @@ const factorChange = (v) => {
 const openFactor = (index) => {
   curFactorIndex.value = index
   showFactor.value = true
+  dataItems.value[index].editable = true
 }
 const closeFactor = () => {
   showFactor.value = false
@@ -369,13 +408,13 @@ const curUnitIndex = ref(0)
 const unitChange = (v) => {
   let node = unitForm.value.getCheckedNodes(true)
   let curLabel = node[0].label
-  dataItems.value[curUnitIndex.value].unit_value = curLabel
+  dataItems.value[curUnitIndex.value].unit = curLabel
   showUnit.value = false
-  dataItems.value[curFactorIndex.value].unit_id =
-    unitV.value[unitV.value.length - 1]
+  // dataItems.value[curFactorIndex.value].unit_id = unitV.value[unitV.value.length - 1]
 }
 const openUnit = (index) => {
   curUnitIndex.value = index
+  dataItems.value[index].editable = true
   showUnit.value = true
 }
 const closeUnit = () => {
@@ -384,7 +423,12 @@ const closeUnit = () => {
 /**计算公式 */
 const curFormula = ref({})
 const changeFormula = (v) => {
-  curFormula.value = v
+  formulaOptions.value.forEach((it) => {
+    if (it.formula_id == v) {
+      curFormula.value = it
+      return
+    }
+  })
 }
 
 /**数据项操作 */
@@ -395,8 +439,7 @@ const addDataItem = () => {
     dataitem_name_eng: '',
     data_type: '',
     default_value: '',
-    unit_id: '',
-    unit_value: '请选择',
+    unit: '请选择',
     factor_id: '',
     factor_value: '请选择',
     editable: true,
@@ -408,6 +451,11 @@ const deleteItem = async (dataitem_id) => {
     ElMessage({
       type: 'success',
       message: '删除成功',
+    })
+  } else {
+    ElMessage({
+      type: 'warning',
+      message: res.message,
     })
   }
 }
@@ -452,26 +500,54 @@ const saveDataItem = async (index) => {
     })
     return
   }
+  // 编辑的时候，逐条保存
   if (props.tid) {
-    // 编辑的时候，逐条保存
-    let res = await proxy.api.examine.addTempDataItem(dataItems.value[index])
-    if (res.code == 200) {
-      ElMessage({
-        type: 'success',
-        message: '保存成功',
-      })
+    if (dataItems.value[index].dataitem_id) {
+      let res = await proxy.api.examine.editTempDataItem(
+        dataItems.value[index].dataitem_id,
+        dataItems.value[index]
+      )
+      if (res.code == 200) {
+        ElMessage({
+          type: 'success',
+          message: '保存成功',
+        })
+        dataItems.value[index].editable = false
+      } else {
+        ElMessage({
+          type: 'warning',
+          message: res.message,
+        })
+      }
+    } else {
+      let res = await proxy.api.examine.addTempDataItem(dataItems.value[index])
+      if (res.code == 200) {
+        ElMessage({
+          type: 'success',
+          message: '保存成功',
+        })
+        dataItems.value[index].editable = false
+      } else {
+        ElMessage({
+          type: 'warning',
+          message: res.message,
+        })
+      }
     }
+  } else {
+    dataItems.value[index].editable = false
   }
-  dataItems.value[index].editable = false
 }
-const editDataItem = async () => {}
+const editDataItem = async (index) => {
+  dataItems.value[index].editable = true
+}
 
 const addDataItemsBatch = async (activity_template_id) => {
   let res = await proxy.api.examine.addDataItemsBatch({
     activity_template_id,
     data_items: dataItems.value,
   })
-  if(res.code == 200) {
+  if (res.code == 200) {
     ElMessage({
       type: 'success',
       message: '保存数据项成功',
@@ -479,20 +555,49 @@ const addDataItemsBatch = async (activity_template_id) => {
   }
 }
 const saveTemplate = async (data) => {
-  let res = await proxy.api.examine.createActTemp(data)
-  if (res.code == 200) {
-    ElMessage({
-      type: 'success',
-      message: '保存模板成功',
-    })
-    if (!props.tid) {
-      addDataItemsBatch()
+  if (!props.tid) {
+    let res = await proxy.api.examine.createActTemp(data)
+    if (res.code == 200) {
+      ElMessage({
+        type: 'success',
+        message: '新增模板成功',
+      })
+      addDataItemsBatch(res.data.activity_id)
+    } else {
+      ElMessage({
+        type: 'warning',
+        message: res.message,
+      })
+    }
+  } else {
+    let res = await proxy.api.examine.editActTemp(props.tid, data)
+    if (res.code == 200) {
+      ElMessage({
+        type: 'success',
+        message: '编辑模板成功',
+      })
+    } else {
+      ElMessage({
+        type: 'warning',
+        message: res.message,
+      })
     }
   }
 }
-const confirm = () => {
-  let data = { ...form.value, formula_id: form.value.formula.formula_id }
-  saveTemplate(data)
+const formRef = ref(null)
+const confirm = async (formRef) => {
+  await formRef.validate((valid, fields) => {
+    if (valid) {
+      let data = { ...form.value }
+      saveTemplate(data)
+      emits('close')
+    } else {
+      console.log('error submit!', fields)
+    }
+  })
+}
+const close = (formRef) => {
+  formRef.resetFields()
   emits('close')
 }
 </script>

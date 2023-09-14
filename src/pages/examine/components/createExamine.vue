@@ -49,13 +49,14 @@
     </div>
     <template #footer>
       <span class="dialog-footer">
-        <el-button @click="close()">关 闭</el-button>
+        <el-button @click="close(formRef)">关 闭</el-button>
         <el-button type="primary" @click="confirm(formRef)">确 定</el-button>
       </span>
     </template>
   </el-dialog>
 </template>
 <script setup>
+import { ElMessage } from 'element-plus'
 import {
   defineProps,
   defineEmits,
@@ -86,7 +87,7 @@ const form = reactive({
   year: new Date(), //年份
   // standard: '', //盘查标准
   categoryIds: [], //行业
-  category: ''
+  category: '',
 })
 const rules = reactive({
   category: { required: true, message: '必填项', trigger: 'blur' },
@@ -108,7 +109,7 @@ const casprops = {
 const industryField = ref(null)
 const industryOptions = ref([])
 const industryChange = (v) => {
-  let node =  industryField.value.getCheckedNodes()
+  let node = industryField.value.getCheckedNodes()
   form.category = node[0].text
 }
 const getIndustrys = async () => {
@@ -123,6 +124,17 @@ const saveReport = async (year) => {
     ...form,
     year,
   })
+  if (res.code == 200) {
+    ElMessage({
+      type: 'success',
+      message: res.message,
+    })
+  } else {
+    ElMessage({
+      type: 'warning',
+      message: res.message,
+    })
+  }
 }
 const close = () => {
   emits('close')
@@ -134,7 +146,6 @@ const confirm = async (formRef) => {
       if (form.year) {
         year = new Date(form.year).getFullYear()
       }
-      // 可以在这里ajax 或者发射到父级ajax
       saveReport(year)
       emits('confirm')
     } else {
