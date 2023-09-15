@@ -109,7 +109,7 @@
                         </li>
                       </ul>
                       <div class="flex-r pt20 pb20 pr30">
-                        <el-button @click="cancelDatas" class="mr10"
+                        <el-button @click="cancelDatas(scope.$index)" class="mr10"
                           >取消</el-button
                         >
                         <el-button
