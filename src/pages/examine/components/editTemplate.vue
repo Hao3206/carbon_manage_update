@@ -286,6 +286,9 @@ const casprops = {
 }
 const showDialog = ref(false)
 // 初始化数据
+const dataItems = ref([])
+const curFormula = ref({})
+
 const form = ref({
   activity_template_name: '',
   activity_category: '',
@@ -371,7 +374,6 @@ watch(
       getFactors()
       getFormulaOptions()
       getUnits()
-      console.log(props.tid)
       resetForm()
       if (props.tid) {
         getActTemplate()
@@ -421,7 +423,6 @@ const closeUnit = () => {
   showUnit.value = false
 }
 /**计算公式 */
-const curFormula = ref({})
 const changeFormula = (v) => {
   formulaOptions.value.forEach((it) => {
     if (it.formula_id == v) {
@@ -432,9 +433,8 @@ const changeFormula = (v) => {
 }
 
 /**数据项操作 */
-const dataItems = ref([])
 const addDataItem = () => {
-  dataItems.value.push({
+  let data = {
     dataitem_name: '',
     dataitem_name_eng: '',
     data_type: '',
@@ -443,7 +443,11 @@ const addDataItem = () => {
     factor_id: '',
     factor_value: '请选择',
     editable: true,
-  })
+  }
+  if (props.tid) {
+    data.activity_template_id = props.tid
+  }
+  dataItems.value.push(data)
 }
 const deleteItem = async (dataitem_id) => {
   let res = await proxy.api.examine.deleteTempDataItem(dataitem_id)
@@ -510,7 +514,7 @@ const saveDataItem = async (index) => {
       if (res.code == 200) {
         ElMessage({
           type: 'success',
-          message: '保存成功',
+          message: '修改数据项成功',
         })
         dataItems.value[index].editable = false
       } else {
@@ -520,13 +524,11 @@ const saveDataItem = async (index) => {
         })
       }
     } else {
-      console.log(res.data.activity_id)
-      console.log(dataItems.value[index])
       let res = await proxy.api.examine.addTempDataItem(dataItems.value[index])
       if (res.code == 200) {
         ElMessage({
           type: 'success',
-          message: '保存成功',
+          message: '新增数据项成功',
         })
         dataItems.value[index].editable = false
       } else {
