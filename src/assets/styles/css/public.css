@@ -191,10 +191,6 @@ body {
 	height: 0;
 }
 
-.clearfix {
-	*zoom: 1;
-}
-
 /* 全屏撑满 */
 .flex-qp {
 	display: flex;
