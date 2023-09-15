@@ -147,7 +147,7 @@
                         }}<el-icon><ArrowDown /></el-icon>
                       </div>
                     </template>
-                    <div class="popup">
+                    <div class="popup" v-if="curDataItem.name && curDataItem.values">
                       <div class="title">
                         <el-icon>
                           <ArrowLeftBold @click="changeDataItem(0)" />
@@ -174,6 +174,7 @@
                         </li>
                       </ul>
                     </div>
+                    <div class="nodata" v-else>暂无数据项</div>
                   </el-popover>
                 </template>
               </el-table-column>
@@ -298,12 +299,13 @@ const monthDatas = reactive({
 const curDataItem = ref({})
 const actDataItems = ref([])
 const getActDataItems = async (index, id) => {
-  
   actDataItems.value = []
   let res = await proxy.api.examine.getOneActivity(index, id)
   if (res.code == 200) {
     actDataItems.value = res.data
-    curDataItem.value = res.data.dataItems[0]
+    try {
+      curDataItem.value = res.data.dataItems[0]
+    } catch(e) {}
   }
 }
 
@@ -737,5 +739,11 @@ export default {
 }
 .warning-row {
   background: red;
+}
+.nodata{
+  display: flex;
+  height: 100px;
+  justify-content: center;
+  align-items: center;
 }
 </style>

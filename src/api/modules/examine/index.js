@@ -70,14 +70,13 @@ export const addActivity = (data) => {
   return $post(`/useractivities/`, data)
 }
 /** 计算碳排 */
-export const calculatePreview = ({ template_id, activity_data, formula_id }) => {
-  $post(`/useractivities/calculate_preview`),
-    {
-      template_id,
-      activity_data,
-      formula_id,
-    }
-}
+export const calculatePreview = ({ template_id, activity_data, formula_id }) =>
+  $post(`/useractivities/calculate_preview`, {
+    template_id,
+    activity_data,
+    formula_id,
+  })
+
 export const updateActivity = (activity_id, data) =>
   $post(`/useractivities/${activity_id}`, data)
 
