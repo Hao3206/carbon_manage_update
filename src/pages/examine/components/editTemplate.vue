@@ -520,8 +520,8 @@ const saveDataItem = async (index) => {
         })
       }
     } else {
-      console.log(res.data.activity_id)
-      console.log(dataItems.value[index])
+      //console.log(res.data.activity_id)
+      //console.log(dataItems.value[index])
       let res = await proxy.api.examine.addTempDataItem(dataItems.value[index])
       if (res.code == 200) {
         ElMessage({
