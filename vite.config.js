@@ -21,7 +21,7 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (id.includes('node_modules')) {
-            let name = id.toString().split('node_modules/')[1].split('/')[0]
+            const name = id.toString().split('node_modules/')[1].split('/')[0]
             console.log(name)
             return name
           }
