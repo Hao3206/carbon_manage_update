@@ -36,7 +36,7 @@
         <el-form-item label="行业" prop="category">
           <el-cascader
             class="w280"
-            v-model="form.categoryIds"
+            v-model="form.category_id"
             :options="industryOptions"
             :props="casprops"
             @change="industryChange"
@@ -86,7 +86,7 @@ let nowYear = new Date().getFullYear()
 const form = reactive({
   year: new Date(), //年份
   // standard: '', //盘查标准
-  categoryIds: [], //行业
+  category_id: [], //行业
   category: '',
 })
 const rules = reactive({

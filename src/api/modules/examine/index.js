@@ -70,12 +70,12 @@ export const addActivity = (data) => {
   return $post(`/useractivities/`, data)
 }
 /** 计算碳排 */
-export const calculatePreview = ({ templateID, activity_data, formulaID }) => {
+export const calculatePreview = ({ template_id, activity_data, formula_id }) => {
   $post(`/useractivities/calculate_preview`),
     {
-      templateID,
+      template_id,
       activity_data,
-      formulaID,
+      formula_id,
     }
 }
 export const updateActivity = (activity_id, data) =>
@@ -119,6 +119,7 @@ export default {
   editTempDataItem,
   getTemplateAct,
   addActivity,
+  updateActivity,
   deleteActivity,
   getOneActivity,
   getActivivties,

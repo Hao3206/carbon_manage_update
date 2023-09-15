@@ -298,6 +298,7 @@ const monthDatas = reactive({
 const curDataItem = ref({})
 const actDataItems = ref([])
 const getActDataItems = async (index, id) => {
+  
   actDataItems.value = []
   let res = await proxy.api.examine.getOneActivity(index, id)
   if (res.code == 200) {

@@ -127,11 +127,11 @@
                 :show-overflow-tooltip="true"
                 label="数据单位"
               />
-              <el-table-column
+              <!-- <el-table-column
                 prop="factor_value"
                 :show-overflow-tooltip="true"
                 label="碳排因子系数"
-              />
+              /> -->
             </el-table>
           </el-col>
         </el-row>
@@ -266,6 +266,8 @@ const templatesChange = async (template_id) => {
       dataItems.value = res.data.data_items || []
     }
     formulaData.value.formula_id = res.data.formula_id
+    formulaData.value.formula_name = res.data.formula_name
+    formulaData.value.formula_content = res.data.formula_content
     templateDetail.value = res.data ? res.data : { data_items: [] }
   }
 }
@@ -277,13 +279,16 @@ const getTemplateAct = async () => {
   }
 }
 const getAct = async () => {
+  console.log("point1")
   let res = await proxy.api.examine.getOneActivity(props.activity_id)
   if (res.code == 200) {
     console.log(res.data)
-    form.activity_name = res.data.activityName || ''
-    form.template_id = res.data.template_id || 1 //缺少
-    form.report_data = res.data.dataItems
-    dataItems.value = res.data.dataItems
+    form.activity_name = res.data.activity_name || ''
+    form.template_id = res.data.activity_template_name || 1 //缺少
+    form.report_data = res.data.data_items
+    dataItems.value = res.data.data_items
+    formulaData.value.formula_name = res.data.formula_name
+    formulaData.value.formula_content = res.data.formula_content
   }
 }
 watch(
@@ -344,10 +349,15 @@ const calculatePreview = async () => {
     })
     return
   }
+  console.log(form.template_id)
+  console.log(dataItems.value)
+  console.log(formulaData.value.formula_id)
+
+
   let res = await proxy.api.examine.calculatePreview({
-    templateID: form.template_id,
-    activity_data: dataItems,
-    formulaID: formulaData.value.formula_id,
+    template_id: form.template_id,
+    activity_data: dataItems.value,
+    formula_id: formulaData.value.formula_id,
   })
   if (res.code == 200) {
     formulaData.value.formula_name = res.data.formula_name
