@@ -276,6 +276,10 @@ const props = defineProps({
   tid: {
     type: [String, Number],
   },
+  if_copy: {
+    type: Boolean,
+    default: false
+  }
 })
 const { proxy } = getCurrentInstance()
 const emits = defineEmits(['close', 'confirm'])
@@ -367,15 +371,40 @@ const resetForm = () => {
   curFormula.value = {}
 }
 watch(
+  () => props.if_copy,
+  (newValue) => {
+    console.log("if_copy changed:", newValue);
+  }
+);
+
+import { nextTick } from 'vue';
+
+watch(
   () => props.show,
-  (vlaue) => {
-    showDialog.value = vlaue
+  (value) => {
+    nextTick(() => {
+      console.log(props.if_copy); // 这应该显示正确的值
+    });
+  },
+  { immediate: true }
+);
+
+watch(
+  () => props.show,
+  (value) => {
+    console.log(1)
+    console.log(value)
+    console.log(2)
+    console.log(props)
+    showDialog.value = value
     if (showDialog.value) {
       getFactors()
       getFormulaOptions()
       getUnits()
       resetForm()
       if (props.tid) {
+        console.log(3)
+        console.log(props)
         getActTemplate()
       }
     }
@@ -439,9 +468,9 @@ const addDataItem = () => {
     dataitem_name_eng: '',
     data_type: '',
     default_value: '',
-    unit: '请选择',
-    factor_id: '',
-    factor_value: '请选择',
+    unit: '缺省',
+    factor_id: '1',
+    factor_value: '缺省',
     editable: true,
   }
   if (props.tid) {

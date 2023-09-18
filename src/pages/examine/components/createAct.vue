@@ -18,14 +18,24 @@
           </el-col>
         </el-row>
         <div class="part-title">
-          模版选择<el-link
+          模版选择
+          <el-link
             type="primary"
             @click="openCreateTemp"
             class="ml20 f14"
           >
             <el-icon><CirclePlus /></el-icon>
-            新增模版</el-link
+            新增模版
+            </el-link>
+            <el-link
+            type="primary"
+            @click="copyCreateTemp(form.template_id)"
+            class="ml20 f14"
           >
+            <el-icon><CirclePlus /></el-icon>
+            复制模版
+            </el-link>
+          
         </div>
         <el-row>
           <el-col :span="12">
@@ -311,7 +321,14 @@ const openCreateTemp = () => {
   showTemp.value = true
   curTemplateAct.value = {}
 }
+const copyCreateTemp = (data) => {
+  let data1 = {value: data, label: '二氧化碳灭火剂更换/消耗'}
+  showTemp.value = true
+  curTemplateAct.value = data1
+}
 const openEditTemp = (data) => {
+
+  console.log(data)
   showTemp.value = true
   curTemplateAct.value = data
 }
@@ -337,6 +354,7 @@ const saveDatas = (index) => {
   for (let k in item.values) {
     item.default_value += item.values[k] * 1
   }
+  item.default_value = Math.round(item.default_value * 100) / 100;
   item.visible = false
 }
 
@@ -353,11 +371,10 @@ const calculatePreview = async () => {
     activity_data: dataItems.value,
     formula_id: formulaData.value.formula_id,
   })
+  console.log(res)
   if (res.code == 200) {
-    formulaData.value.formula_name = res.data.formula_name
-    formulaData.value.carbon_emission = res.data.carbon_emission
-    formulaData.value.calculation_preview = res.data.calculation_preview
-    formulaData.value.formula_content = res.data.formula_content
+    formulaData.value.carbon_emission = res.data.emission
+    formulaData.value.calculation_preview = res.data.calculation_process
   }
 }
 const close = (formRef) => {
