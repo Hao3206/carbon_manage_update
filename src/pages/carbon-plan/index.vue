@@ -155,7 +155,7 @@
       </el-table>
       <el-table
         v-else
-        :data="planMonthData"
+        :data="planYearData"
         style="width: 100%"
         :row-class-name="tableRowClassName"
         ><!-- <el-table-column fixed> -->
