@@ -147,17 +147,16 @@
                         <el-icon><ArrowDown /></el-icon>
                       </div>
                     </template>
-                    <div class="popup" v-if="curDataItem.name && curDataItem.values">
+                    <div class="popup">
                       <div class="title">
                         <el-icon>
-                          <ArrowLeftBold @click="changeDataItem(0)" />
+                          <ArrowLeftBold/>
                         </el-icon>
-                        {{ curDataItem.name }}
+                        每月明细 
                         <el-icon>
-                          <ArrowRightBold @click="changeDataItem(1)" />
+                          <ArrowRightBold/>
                         </el-icon>
-                      </div>
-                      <ul class="c-monthes">
+                      </div>                      <ul class="c-monthes">
                         <li
                           v-for="(item, index) in curDataItem.values"
                           :key="item.id"
@@ -174,7 +173,7 @@
                         </li>
                       </ul>
                     </div>
-                    <div class="nodata" v-else>暂无数据项</div>
+                    <!-- <div class="nodata" v-else>暂无明细数据</div> -->
                   </el-popover>
                 </template>
               </el-table-column>
@@ -300,27 +299,46 @@ const monthDatas = reactive({
 const curDataItem = ref({})
 const actDataItems = ref([])
 const getActDataItems = async (index, id) => {
+  curDataItem.value = { name: "明细数据" ,values:{"1":"3","2":"4"}}
   actDataItems.value = []
   let res = await proxy.api.examine.getOneActivity(index, id)
   if (res.code == 200) {
     actDataItems.value = res.data
+    console.log(curDataItem.values)
     try {
-      curDataItem.value = res.data.dataItems[0]
+      curDataItem.values = res.data.data_items[0].values
+      curDataItem.name = "test" 
+      console.log("44444")
+      console.log(curDataItem.values)
     } catch(e) {}
   }
 }
 
 /**打开设置数据弹窗 */
 const openSetData = (row, index, sindex, activity_id) => {
+  
+  //getActDataItems(activity_id)
+  console.log("55555")
+  console.log(listData)
+  curDataItem.value = listData[row].datas[index].tableData[sindex]
+  
+  //listData[row].datas[index].tableData[sindex].values = {"1":"3","2":"4"}
+  //curDataItem = {"1":"3","2":"4"}
+  // curDataItem.name.value = "test1"
+  //console.log("6666666")
+  //console.log(curDataItem)
   if (listData[row].datas[index].tableData[sindex].status == 0) return
   monthDatas.row = row
   monthDatas.index = index
   monthDatas.sindex = sindex
   monthDatas.activity_id = activity_id
 
+  console.log(monthDatas)
+  console.log(listData[row].datas[index].tableData[sindex])
+
   listData[row].datas[index].tableData[sindex].visible =
     !listData[row].datas[index].tableData[sindex].visible
-  getActDataItems(activity_id)
+  //getActDataItems(activity_id)
 }
 const changeDataItem = (type) => {
   let ln = actDataItems.value.dataItems.length
@@ -748,3 +766,4 @@ export default {
   align-items: center;
 }
 </style>
+

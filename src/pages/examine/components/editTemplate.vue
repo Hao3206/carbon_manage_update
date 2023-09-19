@@ -276,6 +276,9 @@ const props = defineProps({
   tid: {
     type: [String, Number],
   },
+  if_copy: {
+    type: [String, Number,Boolean],
+  },
 })
 const { proxy } = getCurrentInstance()
 const emits = defineEmits(['close', 'confirm'])
@@ -336,6 +339,7 @@ const getFactors = async () => {
 // 获取编辑模版数据
 const actTemplateData = ref({})
 const getActTemplate = async () => {
+
   loading.value = true
   let res = await proxy.api.examine.getOneActTemp(props.tid)
   loading.value = false
@@ -369,6 +373,7 @@ const resetForm = () => {
 watch(
   () => props.show,
   (vlaue) => {
+    console.log(props)
     showDialog.value = vlaue
     if (showDialog.value) {
       getFactors()
@@ -387,8 +392,10 @@ const factorForm = ref(null)
 const showFactor = ref(false)
 const curFactorIndex = ref(0)
 const factorChange = (v) => {
+  console.log(v)
   let node = factorForm.value.getCheckedNodes(true)
   let curLabel = node[0].label
+  console.log(node)
   dataItems.value[curFactorIndex.value].factor_value = curLabel
   showFactor.value = false
   dataItems.value[curFactorIndex.value].factor_id =
@@ -437,7 +444,7 @@ const addDataItem = () => {
   let data = {
     dataitem_name: '',
     dataitem_name_eng: '',
-    data_type: '',
+    data_type: '基础数据',
     default_value: '',
     unit: '缺省',
     factor_id: '1',
@@ -559,7 +566,7 @@ const addDataItemsBatch = async (activity_template_id) => {
   }
 }
 const saveTemplate = async (data) => {
-  if (!props.tid) {
+  if (!props.tid || props.if_copy) {
     let res = await proxy.api.examine.createActTemp(data)
     if (res.code == 200) {
       ElMessage({

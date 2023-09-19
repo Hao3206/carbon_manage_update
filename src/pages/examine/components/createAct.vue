@@ -203,6 +203,7 @@
     @close="cancelTemp"
     @confirm="saveTemp"
     :tid="curTemplateAct.value"
+    :if_copy="curTemplateAct2.value"
   ></editTemplate>
 </template>
 <script setup>
@@ -267,9 +268,9 @@ const templatesChange = async (template_id) => {
         it.values = {}
         let average = 0
         if (!isNaN(it.default_value)) {
-          average = (it.default_value / 12).toFixed(2)
+          average = (it.default_value / 12).toFixed(3)
         }
-        for (let i = 0; i <= 12; i++) {
+        for (let i = 1; i <= 12; i++) {
           it.values[i] = average
         }
       })
@@ -289,6 +290,7 @@ const getTemplateAct = async () => {
   }
 }
 const getAct = async () => {
+  console.log(2)
   let res = await proxy.api.examine.getOneActivity(props.activity_id)
   if (res.code == 200) {
     form.activity_name = res.data.activity_name || ''
@@ -317,20 +319,27 @@ watch(
 // 编辑模版
 const showTemp = ref(false)
 const curTemplateAct = ref({})
+const curTemplateAct2 = ref({})
+
 const openCreateTemp = () => {
   showTemp.value = true
   curTemplateAct.value = {}
 }
 const copyCreateTemp = (data) => {
+  console.log(data)
   let data1 = {value: data, label: '二氧化碳灭火剂更换/消耗'}
+  let data2 = {value: true}
   showTemp.value = true
   curTemplateAct.value = data1
+  curTemplateAct2.value = data2
 }
 const openEditTemp = (data) => {
 
   console.log(data)
+  let data2 = {value: false}
   showTemp.value = true
   curTemplateAct.value = data
+  curTemplateAct2.value = data2
 }
 const cancelTemp = () => {
   showTemp.value = false
@@ -341,6 +350,7 @@ const saveTemp = (data) => {
 }
 // 编辑月数据
 const openEditDataItem = (index) => {
+  console.log("open_month")
   dataItems.value[index].visible = true
 }
 /**取消保存数据 */
