@@ -439,9 +439,9 @@ const addDataItem = () => {
     dataitem_name_eng: '',
     data_type: '',
     default_value: '',
-    unit: '请选择',
-    factor_id: '',
-    factor_value: '请选择',
+    unit: '缺省',
+    factor_id: '1',
+    factor_value: '缺省',
     editable: true,
   }
   if (props.tid) {

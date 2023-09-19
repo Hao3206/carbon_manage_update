@@ -120,7 +120,7 @@
                     class="circle-icon"
                     :class="scope.row.status == 0 ? 'stop' : ''"
                   ></div>
-                  {{ scope.row.status == 1 ? '生效' : '停用' }}
+                  {{ scope.row.status ? scope.row.status : '停用' }}
                 </template>
               </el-table-column>
               <el-table-column prop="data" label="数值">
@@ -143,8 +143,8 @@
                           )
                         "
                       >
-                        {{ scope.row.value ? scope.row.value : '数值'
-                        }}<el-icon><ArrowDown /></el-icon>
+                      {{ scope.row.value !== null && scope.row.value !== undefined ? scope.row.value : '数值' }}
+                        <el-icon><ArrowDown /></el-icon>
                       </div>
                     </template>
                     <div class="popup" v-if="curDataItem.name && curDataItem.values">
@@ -269,6 +269,7 @@ const getListData = async () => {
         })
       })
       Object.assign(listData, res.data)
+      console.log(listData)
     }
   }
 }
