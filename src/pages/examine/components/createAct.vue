@@ -17,7 +17,7 @@
             </el-form-item>
           </el-col>
         </el-row>
-        <div class="part-title">
+        <div class="part-title" v-if="editType == 'create'">
           模版选择
           <el-link
             type="primary"
@@ -37,7 +37,7 @@
             </el-link>
           
         </div>
-        <el-row>
+        <el-row v-if="editType == 'create'">
           <el-col :span="12">
             <el-form-item label="模板选择" prop="template_id">
               <el-tree-select

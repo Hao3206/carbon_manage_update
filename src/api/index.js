@@ -1,6 +1,9 @@
 import login from './modules/login/index';
 import examine from './modules/examine';
+import stage from './modules/stage';
+
 export default{
   login,
   examine,
+  stage,
 }

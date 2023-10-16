@@ -4,16 +4,29 @@
     <div class="c-part-one">
       <div class="brief">
         <div class="title">碳排概述</div>
+        <el-select
+            class="w280"
+            v-model="reportId"
+            placeholder="请选择碳盘查报告"
+            @change="changeReport"
+          >
+            <el-option
+              v-for="item in reportsOptions"
+              :key="item.report_id"
+              :label="item.report_name"
+              :value="item.report_id"
+            />
+          </el-select>
         <div class="box-wrap">
           <div class="box">
             <div class="title2">
               <img src="~@/assets/images/icon-pie.png" alt="" />
               碳排总量<span class="unit">tCO₂e</span>
             </div>
-            <div class="con">7257.53<span class="unit"></span></div>
+            <div class="con">{{ carbonOverviewData.carbon_total }}<span class="unit"></span></div>
             <div class="compare">
-              上年<span class="ml10">6833</span>
-              <span class="ml20 c-tag">5.85%</span>
+              上年<span class="ml10">{{ carbonOverviewData.carbon_total_last_year }}</span>
+              <span class="ml20 c-tag">{{ carbonOverviewData.carbon_total_change_rate }}%</span>
             </div>
           </div>
           <div class="box">
@@ -21,10 +34,10 @@
               <img src="~@/assets/images/icon-power.png" alt="" />
               碳排放强度 <span class="unit">kgCO₂e/万元</span>
             </div>
-            <div class="con">53.23<span class="unit"></span></div>
+            <div class="con">{{ carbonOverviewData.carbon_intensity }}<span class="unit"></span></div>
             <div class="compare">
-              上年<span class="ml10">50.34</span>
-              <span class="ml20 c-tag down">5.43%</span>
+              上年<span class="ml10">{{ carbonOverviewData.carbon_intensity_last_year }}</span>
+              <span class="ml20 c-tag down">{{ carbonOverviewData.carbon_intensity_change_rate }}%</span>
             </div>
           </div>
           <div class="box">
@@ -32,7 +45,7 @@
               <img src="~@/assets/images/icon-bar.png" alt="" />
               碳排水平 <span class="unit">较国家碳排标准</span>
             </div>
-            <div class="circle">高</div>
+            <div class="circle">{{ carbonOverviewData.carbon_level }}</div>
           </div>
         </div>
       </div>
@@ -48,11 +61,54 @@
     </div>
   </div>
 </template>
+
 <script setup>
+import { ref, reactive, getCurrentInstance } from 'vue'
+import { Plus, Delete, DocumentCopy, Download } from '@element-plus/icons-vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
+
 import totalVue from './components/total.vue'
 import detailVue from './components/detail.vue'
 import carbonIndex from './components/carbon-index.vue';
+
+const { proxy } = getCurrentInstance()
+
+const reportsOptions = ref([])
+const reportId = ref(null)  // 响应式引用，存储当前选中的reportId
+const carbonOverviewData = reactive({
+  carbon_total: '',
+  carbon_total_last_year: '',
+  carbon_total_change_rate: '',
+  carbon_intensity: '',
+  carbon_intensity_last_year: '',
+  carbon_intensity_change_rate: '',
+  carbon_level: ''
+})  // 用来存储碳排概述数据的响应式对象
+
+const getAllReports = async () => {
+  let res = await proxy.api.examine.getAllReports()
+  if (res.code == 200) {
+    reportsOptions.value = res.data ? res.data : []
+    try {
+      reportId.value = res.data[0].report_id
+      getCarbonOverview(reportId.value)
+    } catch (e) {}
+  }
+}
+getAllReports()
+
+const changeReport = (selectedReportId) => {
+  getCarbonOverview(selectedReportId);
+}
+
+const getCarbonOverview = async (id) => {
+  let res = await proxy.api.stage.getCarbonOverview(id)
+  if (res.code == 200) {
+    Object.assign(carbonOverviewData, res.data)
+  }
+}
 </script>
+
 <script>
 export default {
   components: {
@@ -62,6 +118,7 @@ export default {
   },
 }
 </script>
+
 <style lang="scss" scoped>
 .c-part-one {
   display: flex;
