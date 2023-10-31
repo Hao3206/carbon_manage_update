@@ -14,11 +14,16 @@
           <el-form-item class="mr20" label="数据库" prop="company">
             <el-select
               class="w200"
-              v-model="filters.database"
+              v-model="filters.carbon_library_id"
               placeholder="请选择数据库"
             >
-              <el-option label="重庆凯瑞质量检测认证中心" value="1" />
-              <el-option label="广州赛宝认证中心" value="2" />
+              <el-option label="全部" value="''"></el-option>
+              <el-option
+                :key="it.datasetId"
+                v-for="it in libaries"
+                :label="it.nameAbbrEn"
+                :value="it.datasetId"
+              />
             </el-select>
           </el-form-item>
           <el-form-item class="mr20" label="名称" prop="company"
@@ -30,11 +35,11 @@
           <el-form-item class="mr20" label="单位" prop="company"
             ><el-input
               class="w200"
-              v-model="filters.unit"
+              v-model="filters.functionalUnit"
               placeholder="请输入单位"
           /></el-form-item>
           <el-form-item class="mr20" label="单位" prop="company"
-            ><el-button type="primary" :icon="Search"
+            ><el-button @click="getFactors" type="primary" :icon="Search"
               >搜索</el-button
             ></el-form-item
           >
@@ -73,13 +78,21 @@
 </template>
 <script setup>
 import { Search } from '@element-plus/icons-vue'
-import { defineProps, defineEmits, watch, ref, reactive } from 'vue'
+import {
+  defineProps,
+  defineEmits,
+  watch,
+  ref,
+  reactive,
+  getCurrentInstance,
+} from 'vue'
 const props = defineProps({
   show: {
     type: Boolean,
   },
 })
 
+const { proxy } = getCurrentInstance()
 const emits = defineEmits(['close', 'confirm'])
 const close = () => {
   emits('close')
@@ -97,11 +110,21 @@ watch(
 )
 //   过滤
 const filters = ref({
-  database: '',
+  carbon_library_id: '',
   name: '',
-  unit: '',
+  functionalUnit: '',
 })
 // 数据
+const libaries = ref([])
+const getFactorLibraries = async () => {
+  let res = await proxy.api.examine.getFactorLibraries()
+  if (res.code == 200) {
+    console.log(res.data)
+    libaries.value = res.data
+    getFactors()
+  }
+}
+getFactorLibraries()
 const tableData = ref({
   records: [
     {
@@ -110,6 +133,13 @@ const tableData = ref({
   ],
   page: 1,
 })
+
+const getFactors = async () => {
+  let res = await proxy.api.examine.getFactorsList(filters.value)
+  if (res.code == 200) {
+    console.log(res)
+  }
+}
 const currentRow = ref({})
 const handleCurrentChange = (val) => {
   currentRow.value = val

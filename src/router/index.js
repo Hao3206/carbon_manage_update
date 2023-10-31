@@ -62,7 +62,7 @@ router.beforeEach((to, from, next) => {
 })
 /**
 router.beforeEach((to, from, next) => {
-  let isLogin = auth.getAuth() ? true : false;
+  let isLogin = auth.getToken() ? true : false;
   if (isLogin) {
     // 已经登录
     if (to.path == '/login') {

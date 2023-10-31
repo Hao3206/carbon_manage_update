@@ -26,16 +26,28 @@
 </template>
 <script>
 import auth from '@/utils/auth'
+import { ElMessage } from 'element-plus'
 export default {
   methods: {
-    handleCommand() {
-      auth.remove()
-      this.$router.push('/login')
+    async handleCommand() {
+      let res = await this.api.login.logout()
+      if (res.code == 200) {
+        auth.remove()
+        this.$router.push('/login')
+        ElMessage({
+          type: 'success',
+          message: res.message,
+        })
+      }else {
+        ElMessage({
+          type: '退出失败',
+          message: res.message,
+        })
+      }
     },
   },
   created() {
-    let authInfo = auth.get()
-    let userInfo = authInfo.user
+    let userInfo = auth.get()
     Object.assign(this.userInfo, userInfo)
   },
   data() {

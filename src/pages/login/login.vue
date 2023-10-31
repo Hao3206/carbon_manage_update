@@ -38,9 +38,7 @@
               没有账号？<el-link type="primary">立即注册</el-link>
             </div>
           </el-tab-pane>
-          <el-tab-pane label="注册" name="second">
-            注册
-          </el-tab-pane>
+          <el-tab-pane label="注册" name="second"> 注册 </el-tab-pane>
         </el-tabs>
       </div>
     </div>
@@ -102,22 +100,28 @@ export default {
     handleChangeTab(t) {
       this.activeName = t.name
     },
+    async getUserInfo() {
+      let res = await this.api.login.getUserInfo(this.login_model)
+      if (res && res.code == 200) {
+        auth.set(res.data)
+      }
+    },
     async login() {
-      // let res = await this.api.system.login(this.login_model);
-      // console.log(res);
-      // if (res && res.code == 200) {
-      //   auth.set(res.data);
-      //   let querys = this.$route.query;
-      //   if (querys && querys.redirect) {
-      //     // 跳转到refer页面
-      //     this.$router.push(querys.redirect);
-      // 记住账号密码
-      setCookie('CARBON_TRADE_USER_NAME', this.login_model.username)
-      setCookie('CARBON_TRADE_PASSWORD', this.login_model.password)
-      //   } else {
-      this.$router.push('/stage')
-      // }
-      // }
+      let res = await this.api.login.userLoginInfo(this.login_model)
+      if (res && res.code == 200) {
+        auth.setToken(res.data)
+        getUserInfo()
+        // 记住账号密码
+        setCookie('CARBON_TRADE_USER_NAME', this.login_model.username)
+        setCookie('CARBON_TRADE_PASSWORD', this.login_model.password)
+        let querys = this.$route.query
+        if (querys && querys.redirect) {
+          // 跳转到refer页面
+          this.$router.push(querys.redirect)
+        } else {
+          this.$router.push('/stage')
+        }
+      }
     },
     loginHandler() {
       this.login()

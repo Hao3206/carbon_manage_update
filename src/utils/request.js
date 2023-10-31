@@ -9,14 +9,12 @@ var httpData = {
   timeout: 30000,
   // withCredentials: true,
 }
-if (process.env.NODE_ENV === 'development') {
-  let Authorization = ''
-}
 httpData.baseURL = url
 const http = Axios.create(httpData)
 
 http.interceptors.request.use(
   (config) => {
+    config.headers.Beaser = auth.getAuth()
     if (config.method.toLowerCase() === 'get' && config.data) {
       config.params = {
         ...config.data,
