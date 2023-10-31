@@ -38,8 +38,8 @@
           <el-button disabled type="primary" class="ml10" :icon="Download"
             >批量导入数据</el-button
           > -->
-          <el-button disabled type="primary" class="ml10" :icon="Download"
-            >删除报告</el-button
+          <el-button type="primary" class="ml10" :icon="Download"
+            >下载报告</el-button
           >
         </div>
       </div>

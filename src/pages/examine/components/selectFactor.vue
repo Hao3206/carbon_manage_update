@@ -1,0 +1,118 @@
+<template>
+  <el-dialog
+    title="选择碳排因子"
+    v-model="showDialog"
+    width="800px"
+    :modal-append-to-body="true"
+    :append-to-body="true"
+    :close-on-click-modal="false"
+    @close="close"
+  >
+    <div>
+      <el-form label-position="top">
+        <div class="flex-l">
+          <el-form-item class="mr20" label="数据库" prop="company">
+            <el-select
+              class="w200"
+              v-model="filters.database"
+              placeholder="请选择数据库"
+            >
+              <el-option label="重庆凯瑞质量检测认证中心" value="1" />
+              <el-option label="广州赛宝认证中心" value="2" />
+            </el-select>
+          </el-form-item>
+          <el-form-item class="mr20" label="名称" prop="company"
+            ><el-input
+              class="w200"
+              v-model="filters.name"
+              placeholder="请输入名称"
+          /></el-form-item>
+          <el-form-item class="mr20" label="单位" prop="company"
+            ><el-input
+              class="w200"
+              v-model="filters.unit"
+              placeholder="请输入单位"
+          /></el-form-item>
+          <el-form-item class="mr20" label="单位" prop="company"
+            ><el-button type="primary" :icon="Search"
+              >搜索</el-button
+            ></el-form-item
+          >
+        </div>
+      </el-form>
+      <div class="mt10">
+        <el-table
+          :data="tableData.records"
+          border
+          style="width: 100%"
+          highlight-current-row
+          @current-change="handleCurrentChange"
+        >
+          <el-table-column label="名称" prop="name" width="180" />
+          <el-table-column label="单位" prop="name" width="180" />
+          <el-table-column label="所有者" prop="name" />
+          <el-table-column label="适用区域" prop="name" />
+          <el-table-column label="原始数据采集时间" width="180" prop="name" />
+          <el-table-column label="操作">
+            <template #default="scope">
+              <el-link type="primary"
+                ><el-icon><Search /></el-icon
+              ></el-link>
+            </template>
+          </el-table-column>
+        </el-table>
+      </div>
+    </div>
+    <template #footer>
+      <span class="dialog-footer">
+        <el-button @click="close()">关 闭</el-button>
+        <el-button type="primary" @click="confirm()">确 定</el-button>
+      </span>
+    </template>
+  </el-dialog>
+</template>
+<script setup>
+import { Search } from '@element-plus/icons-vue'
+import { defineProps, defineEmits, watch, ref, reactive } from 'vue'
+const props = defineProps({
+  show: {
+    type: Boolean,
+  },
+})
+
+const emits = defineEmits(['close', 'confirm'])
+const close = () => {
+  emits('close')
+}
+const confirm = () => {
+  emits('close')
+}
+const showDialog = ref(false)
+watch(
+  () => props.show,
+  (vlaue) => {
+    showDialog.value = vlaue
+  },
+  { immediate: true }
+)
+//   过滤
+const filters = ref({
+  database: '',
+  name: '',
+  unit: '',
+})
+// 数据
+const tableData = ref({
+  records: [
+    {
+      name: '111',
+    },
+  ],
+  page: 1,
+})
+const currentRow = ref({})
+const handleCurrentChange = (val) => {
+  currentRow.value = val
+}
+</script>
+<style scoped></style>

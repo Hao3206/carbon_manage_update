@@ -878,15 +878,15 @@ textarea {
 
 /*对齐*/
 .tc {
-	text-align: center;
+	text-align: center!important;
 }
 
 .tl {
-	text-align: left;
+	text-align: left!important;
 }
 
 .tr {
-	text-align: right;
+	text-align: right!important;
 }
 
 .flex-bt {
