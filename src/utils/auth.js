@@ -21,8 +21,8 @@ const setToken = function (data) {
 }
 const getToken = function () {
   let res = localStorage.getItem('USER_TOKEN')
-  if (!res) {
-    return JSON.parse(res)
+  if (res) {
+    return res
   } else {
     return null
   }

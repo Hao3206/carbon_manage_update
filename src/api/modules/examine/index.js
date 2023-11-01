@@ -111,7 +111,7 @@ export const getIndustry = () => $get(`/tools/industry_options`)
 
 export const getFactorsList = (data) => $get(`/emissionfactors/paginated-list`, data)
 export const getFactorLibraries = () => $get(`/emissionfactors/carbon-factor-libraries`)
-export const downloadReport = (report_id) => $get(`/reports/${report_id}/download_report`)
+export const downloadReport = (report_id) => $get(`/reports/${report_id}/download_report`,'', 'blob')
 
 export default {
   createActTemp,

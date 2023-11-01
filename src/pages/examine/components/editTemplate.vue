@@ -394,7 +394,6 @@ const factorForm = ref(null)
 const showFactor = ref(false)
 const curFactorIndex = ref(0)
 const factorChange = (v) => {
-  console.log(v)
   // let node = factorForm.value.getCheckedNodes(true)
   // let curLabel = node[0].label
   // console.log(node)
@@ -402,6 +401,9 @@ const factorChange = (v) => {
   // showFactor.value = false
   // dataItems.value[curFactorIndex.value].factor_id =
   //   factorV.value[factorV.value.length - 1]
+  dataItems.value[curFactorIndex.value].factor_id = v.id
+  dataItems.value[curFactorIndex.value].factor_value = v.name
+  showFactor.value = false
 }
 const openFactor = (index) => {
   curFactorIndex.value = index

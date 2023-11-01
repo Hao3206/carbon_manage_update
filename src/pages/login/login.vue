@@ -101,7 +101,7 @@ export default {
       this.activeName = t.name
     },
     async getUserInfo() {
-      let res = await this.api.login.getUserInfo(this.login_model)
+      let res = await this.api.login.getUserInfo()
       if (res && res.code == 200) {
         auth.set(res.data)
       }
@@ -109,8 +109,9 @@ export default {
     async login() {
       let res = await this.api.login.userLoginInfo(this.login_model)
       if (res && res.code == 200) {
-        auth.setToken(res.data)
-        getUserInfo()
+        console.log(res.data.access_token)
+        auth.setToken(res.data.access_token)
+        this.getUserInfo()
         // 记住账号密码
         setCookie('CARBON_TRADE_USER_NAME', this.login_model.username)
         setCookie('CARBON_TRADE_PASSWORD', this.login_model.password)

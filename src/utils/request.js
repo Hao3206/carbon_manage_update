@@ -2,6 +2,7 @@ import Axios from 'axios'
 import { getCookie } from './common'
 import constants from '@/utils/constants'
 import urls from '@/config'
+import auth from '@/utils/auth'
 
 var url = urls[process.env.NODE_ENV]
 
@@ -14,7 +15,10 @@ const http = Axios.create(httpData)
 
 http.interceptors.request.use(
   (config) => {
-    config.headers.Beaser = auth.getAuth()
+    if (config.url != '/users/login') {
+      // 需要后台添加允许的头
+      config.headers.Authorization  ='Beaser ' + auth.getToken()
+    }
     if (config.method.toLowerCase() === 'get' && config.data) {
       config.params = {
         ...config.data,

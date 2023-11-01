@@ -67,6 +67,14 @@
           </el-table-column>
         </el-table>
       </div>
+      <div class="flex-r mt20">
+        <el-pagination
+          background
+          layout="prev, pager, next"
+          :total="tableData.pagination.totalPages"
+          @current-change="getFactors"
+        />
+      </div>
     </div>
     <template #footer>
       <span class="dialog-footer">
@@ -98,7 +106,7 @@ const close = () => {
   emits('close')
 }
 const confirm = () => {
-  emits('close')
+  emits('confirm', currentRow.value)
 }
 const showDialog = ref(false)
 watch(
@@ -131,13 +139,22 @@ const tableData = ref({
       name: '111',
     },
   ],
-  page: 1,
+  pagination: {
+    page: 1,
+    limit: 10,
+    totalRecords: 3234,
+    totalPages: 324,
+  },
 })
 
-const getFactors = async () => {
-  let res = await proxy.api.examine.getFactorsList(filters.value)
+const getFactors = async (page) => {
+  let res = await proxy.api.examine.getFactorsList({
+    ...filters.value,
+    page,
+    limit: 10,
+  })
   if (res.code == 200) {
-    console.log(res)
+    tableData.value = res.data
   }
 }
 const currentRow = ref({})
