@@ -1,6 +1,6 @@
 <template>
   <el-dialog
-    :title="!editable? '查看企业信息':'填报企业信息'"
+    :title="!editable ? '查看企业信息' : '填报企业信息'"
     v-model="showDialog"
     width="700px"
     :modal-append-to-body="true"
@@ -29,7 +29,7 @@
             v-model="ruleForm.contact_person"
             placeholder="请输入联系人"
         /></el-form-item>
-        <el-form-item class="mr20" label="联系人" prop="contact_phone"
+        <el-form-item class="mr20" label="联系电话" prop="contact_phone"
           ><el-input
             :readonly="!editable"
             v-model="ruleForm.contact_phone"
@@ -66,7 +66,15 @@
   </el-dialog>
 </template>
 <script setup>
-import { defineProps, defineEmits, watch, ref, reactive } from 'vue'
+import { ElMenu, ElMessageBox } from 'element-plus'
+import {
+  defineProps,
+  defineEmits,
+  watch,
+  ref,
+  reactive,
+  getCurrentInstance,
+} from 'vue'
 const props = defineProps({
   show: {
     type: Boolean,
@@ -76,13 +84,9 @@ const props = defineProps({
     default: true,
   },
 })
+const { proxy } = getCurrentInstance()
 const emits = defineEmits(['close', 'confirm'])
-const close = () => {
-  emits('close')
-}
-const confirm = () => {
-  emits('close')
-}
+
 const showDialog = ref(false)
 watch(
   () => props.show,
@@ -91,6 +95,27 @@ watch(
   },
   { immediate: true }
 )
-const ruleForm = ref({})
+const ruleForm = ref({
+  company_name: '',
+  company_address: '',
+  contact_person: '',
+  contact_phone: '',
+  annual_output_value: '',
+  carbon_emission: '',
+})
+const close = () => {
+  emits('close')
+}
+const confirm = async () => {
+  let res = await proxy.api.stage.setCompany(ruleForm)
+  if (res && res.code == 200) {
+    ElMessageBox({
+      message: '保存企业信息成功',
+      type: 'success',
+    })
+    console.log(res)
+  }
+  emits('close')
+}
 </script>
 <style scoped></style>
