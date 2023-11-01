@@ -7,9 +7,18 @@ export const getCarbonMetrics = (report_id) =>
   $get(`/stage/${report_id}/metrics`)
 export const getCarbonDetails = (report_id) =>
   $get(`/stage/${report_id}/details`)
+export const getCompany = () => {
+  $get(`/companies/`)
+}
+export const setCompany = (data) => {
+  $post(`/companies/`, data)
+}
+
 
 export default {
     getCarbonOverview,
     getCarbonMetrics,
-    getCarbonDetails
+    getCarbonDetails,
+    getCompany,
+    setCompany,
   }

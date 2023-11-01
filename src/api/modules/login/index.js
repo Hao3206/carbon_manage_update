@@ -10,7 +10,7 @@ export const userLoginInfo = (data) => {
 }
 
 export const logout = () => {
-  return $post('/users/logout', data);
+  return $post('/users/logout');
  
 }
 

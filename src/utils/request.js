@@ -17,7 +17,7 @@ http.interceptors.request.use(
   (config) => {
     if (config.url != '/users/login') {
       // 需要后台添加允许的头
-      config.headers.Authorization  ='Beaser ' + auth.getToken()
+      config.headers.Authorization  ='Bearer ' + auth.getToken()
     }
     if (config.method.toLowerCase() === 'get' && config.data) {
       config.params = {

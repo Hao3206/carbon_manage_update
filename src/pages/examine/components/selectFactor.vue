@@ -11,7 +11,7 @@
     <div>
       <el-form label-position="top">
         <div class="flex-l">
-          <el-form-item class="mr20" label="数据库" prop="company">
+          <el-form-item class="mr20" label="数据库">
             <el-select
               class="w200"
               v-model="filters.carbon_library_id"
@@ -26,23 +26,23 @@
               />
             </el-select>
           </el-form-item>
-          <el-form-item class="mr20" label="名称" prop="company"
+          <el-form-item class="mr20" label="名称"
             ><el-input
               class="w200"
               v-model="filters.name"
               placeholder="请输入名称"
           /></el-form-item>
-          <el-form-item class="mr20" label="单位" prop="company"
+          <el-form-item class="mr20" label="单位"
             ><el-input
               class="w200"
               v-model="filters.functionalUnit"
               placeholder="请输入单位"
           /></el-form-item>
-          <el-form-item class="mr20" label="单位" prop="company"
-            ><el-button @click="getFactors" type="primary" :icon="Search"
+          <el-form-item class="mr20" label="单位">
+            <el-button @click="getFactors" type="primary" :icon="Search"
               >搜索</el-button
-            ></el-form-item
-          >
+            >
+          </el-form-item>
         </div>
       </el-form>
       <div class="mt10">
