@@ -14,9 +14,12 @@ if (process.env.NODE_ENV === 'development') {
 }
 httpData.baseURL = url
 const http = Axios.create(httpData)
+const ACCESS_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmcmVzaCI6ZmFsc2UsImlhdCI6MTY5NzY5ODU2MSwianRpIjoiOTg3MzE1NDAtZjVmNy00MDU5LWJlMTktMTMzNDgyOWNiYzEyIiwidHlwZSI6ImFjY2VzcyIsInN1YiI6ImFkbWluIiwibmJmIjoxNjk3Njk4NTYxLCJleHAiOjE2OTc2OTk0NjF9.B7hHeR_A5gP2HOojzGK1N2U9l8IM0WUc5XrcABGtilc";
 
 http.interceptors.request.use(
   (config) => {
+    config.headers.Authorization = `Bearer ${ACCESS_TOKEN}`;
+
     if (config.method.toLowerCase() === 'get' && config.data) {
       config.params = {
         ...config.data,

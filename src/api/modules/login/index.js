@@ -6,7 +6,7 @@ const {
 } = new GetData();
 
 export const userLoginInfo = () => {
-  return $post('/h5/account/userLoginInfo');
+  return $post('/users/login');
 }
 
 

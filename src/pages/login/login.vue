@@ -33,6 +33,11 @@
 <script>
 import { UserFilled } from '@element-plus/icons-vue'
 import auth from "@/utils/auth";
+import { ref, reactive, getCurrentInstance } from 'vue'
+import { Plus, Delete, DocumentCopy, Download } from '@element-plus/icons-vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
+const { proxy } = getCurrentInstance()
+
 const checkUserName = function (rule, value, callback) {
   let regUname = /^([a-zA-Z]|[0-9|_|\-]){4,30}$/;
   if (value.trim() === "") {
@@ -81,8 +86,11 @@ export default {
   },
   methods: {
     async login() {
-      // let res = await this.api.system.login(this.login_model);
-      // console.log(res);
+      console.log(this.login_model)
+      let res = await proxy.api.login.login(this.login_model);
+      console.log(res)
+      //let res = await proxy.api.login.login({this.login_model})
+      //console.log(res);
       // if (res && res.code == 200) {
       //   auth.set(res.data);
       //   let querys = this.$route.query;
@@ -90,7 +98,7 @@ export default {
       //     // 跳转到refer页面
       //     this.$router.push(querys.redirect);
       //   } else {
-          this.$router.push("/stage");
+      // this.$router.push("/stage");
         // }
       // }
     },

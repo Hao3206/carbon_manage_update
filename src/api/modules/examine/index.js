@@ -53,7 +53,7 @@ export const deleteTempDataItem = (dataitem_id) =>
 export const editTempDataItem = (dataitem_id, data) =>
   $post(`/activities/templates/dataitems/${dataitem_id}`, data)
 /**获取所有活动模板，编辑活动的时候用 */
-export const getTemplateAct = () => $get(`/activities/templates/list`)
+export const getTemplateAct = () => $get(`/activities/templates/list_new`)
 
 /**
  * 活动项相关操作
