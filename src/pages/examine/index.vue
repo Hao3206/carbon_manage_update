@@ -38,8 +38,12 @@
           <el-button disabled type="primary" class="ml10" :icon="Download"
             >批量导入数据</el-button
           > -->
-          <el-button disabled type="primary" class="ml10" :icon="Download"
-            >删除报告</el-button
+          <el-button
+            type="primary"
+            class="ml10"
+            :icon="Download"
+            @click="downloadReport"
+            >下载报告</el-button
           >
         </div>
       </div>
@@ -143,20 +147,26 @@
                           )
                         "
                       >
-                      {{ scope.row.value !== null && scope.row.value !== undefined ? scope.row.value : '数值' }}
+                        {{
+                          scope.row.value !== null &&
+                          scope.row.value !== undefined
+                            ? scope.row.value
+                            : '数值'
+                        }}
                         <el-icon><ArrowDown /></el-icon>
                       </div>
                     </template>
                     <div class="popup">
                       <div class="title">
                         <el-icon>
-                          <ArrowLeftBold/>
+                          <ArrowLeftBold />
                         </el-icon>
-                        每月明细 
+                        每月明细
                         <el-icon>
-                          <ArrowRightBold/>
+                          <ArrowRightBold />
                         </el-icon>
-                      </div>                      <ul class="c-monthes">
+                      </div>
+                      <ul class="c-monthes">
                         <li
                           v-for="(item, index) in curDataItem.values"
                           :key="item.id"
@@ -286,7 +296,26 @@ const getAllReports = async () => {
   }
 }
 getAllReports()
-
+// 下载报告
+const downloadReport = async () => {
+  proxy.api.examine.downloadReport(reportId.value).then((res) => {
+    var blob = res
+    window.URL = window.URL || window.webkitURL
+    var url = window.URL.createObjectURL(blob)
+    // var reader = new FileReader();
+    // reader.readAsDataURL(blob); // 转换为base64，可以直接放入a标签href
+    // reader.onload = function (e) {
+    //   a.href = e.target.result
+    // }
+    // 转换完成后创建a标签下载
+    var a = document.createElement('a')
+    a.download = '报告.docx'
+    a.href = url
+    document.body.append(a)
+    a.click()
+    document.body.removeChild(a)
+  })
+}
 /**存储打开弹窗关联的数据 */
 const monthDatas = reactive({
   row: 0,
@@ -299,7 +328,7 @@ const monthDatas = reactive({
 const curDataItem = ref({})
 const actDataItems = ref([])
 const getActDataItems = async (index, id) => {
-  curDataItem.value = { name: "明细数据" ,values:{"1":"3","2":"4"}}
+  curDataItem.value = { name: '明细数据', values: { 1: '3', 2: '4' } }
   actDataItems.value = []
   let res = await proxy.api.examine.getOneActivity(index, id)
   if (res.code == 200) {
@@ -307,21 +336,20 @@ const getActDataItems = async (index, id) => {
     console.log(curDataItem.values)
     try {
       curDataItem.values = res.data.data_items[0].values
-      curDataItem.name = "test" 
-      console.log("44444")
+      curDataItem.name = 'test'
+      console.log('44444')
       console.log(curDataItem.values)
-    } catch(e) {}
+    } catch (e) {}
   }
 }
 
 /**打开设置数据弹窗 */
 const openSetData = (row, index, sindex, activity_id) => {
-  
   //getActDataItems(activity_id)
-  console.log("55555")
+  console.log('55555')
   console.log(listData)
   curDataItem.value = listData[row].datas[index].tableData[sindex]
-  
+
   //listData[row].datas[index].tableData[sindex].values = {"1":"3","2":"4"}
   //curDataItem = {"1":"3","2":"4"}
   // curDataItem.name.value = "test1"
@@ -760,11 +788,10 @@ export default {
 .warning-row {
   background: red;
 }
-.nodata{
+.nodata {
   display: flex;
   height: 100px;
   justify-content: center;
   align-items: center;
 }
 </style>
-

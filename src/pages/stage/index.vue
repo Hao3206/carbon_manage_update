@@ -1,6 +1,8 @@
 <template>
   <div>
-    <div class="c-page-title">碳工作台</div>
+    <div class="c-page-title">碳工作台
+      <el-button @click="openCompany" class="ml20" type="primary">填报企业信息</el-button>
+    </div>
     <div class="c-part-one">
       <div class="brief">
         <div class="title">碳排概述</div>
@@ -60,6 +62,7 @@
       </div>
     </div>
   </div>
+  <companyVue :show="showCompany" @close="closeCompany"></companyVue>
 </template>
 
 <script setup>
@@ -70,6 +73,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import totalVue from './components/total.vue'
 import detailVue from './components/detail.vue'
 import carbonIndex from './components/carbon-index.vue';
+import companyVue from './components/company.vue'
 
 const { proxy } = getCurrentInstance()
 
@@ -106,6 +110,14 @@ const getCarbonOverview = async (id) => {
   if (res.code == 200) {
     Object.assign(carbonOverviewData, res.data)
   }
+}
+// 企业相关
+const showCompany = ref(false)
+const openCompany = () => {
+  showCompany.value = true
+}
+const closeCompany = () => {
+  showCompany.value = false
 }
 </script>
 

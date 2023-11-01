@@ -11,7 +11,7 @@
       <el-dropdown @command="handleCommand">
         <span class="el-dropdown-link">
           <span class="c-uname thidden">
-            {{ userInfo.username || '绿野仙踪' }}
+            {{ userInfo.username || '未登录' }}
           </span>
           <i class="el-icon-arrow-down el-icon--right"></i>
         </span>
@@ -26,17 +26,40 @@
 </template>
 <script>
 import auth from '@/utils/auth'
+import { ElMessage } from 'element-plus'
 export default {
   methods: {
-    handleCommand() {
-      auth.remove()
-      this.$router.push('/login')
+    async handleCommand() {
+      let res = await this.api.login.logout()
+      if (res.code == 200) {
+        auth.remove()
+        auth.removeToken()
+        this.$router.push('/login')
+        ElMessage({
+          type: 'success',
+          message: res.message,
+        })
+      } else {
+        ElMessage({
+          type: '退出失败',
+          message: res.message,
+        })
+      }
+    },
+    async getUserInfo() {
+      let res = await this.api.login.getUserInfo()
+      if (res && res.code == 200) {
+        auth.set(res.data)
+      }
     },
   },
   created() {
-    let authInfo = auth.get()
-    let userInfo = authInfo.user
+    let userInfo = auth.get()
     Object.assign(this.userInfo, userInfo)
+    let isLogin = auth.getToken() ? true : false
+    if (isLogin && !userInfo) {
+      this.getUserInfo()
+    }
   },
   data() {
     return {

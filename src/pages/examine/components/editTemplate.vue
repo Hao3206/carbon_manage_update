@@ -218,7 +218,8 @@
       </span>
     </template>
   </el-dialog>
-  <el-dialog
+  <selectFactor :show="showFactor" @close="closeFactor" @confirm="factorChange"></selectFactor>
+  <!-- <el-dialog
     title="碳排因子"
     v-model="showFactor"
     width="300px"
@@ -238,7 +239,7 @@
       :show-all-levels="false"
       ref="factorForm"
     />
-  </el-dialog>
+  </el-dialog> -->
   <el-dialog
     title="数据单位"
     v-model="showUnit"
@@ -269,6 +270,7 @@ import {
   getCurrentInstance,
 } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import selectFactor from './selectFactor.vue';
 const props = defineProps({
   show: {
     type: Boolean,
@@ -392,14 +394,16 @@ const factorForm = ref(null)
 const showFactor = ref(false)
 const curFactorIndex = ref(0)
 const factorChange = (v) => {
-  console.log(v)
-  let node = factorForm.value.getCheckedNodes(true)
-  let curLabel = node[0].label
-  console.log(node)
-  dataItems.value[curFactorIndex.value].factor_value = curLabel
+  // let node = factorForm.value.getCheckedNodes(true)
+  // let curLabel = node[0].label
+  // console.log(node)
+  // dataItems.value[curFactorIndex.value].factor_value = curLabel
+  // showFactor.value = false
+  // dataItems.value[curFactorIndex.value].factor_id =
+  //   factorV.value[factorV.value.length - 1]
+  dataItems.value[curFactorIndex.value].factor_id = v.id
+  dataItems.value[curFactorIndex.value].factor_value = v.name
   showFactor.value = false
-  dataItems.value[curFactorIndex.value].factor_id =
-    factorV.value[factorV.value.length - 1]
 }
 const openFactor = (index) => {
   curFactorIndex.value = index

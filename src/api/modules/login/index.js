@@ -5,11 +5,21 @@ const {
   $post
 } = new GetData();
 
-export const userLoginInfo = () => {
-  return $post('/users/login');
+export const userLoginInfo = (data) => {
+  return $post('/users/login', data);
 }
 
+export const logout = () => {
+  return $post('/users/logout');
+ 
+}
+
+export const getUserInfo = () =>{
+  return $get(`/users/profile`)
+}
 
 export default {
   userLoginInfo,
+  logout,
+  getUserInfo,
 }

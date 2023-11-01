@@ -60,24 +60,24 @@ router.beforeEach((to, from, next) => {
   }
   next()
 })
-/**
+
 router.beforeEach((to, from, next) => {
-  let isLogin = auth.getAuth() ? true : false;
+  let isLogin = auth.getToken() ? true : false
   if (isLogin) {
     // 已经登录
     if (to.path == '/login') {
-      router.push('/home');
+      router.push('/stage')
     } else {
       next()
     }
   } else {
     // 未登录
     if (to.path == '/login') {
-      next();
+      next()
     } else {
-      router.push('/login');
+      router.push('/login')
     }
   }
 })
- */
+
 export default router
