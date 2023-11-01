@@ -1,12 +1,16 @@
 <template>
   <div>
-    <div class="c-page-title">碳工作台
-      <el-button @click="openCompany" class="ml20" type="primary">填报企业信息</el-button>
+    <div class="c-page-title">
+      碳工作台
+      <el-button @click="openCompany" class="ml20" type="primary"
+        >填报企业信息</el-button
+      >
     </div>
     <div class="c-part-one">
       <div class="brief">
-        <div class="title">碳排概述</div>
-        <el-select
+        <div class="title">
+          碳排概述
+          <el-select
             class="w280"
             v-model="reportId"
             placeholder="请选择碳盘查报告"
@@ -19,16 +23,24 @@
               :value="item.report_id"
             />
           </el-select>
+        </div>
+
         <div class="box-wrap">
           <div class="box">
             <div class="title2">
               <img src="~@/assets/images/icon-pie.png" alt="" />
               碳排总量<span class="unit">tCO₂e</span>
             </div>
-            <div class="con">{{ carbonOverviewData.carbon_total }}<span class="unit"></span></div>
+            <div class="con">
+              {{ carbonOverviewData.carbon_total }}<span class="unit"></span>
+            </div>
             <div class="compare">
-              上年<span class="ml10">{{ carbonOverviewData.carbon_total_last_year }}</span>
-              <span class="ml20 c-tag">{{ carbonOverviewData.carbon_total_change_rate }}%</span>
+              上年<span class="ml10">{{
+                carbonOverviewData.carbon_total_last_year
+              }}</span>
+              <span class="ml20 c-tag"
+                >{{ carbonOverviewData.carbon_total_change_rate }}%</span
+              >
             </div>
           </div>
           <div class="box">
@@ -36,10 +48,17 @@
               <img src="~@/assets/images/icon-power.png" alt="" />
               碳排放强度 <span class="unit">kgCO₂e/万元</span>
             </div>
-            <div class="con">{{ carbonOverviewData.carbon_intensity }}<span class="unit"></span></div>
+            <div class="con">
+              {{ carbonOverviewData.carbon_intensity
+              }}<span class="unit"></span>
+            </div>
             <div class="compare">
-              上年<span class="ml10">{{ carbonOverviewData.carbon_intensity_last_year }}</span>
-              <span class="ml20 c-tag down">{{ carbonOverviewData.carbon_intensity_change_rate }}%</span>
+              上年<span class="ml10">{{
+                carbonOverviewData.carbon_intensity_last_year
+              }}</span>
+              <span class="ml20 c-tag down"
+                >{{ carbonOverviewData.carbon_intensity_change_rate }}%</span
+              >
             </div>
           </div>
           <div class="box">
@@ -72,13 +91,13 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 
 import totalVue from './components/total.vue'
 import detailVue from './components/detail.vue'
-import carbonIndex from './components/carbon-index.vue';
+import carbonIndex from './components/carbon-index.vue'
 import companyVue from './components/company.vue'
 
 const { proxy } = getCurrentInstance()
 
 const reportsOptions = ref([])
-const reportId = ref(null)  // 响应式引用，存储当前选中的reportId
+const reportId = ref(null) // 响应式引用，存储当前选中的reportId
 const carbonOverviewData = reactive({
   carbon_total: '',
   carbon_total_last_year: '',
@@ -86,8 +105,8 @@ const carbonOverviewData = reactive({
   carbon_intensity: '',
   carbon_intensity_last_year: '',
   carbon_intensity_change_rate: '',
-  carbon_level: ''
-})  // 用来存储碳排概述数据的响应式对象
+  carbon_level: '',
+}) // 用来存储碳排概述数据的响应式对象
 
 const getAllReports = async () => {
   let res = await proxy.api.examine.getAllReports()
@@ -102,7 +121,7 @@ const getAllReports = async () => {
 getAllReports()
 
 const changeReport = (selectedReportId) => {
-  getCarbonOverview(selectedReportId);
+  getCarbonOverview(selectedReportId)
 }
 
 const getCarbonOverview = async (id) => {
@@ -207,8 +226,8 @@ export default {
         font-size: 14px;
         line-height: 25px;
         color: #808080;
-        span{
-            color: #474C54
+        span {
+          color: #474c54;
         }
       }
       .circle {
@@ -228,7 +247,7 @@ export default {
         border-radius: 10px;
         font-size: 12px;
         font-weight: 500;
-        color: #5bbb7b!important;
+        color: #5bbb7b !important;
         background: rgba(91, 187, 123, 0.15) url(@/assets/images/icon-up.png)
           no-repeat 5px 40%/14px 14px;
       }
@@ -240,10 +259,10 @@ export default {
   }
 }
 .c-part-two {
-    display: flex;
-    background: #fff;
-    margin-top: 20px;
-    padding: 0 20px;
+  display: flex;
+  background: #fff;
+  margin-top: 20px;
+  padding: 0 20px;
   .left {
     width: 63.61%;
     flex: 63.61% 0 0;

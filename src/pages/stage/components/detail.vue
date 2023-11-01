@@ -1,14 +1,14 @@
 <template>
   <div class="title-wrap">
     <div class="title">碳排详情</div>
-    <el-select v-model="standard" placeholder="请选择碳盘查标准">
+    <!-- <el-select v-model="standard" placeholder="请选择碳盘查标准">
       <el-option
         v-for="item in selectOptions"
         :key="item.value"
         :label="item.title"
         :value="item.value"
       />
-    </el-select>
+    </el-select> -->
     <el-button class="c-button" size="small" round @click="openComposition">
       构成分析<el-icon class="el-icon--right"><ArrowRight /></el-icon>
     </el-button>
@@ -26,7 +26,7 @@
             :value="item.value"
           />
         </el-select>
-        <el-select v-model="year" class="ml20" placeholder="年份" multiple>
+        <el-select v-model="year" class="ml20" placeholder="年份">
           <el-option
             v-for="item in yearOptions"
             :key="item.value"
@@ -60,15 +60,15 @@ import {
 import VChart, { THEME_KEY } from 'vue-echarts'
 import { ref, provide } from 'vue'
 
-/**数据 */
-const standard = ref(1)
-const selectOptions = [
-  { value: 1, title: 'ISO14064-1:2018' },
-  { value: 2, title: '纳入全国碳交易边界的核算标准' },
-  { value: 3, title: '企业温室气体排放核算方法与报告指南' },
-  { value: 4, title: '核算指南(北京)' },
-  { value: 5, title: '《温室气体核算体系》(GHG Protocol)' },
-]
+// /**数据 */
+// const standard = ref(1)
+// const selectOptions = [
+//   { value: 1, title: 'ISO14064-1:2018' },
+//   { value: 2, title: '纳入全国碳交易边界的核算标准' },
+//   { value: 3, title: '企业温室气体排放核算方法与报告指南' },
+//   { value: 4, title: '核算指南(北京)' },
+//   { value: 5, title: '《温室气体核算体系》(GHG Protocol)' },
+// ]
 
 const total = ref(1)
 const selectOptions2 = [

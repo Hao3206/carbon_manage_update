@@ -56,7 +56,7 @@
           <el-table-column label="名称" prop="name" width="180" />
           <el-table-column label="单位" prop="name" width="180" />
           <el-table-column label="所有者" prop="name" />
-          <el-table-column label="适用区域" prop="name" />
+          <el-table-column label="适用区域" prop="areaTypical" />
           <el-table-column label="原始数据采集时间" width="180" prop="name" />
           <el-table-column label="操作">
             <template #default="scope">
@@ -129,21 +129,17 @@ const getFactorLibraries = async () => {
   if (res.code == 200) {
     console.log(res.data)
     libaries.value = res.data
-    getFactors()
+    getFactors(1)
   }
 }
 getFactorLibraries()
 const tableData = ref({
-  records: [
-    {
-      name: '111',
-    },
-  ],
+  records: [],
   pagination: {
     page: 1,
     limit: 10,
-    totalRecords: 3234,
-    totalPages: 324,
+    totalRecords: 0,
+    totalPages: 0,
   },
 })
 

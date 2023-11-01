@@ -110,7 +110,7 @@ export const getUnits = () => $get(`/tools/data_unit_options`)
 export const getIndustry = () => $get(`/tools/industry_options`)
 
 export const getFactorsList = (data) => $get(`/emissionfactors/paginated-list`, data)
-export const getFactorLibraries = () => $get(`/emissionfactors/carbon-factor-libraries`)
+export const getFactorLibraries = (data) => $get(`/emissionfactors/carbon-factor-libraries`, data)
 export const downloadReport = (report_id) => $get(`/reports/${report_id}/download_report`,'', 'blob')
 
 export default {
