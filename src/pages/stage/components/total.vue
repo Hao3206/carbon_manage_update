@@ -15,8 +15,23 @@
             }}<span class="unit"></span>
           </div>
           <div class="compare pt20">
-            上年<span class="ml10">6833</span>
-            <span class="ml20 c-tag">5.85%</span>
+            上年<span class="ml10">{{
+              origionData.pie_data.length > 1
+                ? origionData.pie_data[0].lastyear
+                : '-'
+            }}</span>
+            <span
+              class="ml20 c-tag"
+              :class="
+                origionData.pie_data.length > 1 &&
+                origionData.pie_data[0].comparsion < 0
+                  ? 'down'
+                  : ''
+              "
+              >{{
+                origionData.pie_data.length > 1 ? origionData.pie_data[0].comparsion : '-'
+              }}%</span
+            >
           </div>
         </div>
         <div class="chart-wrap">
@@ -31,10 +46,31 @@
           碳排总量<span class="unit">tCO₂e</span>
         </div>
         <div class="flex-bt pb20">
-          <div class="con">203.15<span class="unit"></span></div>
+          <div class="con">
+            {{
+              origionData.pie_data.length > 1
+                ? origionData.pie_data[1].summary
+                : '-'
+            }}<span class="unit"></span>
+          </div>
           <div class="compare pt20">
-            上年<span class="ml10">-</span>
-            <span class="ml20 c-tag">-</span>
+            上年<span class="ml10">{{
+              origionData.pie_data.length > 1
+                ? origionData.pie_data[1].lastyear
+                : '-'
+            }}</span>
+            <span
+              class="ml20 c-tag"
+              :class="
+                origionData.pie_data.length > 1 &&
+                origionData.pie_data[1].comparsion < 0
+                  ? 'down'
+                  : ''
+              "
+              >{{
+                origionData.pie_data.length > 1 ? origionData.pie_data[1].comparsion : '-'
+              }}%</span
+            >
           </div>
         </div>
         <div class="chart-wrap">
@@ -49,10 +85,31 @@
           碳排总量<span class="unit">tCO₂e</span>
         </div>
         <div class="flex-bt pb20">
-          <div class="con">2685.14<span class="unit"></span></div>
+          <div class="con">
+            {{
+              origionData.pie_data.length > 1
+                ? origionData.pie_data[2].summary
+                : '-'
+            }}<span class="unit"></span>
+          </div>
           <div class="compare pt20">
-            上年<span class="ml10">-</span>
-            <span class="ml20 c-tag">-</span>
+            上年<span class="ml10">{{
+              origionData.pie_data.length > 1
+                ? origionData.pie_data[2].lastyear
+                : '-'
+            }}</span>
+            <span
+              class="ml20 c-tag"
+              :class="
+                origionData.pie_data.length > 1 &&
+                origionData.pie_data[2].comparsion < 0
+                  ? 'down'
+                  : ''
+              "
+              >{{
+                origionData.pie_data.length > 1 ? origionData.pie_data[2].comparsion : '-'
+              }}%</span
+            >
           </div>
         </div>
         <div class="chart-wrap">
@@ -67,10 +124,31 @@
           碳排总量<span class="unit">tCO₂e</span>
         </div>
         <div class="flex-bt pb20">
-          <div class="con">4369.24<span class="unit"></span></div>
+          <div class="con">
+            {{
+              origionData.pie_data.length > 1
+                ? origionData.pie_data[3].summary
+                : '-'
+            }}<span class="unit"></span>
+          </div>
           <div class="compare pt20">
-            上年<span class="ml10">-</span>
-            <span class="ml20 c-tag">-</span>
+            上年<span class="ml10">{{
+              origionData.pie_data.length > 1
+                ? origionData.pie_data[3].lastyear
+                : '-'
+            }}</span>
+            <span
+              class="ml20 c-tag"
+              :class="
+                origionData.pie_data.length > 1 &&
+                origionData.pie_data[3].comparsion < 0
+                  ? 'down'
+                  : ''
+              "
+              >{{
+                origionData.pie_data.length > 1 ? origionData.pie_data[3].comparsion : '-'
+              }}%</span
+            >
           </div>
         </div>
         <div class="chart-wrap">
@@ -204,6 +282,11 @@ watch(
   font-weight: 500;
   color: #5bbb7b;
   background: rgba(91, 187, 123, 0.15) url(@/assets/images/icon-up.png)
+    no-repeat 5px 40%/14px 14px;
+}
+.c-tag.down {
+  color: #ea6b6b !important;
+  background: rgba(234, 107, 107, 0.15) url(@/assets/images/icon-down.png)
     no-repeat 5px 40%/14px 14px;
 }
 :deep().el-tabs__nav-scroll {

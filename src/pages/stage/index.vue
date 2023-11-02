@@ -36,7 +36,11 @@
               上年<span class="ml10">{{
                 carbonOverviewData.carbon_total_last_year
               }}</span>
-              <span class="ml20 c-tag"
+              <span
+                class="ml20 c-tag"
+                :class="
+                  carbonOverviewData.carbon_total_change_rate < 0 ? 'down' : ''
+                "
                 >{{ carbonOverviewData.carbon_total_change_rate }}%</span
               >
             </div>
@@ -54,7 +58,10 @@
               上年<span class="ml10">{{
                 carbonOverviewData.carbon_intensity_last_year
               }}</span>
-              <span class="ml20 c-tag down"
+              <span class="ml20 c-tag"
+              :class="
+                  carbonOverviewData.carbon_total_change_rate < 0 ? 'down' : ''
+                "
                 >{{ carbonOverviewData.carbon_intensity_change_rate }}%</span
               >
             </div>
@@ -134,7 +141,7 @@ const carbonDetailsData = ref(null)
 const getCarbonDetails = async (id) => {
   let res = await proxy.api.stage.getCarbonDetails(id)
   if (res.code == 200) {
-    carbonDetailsData.value =  res.data
+    carbonDetailsData.value = res.data
   }
 }
 // 企业相关
@@ -258,7 +265,8 @@ export default {
         background: rgba(91, 187, 123, 0.15) url(@/assets/images/icon-up.png)
           no-repeat 5px 40%/14px 14px;
       }
-      .c-tag .down {
+      .c-tag.down {
+        color: #ea6b6b !important;
         background: rgba(234, 107, 107, 0.15) url(@/assets/images/icon-down.png)
           no-repeat 5px 40%/14px 14px;
       }
