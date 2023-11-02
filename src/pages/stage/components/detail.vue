@@ -152,15 +152,14 @@ const option = ref({
     name: '趋势分析',
   },
   legend: {
-    left: '40%',
-    top: '92%',
-    data: ['2022实际值', '2022计划值'],
+    data: [],
   },
   series: [],
 })
 
 const formatData = () => {
-  let series = []
+  let series = [],
+    legendData = []
   year.value.forEach((it) => {
     if (
       Object.prototype.toString.call(origionData.value.data) == '[object Array]'
@@ -170,6 +169,7 @@ const formatData = () => {
           if (Object.prototype.toString.call(d.metrics) == '[object Array]') {
             d.metrics.forEach((m) => {
               if (checkList.value.includes(m.type) && m.type == '计划值') {
+                legendData.push(it + m.type)
                 series.push({
                   name: it + m.type,
                   type: 'line',
@@ -192,6 +192,7 @@ const formatData = () => {
                 })
               }
               if (checkList.value.includes(m.type) && m.type == '实际值') {
+                legendData.push(it + m.type)
                 series.push({
                   name: it + m.type,
                   type: 'line',
@@ -220,7 +221,15 @@ const formatData = () => {
       })
     }
   })
-  option.value = { ...option.value, series }
+  option.value = {
+    ...option.value,
+    series,
+    legend: {
+      left: '40%',
+      top: '92%',
+      data: legendData,
+    },
+  }
 }
 watch(
   () => props.data,
