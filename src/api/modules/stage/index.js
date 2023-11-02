@@ -6,7 +6,9 @@ export const getCarbonOverview = (report_id) =>
 export const getCarbonMetrics = (report_id) =>
   $get(`/stage/${report_id}/metrics`)
 export const getCarbonDetails = (report_id) =>
-  $get(`/stage/${report_id}/details`)
+  $get(`/stage/${report_id}/details`, {
+    report_id
+  })
 export const getCompany = () => {
   $get(`/companies/`)
 }

@@ -1,14 +1,14 @@
 <template>
   <div class="title-wrap">
     <div class="title">碳排详情</div>
-    <el-select v-model="standard" placeholder="请选择碳盘查标准">
+    <!-- <el-select v-model="standard" placeholder="请选择碳盘查标准">
       <el-option
         v-for="item in selectOptions"
         :key="item.value"
         :label="item.title"
         :value="item.value"
       />
-    </el-select>
+    </el-select> -->
     <el-button class="c-button" size="small" round @click="openComposition">
       构成分析<el-icon class="el-icon--right"><ArrowRight /></el-icon>
     </el-button>
@@ -17,21 +17,35 @@
   <div class="box">
     <div class="filters">
       <div class="subtitle">趋势分析</div>
-      <div>
-        <el-select v-model="total" placeholder="碳排总量">
+      <div class="flex-l">
+        <el-checkbox-group
+          class="mr20"
+          v-model="checkList"
+          @change="changeCheck"
+        >
+          <el-checkbox label="计划值" />
+          <el-checkbox label="实际值" />
+        </el-checkbox-group>
+        <el-select v-model="total" placeholder="碳排总量" @change="changeUnit">
           <el-option
-            v-for="item in selectOptions2"
-            :key="item.value"
-            :label="item.title"
-            :value="item.value"
+            v-for="item in origionData.units"
+            :key="item"
+            :label="item"
+            :value="item"
           />
         </el-select>
-        <el-select v-model="year" class="ml20" placeholder="年份" multiple>
+        <el-select
+          v-model="year"
+          class="ml20"
+          placeholder="年份"
+          multiple
+          @change="changeYear"
+        >
           <el-option
-            v-for="item in yearOptions"
-            :key="item.value"
-            :label="item.title"
-            :value="item.value"
+            v-for="item in origionData.years"
+            :key="item"
+            :label="item"
+            :value="item"
           />
         </el-select>
       </div>
@@ -58,36 +72,31 @@ import {
   GridComponent,
 } from 'echarts/components'
 import VChart, { THEME_KEY } from 'vue-echarts'
-import { ref, provide } from 'vue'
+import { ref, provide, defineProps, watch } from 'vue'
 
-/**数据 */
-const standard = ref(1)
-const selectOptions = [
-  { value: 1, title: 'ISO14064-1:2018' },
-  { value: 2, title: '纳入全国碳交易边界的核算标准' },
-  { value: 3, title: '企业温室气体排放核算方法与报告指南' },
-  { value: 4, title: '核算指南(北京)' },
-  { value: 5, title: '《温室气体核算体系》(GHG Protocol)' },
-]
+const props = defineProps({
+  data: {
+    type: Object,
+    default: () => {
+      return {}
+    },
+  },
+})
 
-const total = ref(1)
-const selectOptions2 = [
-  { value: 1, title: '碳排总量(tCO₂e)' },
-  { value: 2, title: '单位产值/营收排放强度(tCO2e/￥10000)' },
-  { value: 3, title: '单位营业面积排放强度(kgCO2e/m)' },
-  { value: 4, title: '单位产量排放强度(kgCO2e/kg)' },
-]
+// /**数据 */
+// const standard = ref(1)
+// const selectOptions = [
+//   { value: 1, title: 'ISO14064-1:2018' },
+//   { value: 2, title: '纳入全国碳交易边界的核算标准' },
+//   { value: 3, title: '企业温室气体排放核算方法与报告指南' },
+//   { value: 4, title: '核算指南(北京)' },
+//   { value: 5, title: '《温室气体核算体系》(GHG Protocol)' },
+// ]
+
+const total = ref('')
 
 let curYear = new Date().getFullYear()
 const year = ref([curYear - 1])
-const yearOptions = []
-for (let i = 0; i < 15; i++) {
-  let v = curYear--
-  yearOptions.push({
-    value: v,
-    title: v,
-  })
-}
 
 const showCom = ref(false)
 const openComposition = () => {
@@ -108,7 +117,8 @@ use([
 ])
 
 provide(THEME_KEY, 'light')
-
+// 处理数据
+const origionData = ref({})
 const option = ref({
   tooltip: {
     trigger: 'axis',
@@ -146,50 +156,94 @@ const option = ref({
     top: '92%',
     data: ['2022实际值', '2022计划值'],
   },
-  series: [
-    {
-      name: '2022实际值',
-      type: 'line',
-      stack: 'Total',
-      data: [120, 132, 101, 134, 90, 230, 210, 101, 134, 90, 230, 210],
-      color: ['#5BBB7B', '#6A89FA'],
-      smooth: true,
-      areaStyle: {
-        opacity: 0.8,
-        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-          {
-            offset: 0,
-            color: 'rgba(91, 187, 123, 0.2)',
-          },
-          {
-            offset: 1,
-            color: 'rgba(255, 255, 255, 0)',
-          },
-        ]),
-      },
-    },
-    {
-      name: '2022计划值',
-      type: 'line',
-      stack: 'Total',
-      data: [220, 182, 191, 234, 290, 330, 310, 220, 182, 191, 234, 290],
-      smooth: true,
-      areaStyle: {
-        opacity: 0.8,
-        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-          {
-            offset: 0,
-            color: 'rgba(106, 137, 250, 0.2)',
-          },
-          {
-            offset: 1,
-            color: 'rgba(255, 255, 255, 0)',
-          },
-        ]),
-      },
-    },
-  ],
+  series: [],
 })
+
+const formatData = () => {
+  let series = []
+  year.value.forEach((it) => {
+    if (
+      Object.prototype.toString.call(origionData.value.data) == '[object Array]'
+    ) {
+      origionData.value.data.forEach((d) => {
+        if (d.year == it) {
+          if (Object.prototype.toString.call(d.metrics) == '[object Array]') {
+            d.metrics.forEach((m) => {
+              if (checkList.value.includes(m.type) && m.type == '计划值') {
+                series.push({
+                  name: it + m.type,
+                  type: 'line',
+                  stack: 'Total',
+                  data: m.units[total.value],
+                  smooth: true,
+                  areaStyle: {
+                    opacity: 0.8,
+                    color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                      {
+                        offset: 0,
+                        color: 'rgba(106, 137, 250, 0.2)',
+                      },
+                      {
+                        offset: 1,
+                        color: 'rgba(255, 255, 255, 0)',
+                      },
+                    ]),
+                  },
+                })
+              }
+              if (checkList.value.includes(m.type) && m.type == '实际值') {
+                series.push({
+                  name: it + m.type,
+                  type: 'line',
+                  stack: 'Total',
+                  data: m.units[total.value],
+                  color: ['#5BBB7B', '#6A89FA'],
+                  smooth: true,
+                  areaStyle: {
+                    opacity: 0.8,
+                    color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                      {
+                        offset: 0,
+                        color: 'rgba(91, 187, 123, 0.2)',
+                      },
+                      {
+                        offset: 1,
+                        color: 'rgba(255, 255, 255, 0)',
+                      },
+                    ]),
+                  },
+                })
+              }
+            })
+          }
+        }
+      })
+    }
+  })
+  option.value = { ...option.value, series }
+}
+watch(
+  () => props.data,
+  (v) => {
+    if (v) {
+      origionData.value = JSON.parse(JSON.stringify(v))
+      year.value = [origionData.value.years[0]]
+      total.value = [origionData.value.units[0]]
+      formatData()
+    }
+  }
+)
+const changeYear = (v) => {
+  formatData()
+}
+const changeUnit = (v) => {
+  formatData()
+}
+const checkList = ref(['实际值', '计划值'])
+const changeCheck = (v) => {
+  console.log(v)
+  formatData()
+}
 </script>
 <script>
 import compositionAnalysisVue from './composition-analysis.vue'

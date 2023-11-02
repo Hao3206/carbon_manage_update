@@ -11,7 +11,7 @@
       <el-dropdown @command="handleCommand">
         <span class="el-dropdown-link">
           <span class="c-uname thidden">
-            {{ userInfo.username || '未登录' }}
+            {{ isLogin ? userInfo.username || '已登录' : '未登录' }}
           </span>
           <i class="el-icon-arrow-down el-icon--right"></i>
         </span>
@@ -57,6 +57,7 @@ export default {
     let userInfo = auth.get()
     Object.assign(this.userInfo, userInfo)
     let isLogin = auth.getToken() ? true : false
+    this.isLogin = isLogin
     if (isLogin && !userInfo) {
       this.getUserInfo()
     }
@@ -64,6 +65,7 @@ export default {
   data() {
     return {
       userInfo: {},
+      isLogin: false
     }
   },
 }

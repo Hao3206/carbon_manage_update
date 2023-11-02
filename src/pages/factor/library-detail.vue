@@ -23,10 +23,7 @@
         <div class="cell">
           <div class="label">因子名称</div>
           <div class="fill">
-            <el-input
-              v-model="filters.productName"
-              placeholder="请输入"
-            ></el-input>
+            <el-input v-model="filters.name" placeholder="请输入"></el-input>
           </div>
         </div>
         <div class="cell">
@@ -38,10 +35,7 @@
         <div class="cell">
           <div class="label">产品大类</div>
           <div class="fill">
-            <el-input
-              v-model="filters.productCategory"
-              placeholder="请输入"
-            ></el-input>
+            <el-input v-model="filters.model1" placeholder="请输入"></el-input>
           </div>
         </div>
       </div>
@@ -49,28 +43,19 @@
         <div class="cell">
           <div class="label">产品1级分类</div>
           <div class="fill">
-            <el-input
-              v-model="filters.firstClass"
-              placeholder="请输入"
-            ></el-input>
+            <el-input v-model="filters.model2" placeholder="请输入"></el-input>
           </div>
         </div>
         <div class="cell">
           <div class="label">产品2级分类</div>
           <div class="fill">
-            <el-input
-              v-model="filters.secondClass"
-              placeholder="请输入"
-            ></el-input>
+            <el-input v-model="filters.model3" placeholder="请输入"></el-input>
           </div>
         </div>
         <div class="cell">
           <div class="label">产品3级分类</div>
           <div class="fill">
-            <el-input
-              v-model="filters.thirdClass"
-              placeholder="请输入"
-            ></el-input>
+            <el-input v-model="filters.model4" placeholder="请输入"></el-input>
           </div>
         </div>
       </div>
@@ -78,7 +63,7 @@
         <div class="cell">
           <div class="fill">
             <el-button @click="resetFields">重置</el-button>
-            <el-button type="primary" @click="search">查询</el-button>
+            <el-button type="primary" @click="getFactors">查询</el-button>
           </div>
         </div>
       </div>
@@ -94,36 +79,36 @@
         >
           <el-table-column
             :show-overflow-tooltip="true"
-            prop="productName"
+            prop="name"
             label="因子库名称"
             width="180"
           />
           <el-table-column
-            prop="productCategory"
+            prop="model1"
             label="产品大类"
             width="180"
           ></el-table-column>
           <el-table-column
             :show-overflow-tooltip="true"
-            prop="firstClass"
+            prop="model2"
             label="产品1级分类"
             width="120"
           />
           <el-table-column
             :show-overflow-tooltip="true"
-            prop="secondClass"
+            prop="model3"
             label="产品2级分类"
             width="220"
           />
           <el-table-column
             :show-overflow-tooltip="true"
-            prop="thirdClass"
+            prop="model4"
             label="产品3级分类"
             width="220"
           />
           <el-table-column
             :show-overflow-tooltip="true"
-            prop="area"
+            prop="areaTypical"
             label="适用地区"
             width="180"
           >
@@ -151,10 +136,9 @@
           <el-pagination
             layout="prev, pager, next"
             hide-on-single-page
-            :total="900"
+            :total="tableData.totalPages"
             :page-size="20"
-            :current-page="curPage"
-            @current-change="handleCurrentChange"
+            @current-change="getFactors"
           />
         </div>
       </div>
@@ -162,10 +146,11 @@
   </div>
 </template>
 <script setup>
-import { ref } from 'vue'
+import { ref, getCurrentInstance } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus } from '@element-plus/icons-vue'
+const { proxy } = getCurrentInstance()
 const router = useRouter()
 const tableRowClassName = ({ row, rowIndex }) => {
   if (rowIndex % 2 == 0) {
@@ -184,25 +169,17 @@ const goToDetail = () => {
     name: 'factorFactorDetail',
   })
 }
-const filters = ref({
-  productName: '',
-  unit: '',
-  productCategory: '',
-  firstClass: '',
-  secondClass: '',
-  thirdClass: '',
-})
 const resetFields = () => {
   filters.value = {
-    productName: '',
+    name: '',
     unit: '',
-    productCategory: '',
-    firstClass: '',
-    secondClass: '',
-    thirdClass: '',
+    model1: '',
+    model2: '',
+    model3: '',
+    model4: '',
   }
 }
-const search = () => {}
+
 const deleteItem = (index) => {
   ElMessageBox.confirm('确认删除吗？', 'Warning', {
     confirmButtonText: '确认',
@@ -223,65 +200,36 @@ const deleteItem = (index) => {
       })
     })
 }
-const curPage = ref(1)
-const handleCurrentChange = (page) => {
-  curPage.value = page
-}
 const tableData = ref({
-  records: [
-    {
-      productName:
-        '聚碳酸酯(polycarbonate)合成树脂（synthetic resin）高分子化学品（Polymer chemicals ）工业Industrial products',
-      unit: 'kg',
-      productCategory: '工业Industrial products',
-      firstClass: '高分子化学品（Polymer chemicals ）',
-      secondClass: '合成树脂（synthetic resin）',
-      thirdClass: '聚碳酸酯(polycarbonate)',
-      area: '中国',
-    },
-    {
-      productName:
-        '轻轨（Light rail and tram）铁路（商旅） （Railway (Business Travel)）商旅(Business travel)交通Transportation',
-      unit: 'Person*km',
-      productCategory: '交通Transportation',
-      firstClass: '合成树脂（synthetic resin）',
-      secondClass: '铁路（商旅） （Railway (Business Travel)）',
-      thirdClass: '聚碳酸酯(polycarbonate)',
-      area: '中国',
-    },
-    {
-      productName:
-        '苹果，13代专业版手机512G内存 （Apple，iPhone 13 Pro -128G）手机（mobile phone）电器（Household appliances）生活Household products',
-      unit: '	Item(s)',
-      productCategory: '生活Household products',
-      firstClass: '电器（Household appliances）',
-      secondClass: '手机（mobile phone）',
-      thirdClass: '苹果，13代专业版手机',
-      area: '中国',
-    },
-    {
-      productName:
-        '小功率电机（Low -power machine）电动机 （Electric motor）电气机械及器材（Electrical machinery and equipment） 工业Industrial products',
-      unit: 'Item(s)',
-      productCategory: '工业Industrial products',
-      firstClass: '电气机械及器材（Electrical machinery and equipment）',
-      secondClass: '电动机 （Electric motor）',
-      thirdClass: '小功率电机（Low -power machine',
-      area: '中国',
-    },
-    {
-      productName:
-        '新西兰天然无水奶油（18kg）(New Zealand Natural Anhydrous Cream (18kg))奶油 （Cream）乳制品（Milk)食品Food',
-      unit: 'unit',
-      productCategory: '食品Food',
-      firstClass: '乳制品（Milk)',
-      secondClass: '奶油 （Cream）',
-      thirdClass:
-        '新西兰天然无水奶油（18kg）(New Zealand Natural Anhydrous Cream (18kg))',
-      area: '中国',
-    },
-  ],
+  records: [],
+  pagination: {
+    page: 1,
+    limit: 10,
+    totalRecords: 0,
+    totalPages: 0,
+  },
 })
+const filters = ref({
+  name: '',
+  unit: '',
+  model1: '',
+  model2: '',
+  model3: '',
+  model4: '',
+})
+filters.value.carbon_library_id = router.currentRoute.value.query.id
+const getFactors = async (page) => {
+  console.log(page)
+  let res = await proxy.api.examine.getFactorsList({
+    ...filters.value,
+    page,
+    limit: 10,
+  })
+  if (res.code == 200) {
+    tableData.value = res.data
+  }
+}
+getFactors(1)
 </script>
 <style lang="scss" scoped>
 .c-page-title {
