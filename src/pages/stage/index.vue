@@ -2,28 +2,26 @@
   <div>
     <div class="c-page-title">
       碳工作台
+      <el-select
+        class="w280"
+        v-model="reportId"
+        placeholder="请选择碳盘查报告"
+        @change="changeReport"
+      >
+        <el-option
+          v-for="item in reportsOptions"
+          :key="item.report_id"
+          :label="item.report_name"
+          :value="item.report_id"
+        />
+      </el-select>
       <el-button @click="openCompany" class="ml20" type="primary"
         >填报企业信息</el-button
       >
     </div>
     <div class="c-part-one">
       <div class="brief">
-        <div class="title">
-          碳排概述
-          <el-select
-            class="w280"
-            v-model="reportId"
-            placeholder="请选择碳盘查报告"
-            @change="changeReport"
-          >
-            <el-option
-              v-for="item in reportsOptions"
-              :key="item.report_id"
-              :label="item.report_name"
-              :value="item.report_id"
-            />
-          </el-select>
-        </div>
+        <div class="title">碳排概述</div>
 
         <div class="box-wrap">
           <div class="box">
@@ -74,10 +72,10 @@
     </div>
     <div class="c-part-two pb30">
       <div class="left">
-        <detailVue></detailVue>
+        <detailVue :data="carbonDetailsData"></detailVue>
       </div>
       <div class="right">
-        <totalVue></totalVue>
+        <totalVue :data="carbonDetailsData"></totalVue>
       </div>
     </div>
   </div>
@@ -115,6 +113,7 @@ const getAllReports = async () => {
     try {
       reportId.value = res.data[0].report_id
       getCarbonOverview(reportId.value)
+      getCarbonDetails(reportId.value)
     } catch (e) {}
   }
 }
@@ -122,12 +121,20 @@ getAllReports()
 
 const changeReport = (selectedReportId) => {
   getCarbonOverview(selectedReportId)
+  getCarbonDetails(selectedReportId)
 }
 
 const getCarbonOverview = async (id) => {
   let res = await proxy.api.stage.getCarbonOverview(id)
   if (res.code == 200) {
     Object.assign(carbonOverviewData, res.data)
+  }
+}
+const carbonDetailsData = ref(null)
+const getCarbonDetails = async (id) => {
+  let res = await proxy.api.stage.getCarbonDetails(id)
+  if (res.code == 200) {
+    carbonDetailsData.value =  res.data
   }
 }
 // 企业相关

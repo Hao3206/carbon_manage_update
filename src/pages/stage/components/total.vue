@@ -7,14 +7,20 @@
           碳排总量<span class="unit">tCO₂e</span>
         </div>
         <div class="flex-bt pb20">
-          <div class="con">7257.53<span class="unit"></span></div>
+          <div class="con">
+            {{
+              origionData.pie_data.length > 1
+                ? origionData.pie_data[0].summary
+                : '-'
+            }}<span class="unit"></span>
+          </div>
           <div class="compare pt20">
             上年<span class="ml10">6833</span>
             <span class="ml20 c-tag">5.85%</span>
           </div>
         </div>
         <div class="chart-wrap">
-          <v-chart class="chart" :option="option1" autoresize />
+          <v-chart class="chart" :option="options[0]" autoresize />
         </div>
       </div>
     </el-tab-pane>
@@ -32,7 +38,7 @@
           </div>
         </div>
         <div class="chart-wrap">
-          <v-chart class="chart" :option="option2" autoresize />
+          <v-chart class="chart" :option="options[1]" autoresize />
         </div>
       </div>
     </el-tab-pane>
@@ -50,7 +56,7 @@
           </div>
         </div>
         <div class="chart-wrap">
-          <v-chart class="chart" :option="option3" autoresize />
+          <v-chart class="chart" :option="options[2]" autoresize />
         </div>
       </div>
     </el-tab-pane>
@@ -68,7 +74,7 @@
           </div>
         </div>
         <div class="chart-wrap">
-          <v-chart class="chart" :option="option4" autoresize />
+          <v-chart class="chart" :option="options[3]" autoresize />
         </div>
       </div>
     </el-tab-pane>
@@ -85,8 +91,16 @@ import {
   LegendComponent,
 } from 'echarts/components'
 import VChart, { THEME_KEY } from 'vue-echarts'
-import { ref, provide } from 'vue'
+import { ref, provide, watch } from 'vue'
 
+const props = defineProps({
+  data: {
+    type: Object,
+    default: () => {
+      return {}
+    },
+  },
+})
 use([
   CanvasRenderer,
   PieChart,
@@ -105,157 +119,65 @@ const handleClick = (tabName) => {
 }
 
 // 图表
-const option1 = ref({
-  tooltip: {
-    trigger: 'item',
-    formatter: '{a} <br/>{b} : {c} ({d}%)',
-  },
-  legend: {
-    orient: 'vertical',
-    left: '60%',
-    top: 'center',
-    data: ['范围一', '范围二', '范围三'],
-  },
-  series: [
-    {
-      name: 'Traffic Sources',
-      label: {
-        show: false,
-      },
-      type: 'pie',
-      // roseType: 'radius',
-      radius: ['40%', '80%'],
-      center: ['27%', '50%'],
-      data: [
-        { value: 203.15, name: '范围一' },
-        { value: 2685.14, name: '范围二' },
-        { value: 4360.24, name: '范围三' },
-        
-      ],
-      emphasis: {
-        itemStyle: {
-          shadowBlur: 10,
-          shadowOffsetX: 0,
-          shadowColor: 'rgba(0, 0, 0, 0.5)',
-        },
-      },
-    },
-  ],
+const origionData = ref({
+  pie_data: [],
 })
-
-const option2 = ref({
-  tooltip: {
-    trigger: 'item',
-    formatter: '{a} <br/>{b} : {c} ({d}%)',
-  },
-  legend: {
-    orient: 'vertical',
-    left: '60%',
-    top: 'center',
-    data: ["逸散排放","制冷/空调设备","固定排放源","移动排放源"],
-  },
-  series: [
-    {
-      name: 'Traffic Sources',
-      label: {
-        show: false,
-      },
-      type: 'pie',
-      // roseType: 'radius',
-      radius: ['40%', '80%'],
-      center: ['27%', '50%'],
-      data: [
-        { value: 16.04, name: '逸散排放' },
-        { value: 16.60, name: '制冷/空调设备' },
-        { value: 33.20, name: '固定排放源' },
-        { value: 144.01, name: '移动排放源' },
-        
-      ],
-      emphasis: {
-        itemStyle: {
-          shadowBlur: 10,
-          shadowOffsetX: 0,
-          shadowColor: 'rgba(0, 0, 0, 0.5)',
-        },
-      },
-    },
-  ],
-})
-
-const option3 = ref({
-  tooltip: {
-    trigger: 'item',
-    formatter: '{a} <br/>{b} : {c} ({d}%)',
-  },
-  legend: {
-    orient: 'vertical',
-    left: '60%',
-    top: 'center',
-    data: ['净外购电力', '净外购热力'],
-  },
-  series: [
-    {
-      name: 'Traffic Sources',
-      label: {
-        show: false,
-      },
-      type: 'pie',
-      // roseType: 'radius',
-      radius: ['40%', '80%'],
-      center: ['27%', '50%'],
-      data: [
-        { value: 2047.8, name: '净外购电力' },
-        { value: 637.34, name: '净外购热力' },
-    
-      ],
-      emphasis: {
-        itemStyle: {
-          shadowBlur: 10,
-          shadowOffsetX: 0,
-          shadowColor: 'rgba(0, 0, 0, 0.5)',
-        },
-      },
-    },
-  ],
-})
-
-const option4 = ref({
-  tooltip: {
-    trigger: 'item',
-    formatter: '{a} <br/>{b} : {c} ({d}%)',
-  },
-  legend: {
-    orient: 'vertical',
-    left: '60%',
-    top: 'center',
-    data: ['上游运输和配送', '运营中产生的废弃物', '采购的货物和服务'],
-  },
-  series: [
-    {
-      name: 'Traffic Sources',
-      label: {
-        show: false,
-      },
-      type: 'pie',
-      // roseType: 'radius',
-      radius: ['40%', '80%'],
-      center: ['27%', '50%'],
-      data: [
-        { value: 5.1, name: '上游运输和配送' },
-        { value: 741.93, name: '运营中产生的废弃物' },
-        { value: 3622.19, name: '采购的货物和服务' },
-       
-      ],
-      emphasis: {
-        itemStyle: {
-          shadowBlur: 10,
-          shadowOffsetX: 0,
-          shadowColor: 'rgba(0, 0, 0, 0.5)',
-        },
-      },
-    },
-  ],
-})
+const options = ref([])
+watch(
+  () => props.data,
+  (v) => {
+    if (v) {
+      origionData.value = JSON.parse(JSON.stringify(v))
+      if (
+        Object.prototype.toString.call(origionData.value.pie_data) ==
+          '[object Array]' &&
+        origionData.value.pie_data.length > 0
+      ) {
+        origionData.value.pie_data.forEach((op) => {
+          let option = {
+            tooltip: {
+              trigger: 'item',
+              formatter: '{a} <br/>{b} : {c} ({d}%)',
+            },
+            legend: {
+              orient: 'vertical',
+              left: '60%',
+              top: 'center',
+              data: [],
+            },
+            series: [],
+          }
+          if (Object.prototype.toString.call(op.details) == '[object Array]') {
+            let legendData = []
+            op.details.forEach((it) => {
+              legendData.push(it.name)
+            })
+            option.legend.data = legendData
+            let series = {
+              name: op.name,
+              label: {
+                show: false,
+              },
+              type: 'pie',
+              radius: ['40%', '80%'],
+              center: ['27%', '50%'],
+              data: op.details,
+              emphasis: {
+                itemStyle: {
+                  shadowBlur: 10,
+                  shadowOffsetX: 0,
+                  shadowColor: 'rgba(0, 0, 0, 0.5)',
+                },
+              },
+            }
+            option.series = series
+            options.value.push(option)
+          }
+        })
+      }
+    }
+  }
+)
 </script>
 
 <style scoped>
@@ -284,9 +206,9 @@ const option4 = ref({
   background: rgba(91, 187, 123, 0.15) url(@/assets/images/icon-up.png)
     no-repeat 5px 40%/14px 14px;
 }
-:deep().el-tabs__nav-scroll{
-    display: flex;
-    justify-content: flex-end;
+:deep().el-tabs__nav-scroll {
+  display: flex;
+  justify-content: flex-end;
 }
 :deep().el-tabs__nav-wrap::after {
   display: none;
