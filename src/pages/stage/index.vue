@@ -79,7 +79,7 @@
     </div>
     <div class="c-part-two pb30">
       <div class="left">
-        <detailVue :data="carbonDetailsData"></detailVue>
+        <detailVue :reportId="reportId" :data="carbonDetailsData"></detailVue>
       </div>
       <div class="right">
         <totalVue :data="carbonDetailsData"></totalVue>

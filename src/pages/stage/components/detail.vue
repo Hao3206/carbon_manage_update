@@ -57,6 +57,7 @@
   <compositionAnalysisVue
     :show="showCom"
     @close="closeCom"
+    :reportId="reportId"
   ></compositionAnalysisVue>
 </template>
 
@@ -81,6 +82,10 @@ const props = defineProps({
       return {}
     },
   },
+  reportId: {
+    type: [String, Number],
+    default: ''
+  }
 })
 
 // /**数据 */
@@ -152,6 +157,7 @@ const option = ref({
     name: '趋势分析',
   },
   legend: {
+    top: '92%',
     data: [],
   },
   series: [],
