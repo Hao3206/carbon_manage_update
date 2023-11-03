@@ -17,7 +17,7 @@ http.interceptors.request.use(
   (config) => {
     if (config.url != '/users/login') {
       // 需要后台添加允许的头
-      config.headers.Authorization  ='Bearer ' + auth.getToken()
+      config.headers.Authorization = 'Bearer ' + auth.getToken()
     }
     if (config.method.toLowerCase() === 'get' && config.data) {
       config.params = {
@@ -57,24 +57,17 @@ http.interceptors.response.use(
     let errorInfo = {}
     if (error.response) {
       if (error.response.data) {
-        let code = error.response.data.code
+        let status = error.response.status
+        // let code = error.response.data.code
         errorInfo = error.response.data
-        switch (code) {
+        switch (status) {
           case 401: {
-            if (process.env.NODE_ENV === 'development') {
-              // alert("开发环境");
-            } else if (process.env.NODE_ENV === 'test') {
-              location.href =
-                constants.hostname +
-                '/login?reURL=' +
-                encodeURIComponent(location.href)
-            } else {
-              location.href =
-                constants.hostname +
-                '/login?reURL=' +
-                encodeURIComponent(location.href)
-            }
+            auth.removeToken()
 
+            location.href =
+              constants.hostname +
+              '/login?reURL=' +
+              encodeURIComponent(location.href)
             break
           }
           case 500: {

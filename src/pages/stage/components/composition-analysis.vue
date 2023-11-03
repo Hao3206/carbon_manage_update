@@ -40,7 +40,7 @@
           <div class="data">
             <span class="pr30">
               <i class="label">碳排总量</i>
-              {{item.percent}} tCO₂e
+              {{item.value}} tCO₂e
             </span>
             <span class="c-progress pt15">
               <el-progress
