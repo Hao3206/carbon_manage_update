@@ -58,8 +58,9 @@
               上年<span class="ml10">{{
                 carbonOverviewData.carbon_intensity_last_year
               }}</span>
-              <span class="ml20 c-tag"
-              :class="
+              <span
+                class="ml20 c-tag"
+                :class="
                   carbonOverviewData.carbon_total_change_rate < 0 ? 'down' : ''
                 "
                 >{{ carbonOverviewData.carbon_intensity_change_rate }}%</span
@@ -75,7 +76,7 @@
           </div>
         </div>
       </div>
-      <carbonIndex></carbonIndex>
+      <carbonIndex :data="carbonMetrics"></carbonIndex>
     </div>
     <div class="c-part-two pb30">
       <div class="left">
@@ -121,6 +122,7 @@ const getAllReports = async () => {
       reportId.value = res.data[0].report_id
       getCarbonOverview(reportId.value)
       getCarbonDetails(reportId.value)
+      getCarbonMetrics(reportId.value)
     } catch (e) {}
   }
 }
@@ -142,6 +144,14 @@ const getCarbonDetails = async (id) => {
   let res = await proxy.api.stage.getCarbonDetails(id)
   if (res.code == 200) {
     carbonDetailsData.value = res.data
+  }
+}
+const carbonMetrics = ref([])
+const getCarbonMetrics = async (id) => {
+  let res = await proxy.api.stage.getCarbonMetrics(id)
+  if (res.code == 200) {
+    carbonMetrics.value = res.data
+    console.log(res.data)
   }
 }
 // 企业相关
