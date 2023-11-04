@@ -24,7 +24,7 @@ import {
   LegendComponent,
 } from 'echarts/components'
 import VChart, { THEME_KEY } from 'vue-echarts'
-import { ref, provide } from 'vue'
+import { ref, provide, defineProps, watch } from 'vue'
 
 use([
   CanvasRenderer,
@@ -33,13 +33,21 @@ use([
   TooltipComponent,
   LegendComponent,
 ])
+const props = defineProps({
+  data: {
+    type: Object,
+    default: () => {
+      return {}
+    },
+  },
+})
 
 provide(THEME_KEY, 'light')
-
+const origionData = ref({})
 // 图表
 const option = ref({
   tooltip: {
-    formatter: '{c}0万',
+    formatter: '{a} : {c}',
   },
   legend: {
     icon: 'circle',
@@ -48,12 +56,7 @@ const option = ref({
     itemGap: 26,
     itemHeight: 8,
     itemWidth: 8,
-    data: [
-      '全年预计碳排',
-      '截止12月累计碳排放量',
-      '同期预估配额',
-      '同期预估配额余量',
-    ],
+    data: [],
   },
   grid: {
     top: '3%',
@@ -80,116 +83,44 @@ const option = ref({
       show: false,
     },
   },
-  series: [
-    {
-      name: '全年预计碳排',
-      type: 'bar',
-      data: [7800],
-      barWidth: 28,
-      label: {
-        formatter: '{c}',
-        show: true, //开启显示
-        position: 'right', //在上方显示
-        textStyle: {
-          //数值样式
-          color: '#191D23',
-          fontSize: 12,
-        },
-      },
-      itemStyle: {
-        // 柱形图圆角，鼠标移上去效果，如果只是一个数字则说明四个参数全部设置为那么多
-        normal: {
-          // 柱形图圆角，初始化效果
-          barBorderRadius: [0, 6, 6, 0],
-        },
-      },
-    
-    },
-    {
-      name: '截止12月累计碳排放量',
-      type: 'bar',
-      data: [7257.53],
-      itemStyle: {},
-      barWidth: 28,
-      label: {
-        formatter: '{c}',
-        show: true, //开启显示
-        position: 'right', //在上方显示
-        textStyle: {
-          //数值样式
-          color: '#191D23',
-          fontSize: 12,
-        },
-      },
-      itemStyle: {
-        // 柱形图圆角，鼠标移上去效果，如果只是一个数字则说明四个参数全部设置为那么多
-        normal: {
-          // 柱形图圆角，初始化效果
-          barBorderRadius: [0, 6, 6, 0],
-        },
-      },
-    },
-    {
-      name: '同期预估配额',
-      type: 'bar',
-      data: [],
-      itemStyle: {},
-      barWidth: 10,
-      label: {
-        show: false, //开启显示
-      },
-    },
-    {
-      name: '同期预估配额',
-      type: 'bar',
-      data: [0],
-      itemStyle: {},
-      barWidth: 28,
-      label: {
-        formatter: '{c}',
-        show: true, //开启显示
-        position: 'right', //在上方显示
-        textStyle: {
-          //数值样式
-          color: '#191D23',
-          fontSize: 12,
-        },
-      },
-      itemStyle: {
-        // 柱形图圆角，鼠标移上去效果，如果只是一个数字则说明四个参数全部设置为那么多
-        normal: {
-          // 柱形图圆角，初始化效果
-          barBorderRadius: [0, 6, 6, 0],
-        },
-      },
-    },
-    {
-      name: '同期预估配额余量',
-      type: 'bar',
-      data: [0],
-      itemStyle: {},
-      barWidth: 28,
-      label: {
-        formatter: '{c}',
-        show: true, //开启显示
-        position: 'right', //在上方显示
-        textStyle: {
-          //数值样式
-          color: '#191D23',
-          fontSize: 12,
-        },
-      },
-      itemStyle: {
-        // 柱形图圆角，鼠标移上去效果，如果只是一个数字则说明四个参数全部设置为那么多
-        normal: {
-          // 柱形图圆角，初始化效果
-          barBorderRadius: [0, 6, 6, 0],
-        },
-      },
-      barGap: '0',
-    },
-  ],
+  series: [],
 })
+watch(
+  () => props.data,
+  (v) => {
+    if (v) {
+      origionData.value = JSON.parse(JSON.stringify(v))
+      let legendData = []
+      origionData.value.forEach((it) => {
+        legendData.push(it.title_display)
+        option.value.legend.data = legendData
+        option.value.series.push({
+          name: it.title_display,
+          type: 'bar',
+          data: [it.value],
+          barWidth: 28,
+          label: {
+            formatter: '{c}',
+            show: true, //开启显示
+            position: 'right', //在上方显示
+            textStyle: {
+              //数值样式
+              color: '#191D23',
+              fontSize: 12,
+            },
+          },
+          itemStyle: {
+            // 柱形图圆角，鼠标移上去效果，如果只是一个数字则说明四个参数全部设置为那么多
+            normal: {
+              // 柱形图圆角，初始化效果
+              barBorderRadius: [0, 6, 6, 0],
+            },
+          },
+        })
+      })
+    }
+  }
+)
 </script>
 
 <style scoped>

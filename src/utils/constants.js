@@ -1,5 +1,6 @@
 export default {
   appName: '浙东碳交易',
+  hostname: '',
   tepClasses: ['', 'yellow', 'blue'],
   tepProgressColors: [
     ['#34764F', '#58B17D'],
