@@ -84,7 +84,7 @@ export default {
         },
         {
           path: '/training/online',
-          text: '碳培训',
+          text: '碳咨询服务',
           icon: 'dianpumokuai',
           children: [
             {

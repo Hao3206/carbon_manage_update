@@ -13,35 +13,35 @@
               :value="item.value"
             />
           </el-select>
-          <el-select v-model="mode" class="ml10" placeholder="选择模式">
+          <!-- <el-select v-model="mode" class="ml10" placeholder="选择模式">
             <el-option
               v-for="item in modeOptions"
               :key="item.value"
               :label="item.label"
               :value="item.value"
             />
-          </el-select>
-          <el-input
+          </el-select> -->
+          <!-- <el-input
             v-model="approveName"
             class="ml10 w280"
             placeholder="请输入因子库名称"
             :suffix-icon="Search"
-          />
+          /> -->
         </div>
         <el-button type="primary" :icon="Plus" @click="newApprove"
           >新增认证申请</el-button
         >
       </div>
       <div class="c-content">
-        <div class="c-card" v-for="i in 4" :key="i">
+        <div class="c-card" v-for="i in 1" :key="i">
           <div class="header">
             <div class="left">
               <div class="icon"></div>
               <div class="state">
-                <div class="title">碳足迹报告及认证</div>
+                <div class="title">产品碳足迹认证</div>
                 <div>
                   <el-tag type="success" color="#dbeedf" class="mr20" effect="light" round>
-                    材料已上传
+                    演示样例
                   </el-tag>
                   <el-tag
                     type="danger"
@@ -75,19 +75,19 @@
                 制造业/橡胶和塑料制品业/橡胶制品业/轮胎制造
               </div>
               <div class="label">核查机构</div>
-              <div class="value">广州赛宝认证中心</div>
+              <div class="value">宁波暂时科技认证中心</div>
               <div class="label">产品名称</div>
-              <div class="value">碳中和碳中和碳中和碳中和</div>
+              <div class="value">低碳水杯</div>
             </div>
             <div class="ul">
               <div class="label">场地名称</div>
               <div class="value">浙东碳管理平台演示场站</div>
               <div class="label">备注</div>
-              <div class="value">22222</div>
+              <div class="value">无</div>
               <div class="label">核查年份</div>
               <div class="value">2023</div>
               <div class="label">最近更新</div>
-              <div class="value">2023.04.05 22:59</div>
+              <div class="value">2023.10.30 22:59</div>
             </div>
           </div>
         </div>

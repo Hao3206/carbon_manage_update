@@ -54,10 +54,10 @@
           @current-change="handleCurrentChange"
         >
           <el-table-column label="名称" prop="name" width="180" />
-          <el-table-column label="单位" prop="name" width="180" />
-          <el-table-column label="所有者" prop="name" />
+          <el-table-column label="单位" prop="functionalUnit" width="180" />
+          <el-table-column label="碳排因子值" prop="carbonValue" />
           <el-table-column label="适用区域" prop="areaTypical" />
-          <el-table-column label="原始数据采集时间" width="180" prop="name" />
+          <el-table-column label="原始数据采集时间" width="180" prop="updateTime" />
           <el-table-column label="操作">
             <template #default="scope">
               <el-link type="primary"

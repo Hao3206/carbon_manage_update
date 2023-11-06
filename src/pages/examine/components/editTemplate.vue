@@ -139,7 +139,7 @@
                 >
                   <template #default="scope">
                     <div class="flex-mid" @click="openFactor(scope.$index)">
-                      {{ scope.row.factor_value
+                      {{ scope.row.factor_name
                       }}<el-icon><ArrowRight /></el-icon>
                     </div>
                   </template>

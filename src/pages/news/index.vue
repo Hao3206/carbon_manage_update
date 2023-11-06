@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div class="c-page-title">行业资讯</div>
+    <!-- <div class="c-page-title">行业资讯</div>
     <div class="c-card">
       <a class="more" href="javascript:;">查看更多</a>
       <el-tabs v-model="activeName" class="demo-tabs" @tab-click="handleClick">
@@ -46,11 +46,6 @@
                   <div class="time">2023-04</div>
                 </a>
               </li>
-              <!-- <li><a href="javascript:;"></a></li> 
-                <li><a href="javascript:;"></a></li>
-                <li><a href="javascript:;"></a></li>
-                <li><a href="javascript:;"></a></li>
-                <li><a href="javascript:;"></a></li> -->
             </ul>
           </div>
         </el-tab-pane>
@@ -58,7 +53,7 @@
         <el-tab-pane label="原创干货" name="third">无数据</el-tab-pane>
         <el-tab-pane label="政策解读" name="fourth">无数据</el-tab-pane>
       </el-tabs>
-    </div>
+    </div> -->
     <div class="c-card mt20">
       <div class="c-card-title pb20">碳价行情</div>
       <div class="flex-bt">
