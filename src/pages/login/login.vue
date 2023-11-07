@@ -38,7 +38,100 @@
               没有账号？<el-link type="primary">立即注册</el-link>
             </div>
           </el-tab-pane>
-          <el-tab-pane label="注册" name="second"> 注册 </el-tab-pane>
+          <el-tab-pane label="注册" name="second">
+            <el-form ref="ruleForm2" :model="register_model" :rules="rules2">
+              <el-form-item prop="username">
+                <el-input
+                  @keyup.enter="reginsterHandler"
+                  placeholder="请输入用户名/邮箱"
+                  :prefix-icon="UserFilled"
+                  type="text"
+                  v-model="register_model.username"
+                ></el-input>
+              </el-form-item>
+              <el-form-item prop="password">
+                <el-input
+                  @keyup.enter="reginsterHandler"
+                  show-password
+                  type="text"
+                  placeholder="请输入密码"
+                  v-model="register_model.password"
+                ></el-input>
+              </el-form-item>
+              <el-form-item prop="password2">
+                <el-input
+                  @keyup.enter="reginsterHandler"
+                  show-password
+                  type="text"
+                  placeholder="再次输入密码"
+                  v-model="register_model.password2"
+                ></el-input>
+              </el-form-item>
+              <el-form-item prop="invite_code">
+                <el-input
+                  @keyup.enter="reginsterHandler"
+                  type="text"
+                  placeholder="邀请码"
+                  v-model="register_model.invite_code"
+                ></el-input>
+              </el-form-item>
+              <el-form-item>
+                <el-button size="small" type="primary" @click="reginsterHandler"
+                  >注 册</el-button
+                >
+              </el-form-item>
+            </el-form>
+          </el-tab-pane>
+          <el-tab-pane label="申请试用" name="third">
+            <el-form ref="ruleForm3" :model="aplly_model" :rules="rules3">
+              <el-form-item prop="contact_name">
+                <el-input
+                  @keyup.enter="reginsterHandler"
+                  placeholder="请输入联系人姓名"
+                  :prefix-icon="UserFilled"
+                  type="text"
+                  v-model="aplly_model.contact_name"
+                ></el-input>
+              </el-form-item>
+              <el-form-item prop="contact_phone">
+                <el-input
+                  @keyup.enter="reginsterHandler"
+                  type="text"
+                  placeholder="申请人电话"
+                  v-model="register_model.contact_phone"
+                ></el-input>
+              </el-form-item>
+              <el-form-item prop="company_address">
+                <el-input
+                  @keyup.enter="reginsterHandler"
+                  type="text"
+                  placeholder="企业地址"
+                  v-model="register_model.company_address"
+                ></el-input>
+              </el-form-item>
+              <el-form-item prop="company_name">
+                <el-input
+                  @keyup.enter="reginsterHandler"
+                  type="text"
+                  placeholder="企业名称"
+                  v-model="register_model.company_name"
+                ></el-input>
+              </el-form-item>
+              <el-form-item prop="message">
+                <el-input
+                  @keyup.enter="reginsterHandler"
+                  type="text"
+                  placeholder="附加信息"
+                  v-model="register_model.message"
+                ></el-input>
+              </el-form-item>
+              <el-form-item>
+                <el-button size="small" type="primary" @click="applyHandler"
+                  >提交申请</el-button
+                >
+              </el-form-item>
+            </el-form>
+          </el-tab-pane>
         </el-tabs>
       </div>
     </div>
@@ -48,6 +141,7 @@
 import { UserFilled } from '@element-plus/icons-vue'
 import auth from '@/utils/auth'
 import { setCookie, getCookie } from '@/utils/common.js'
+import { ElMessage } from 'element-plus'
 const checkUserName = function (rule, value, callback) {
   let regUname = /^([a-zA-Z]|[0-9|_|\-]){4,30}$/
   if (value.trim() === '') {
@@ -70,6 +164,25 @@ const checkPass = function (rule, value, callback) {
 }
 export default {
   data() {
+    const validatePass = (rule, value, callback) => {
+      if (value === '') {
+        callback(new Error('请输入密码'))
+      } else {
+        if (this.register_model.password2 !== '') {
+          this.$refs.ruleForm2.validateField('password2')
+        }
+        callback()
+      }
+    }
+    const validatePass2 = (rule, value, callback) => {
+      if (value === '') {
+        callback(new Error('请再次输入密码'))
+      } else if (value !== this.register_model.password) {
+        callback(new Error('两次输入密码不一致!'))
+      } else {
+        callback()
+      }
+    }
     return {
       activeName: 'first',
       UserFilled,
@@ -78,18 +191,57 @@ export default {
           required: true,
           // validator: checkUserName,
           trigger: 'blur',
+          message: '必填项',
         },
 
         password: {
           required: true,
           // validator: checkPass,
           trigger: 'blur',
+          message: '必填项',
         },
       },
       login_model: {
         username: '',
         password: '',
       },
+      register_model: {
+        username: '',
+        password: '',
+        password2: '',
+        invite_code: '',
+      },
+      rules2: {
+        username: {
+          required: true,
+          // validator: checkUserName,
+          trigger: 'blur',
+          message: '必填项',
+        },
+        password: {
+          required: true,
+          validator: validatePass,
+          trigger: 'blur',
+        },
+        password2: {
+          required: true,
+          validator: validatePass2,
+          trigger: 'blur',
+        },
+        invite_code: {
+          required: true,
+          trigger: 'blur',
+          message: '必填项',
+        },
+      },
+      aplly_model: {
+        contact_name: '',
+        contact_phone: '',
+        company_address: '',
+        company_name: '',
+        message: '',
+      },
+      rules3: {},
     }
   },
   mounted() {
@@ -124,8 +276,36 @@ export default {
         }
       }
     },
+    async register() {
+      let res = await this.api.login.register(this.register_model)
+      if (res && res.code == 200) {
+        console.log(res)
+
+        ElMessage({
+          message: '提交成功',
+          type: 'success',
+        })
+        this.activeName = 'first'
+      }
+    },
+    async aplly() {
+      let res = await this.api.login.apllyUse(this.register_model)
+      if (res && res.code == 200) {
+        console.log(res)
+        ElMessage({
+          message: '提交成功',
+          type: 'success',
+        })
+      }
+    },
+    applyHandler() {
+      this.aplly()
+    },
     loginHandler() {
       this.login()
+    },
+    reginsterHandler() {
+      this.register()
     },
   },
 }
@@ -144,7 +324,6 @@ export default {
 }
 .login_container > div {
   width: 550px;
-  height: 420px;
   padding: 30px;
   background: #fff;
   border-radius: 20px;
