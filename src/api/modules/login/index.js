@@ -18,8 +18,18 @@ export const getUserInfo = () =>{
   return $get(`/users/profile`)
 }
 
+export const register = (data) => {
+  return $post(`/users/register`,data)
+}
+
+export const apllyUse = (data) => {
+  return $post(`/users/apply`,data)
+}
+
 export default {
   userLoginInfo,
   logout,
   getUserInfo,
+  register,
+  apllyUse,
 }
