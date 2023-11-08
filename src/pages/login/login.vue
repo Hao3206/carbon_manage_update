@@ -86,7 +86,7 @@
             <el-form ref="ruleForm3" :model="aplly_model" :rules="rules3">
               <el-form-item prop="contact_name">
                 <el-input
-                  @keyup.enter="reginsterHandler"
+                  @keyup.enter="applyHandler"
                   placeholder="请输入联系人姓名"
                   :prefix-icon="UserFilled"
                   type="text"
@@ -95,34 +95,34 @@
               </el-form-item>
               <el-form-item prop="contact_phone">
                 <el-input
-                  @keyup.enter="reginsterHandler"
+                  @keyup.enter="applyHandler"
                   type="text"
                   placeholder="申请人电话"
-                  v-model="register_model.contact_phone"
+                  v-model="aplly_model.contact_phone"
                 ></el-input>
               </el-form-item>
               <el-form-item prop="company_address">
                 <el-input
-                  @keyup.enter="reginsterHandler"
+                  @keyup.enter="applyHandler"
                   type="text"
                   placeholder="企业地址"
-                  v-model="register_model.company_address"
+                  v-model="aplly_model.company_address"
                 ></el-input>
               </el-form-item>
               <el-form-item prop="company_name">
                 <el-input
-                  @keyup.enter="reginsterHandler"
+                  @keyup.enter="applyHandler"
                   type="text"
                   placeholder="企业名称"
-                  v-model="register_model.company_name"
+                  v-model="aplly_model.company_name"
                 ></el-input>
               </el-form-item>
               <el-form-item prop="message">
                 <el-input
-                  @keyup.enter="reginsterHandler"
+                  @keyup.enter="applyHandler"
                   type="text"
                   placeholder="附加信息"
-                  v-model="register_model.message"
+                  v-model="aplly_model.message"
                 ></el-input>
               </el-form-item>
               <el-form-item>
@@ -289,7 +289,7 @@ export default {
       }
     },
     async aplly() {
-      let res = await this.api.login.apllyUse(this.register_model)
+      let res = await this.api.login.apllyUse(this.aplly_model)
       if (res && res.code == 200) {
         console.log(res)
         ElMessage({
