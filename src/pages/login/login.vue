@@ -1,7 +1,7 @@
 <template>
   <div class="login_container">
     <div>
-      <h2>欢迎使用浙东碳交易台管理系统</h2>
+      <h2>浙东企业碳管理系统</h2>
       <div class="wp">
         <el-tabs v-model="activeName" class="" @tab-click="handleChangeTab">
           <el-tab-pane label="登录" name="first">
