@@ -149,11 +149,10 @@ export default {
   },
   formatDate(date, fmt = 'yyyy-MM-dd hh:mm', lang = 'zh') {
     if(!date) return '--'
-    date = new Date()
+    date = new Date(date)
     if (/(y+)/.test(fmt)) {
       fmt = fmt.replace(RegExp.$1, (date.getFullYear() + '').substr(4 - RegExp.$1.length));
     }
-
     let o = {
       'M+': date.getMonth() + 1,
       'd+': date.getDate(),
@@ -162,7 +161,6 @@ export default {
       's+': date.getSeconds(),
       'w+': this._week[lang][date.getDay()]
     };
-
     for (let k in o) {
       if (new RegExp(`(${k})`).test(fmt)) {
         let str = o[k] + '';

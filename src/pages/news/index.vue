@@ -56,63 +56,37 @@
     </div> -->
     <div class="c-card mt20">
       <div class="c-card-title pb20">碳价行情</div>
-      <div class="flex-bt">
-        <div class="cell">
-          <div class="flex-bt p20">
-            <div class="flex-l lhx30">
-              <div class="mr20">全国碳市场</div>
-              <el-select class="w80 mr20" v-model="filters.day">
-                <el-option :value="10" label="10天"></el-option>
-                <el-option :value="30" label="一月"></el-option>
-              </el-select>
-              <div class="w300">
-                <el-date-picker
-                  class="mr20"
-                  v-model="filters.time"
-                  type="datetimerange"
-                  :shortcuts="shortcuts"
-                  range-separator="-"
-                  start-placeholder="开始时间"
-                  end-placeholder="结束时间"
-                />
-              </div>
-            </div>
-            <!-- <div class="flex-l">
-              <el-button>
-                <i class="icon-download iconfont"></i>
-              </el-button>
-              <el-button>
-                <i class="icon-line-chart iconfont"></i>
-              </el-button>
-              <el-button>
-                <i class="icon-bar-chart iconfont"></i>
-              </el-button>
-              <el-button>
-                <i class="icon-refresh iconfont"></i>
-              </el-button>
-            </div> -->
-          </div>
+      <div class="clearfix">
+        <div class="cell fl" :class="showTradeInfo ? '' : 'larger'">
           <chartVue></chartVue>
         </div>
-        <div class="cell p20">
+        <div class="cell p20 fl" :class="showTradeInfo ? '' : 'close'">
+          <div class="open-box" v-if="!showTradeInfo" @click="toggleTradeInfo">
+            展开成交情况
+          </div>
           <div class="flex-bt">
-            <div>2022-12-09配额成交情况</div>
-            <div class="f12">收起成交情况</div>
+            <div>{{ tradeData.date }}配额成交情况</div>
+            <div class="f12" @click="toggleTradeInfo">
+              <span v-if="showTradeInfo">收起成交情况</span>
+              <span v-else>展开成交情况</span>
+            </div>
           </div>
           <div class="box">
             <div class="box-title">大宗交易</div>
             <div class="c-table-list">
               <div>
                 <div class="label">成交量</div>
-                <div class="value">200000 吨</div>
+                <div class="value">{{ tradeData.info.DZ_INFO.volume }}</div>
               </div>
               <div>
                 <div class="label">成交额</div>
-                <div class="value">11700000 元</div>
+                <div class="value">{{ tradeData.info.DZ_INFO.amount }}</div>
               </div>
               <div>
                 <div class="label">成交均价</div>
-                <div class="value">58.50 元/吨</div>
+                <div class="value">
+                  {{ tradeData.info.DZ_INFO.average_price }}
+                </div>
               </div>
             </div>
           </div>
@@ -121,15 +95,17 @@
             <div class="c-table-list">
               <div>
                 <div class="label">成交量</div>
-                <div class="value">93000 吨</div>
+                <div class="value">{{ tradeData.info.GP_INFO.volume }}</div>
               </div>
               <div>
                 <div class="label">成交额</div>
-                <div class="value">5303500 元</div>
+                <div class="value">{{ tradeData.info.GP_INFO.amount }}</div>
               </div>
               <div>
                 <div class="label">成交均价</div>
-                <div class="value">57.03 元/吨</div>
+                <div class="value">
+                  {{ tradeData.info.GP_INFO.average_price }}
+                </div>
               </div>
             </div>
           </div>
@@ -140,45 +116,33 @@
   </div>
 </template>
 <script setup>
-import { ref } from 'vue'
+import { ref, getCurrentInstance } from 'vue'
+import dates from '@/utils/dates.js'
+const { proxy } = getCurrentInstance()
 
 const activeName = ref('first')
 const handleClick = (name) => {
   console.log(name)
 }
-const filters = ref({
-  day: 10,
-  time: [],
+var showTradeInfo = ref(true)
+const toggleTradeInfo = () => {
+  showTradeInfo.value = !showTradeInfo.value
+}
+// 获取交易数据
+const tradeData = ref({
+  date: '',
+  info: {
+    DZ_INFO: {},
+    GP_INFO: {},
+  },
 })
-const shortcuts = ref([
-  {
-    text: 'Last week',
-    value: () => {
-      const end = new Date()
-      const start = new Date()
-      start.setTime(start.getTime() - 3600 * 1000 * 24 * 7)
-      return [start, end]
-    },
-  },
-  {
-    text: 'Last month',
-    value: () => {
-      const end = new Date()
-      const start = new Date()
-      start.setTime(start.getTime() - 3600 * 1000 * 24 * 30)
-      return [start, end]
-    },
-  },
-  {
-    text: 'Last 3 months',
-    value: () => {
-      const end = new Date()
-      const start = new Date()
-      start.setTime(start.getTime() - 3600 * 1000 * 24 * 90)
-      return [start, end]
-    },
-  },
-])
+const getTradeInfo = async () => {
+  let res = await proxy.api.news.getTradeInfo()
+  if (res && res.code == 200) {
+    tradeData.value = res.data
+  }
+}
+getTradeInfo()
 </script>
 <script>
 import chartVue from './components/chart.vue'
@@ -243,12 +207,34 @@ export default {
   }
 }
 .c-card {
+  width: 100%;
   .cell:nth-child(1) {
-    flex: 66% 0 0;
+    width: 64%;
     margin-right: 24px;
   }
+  .cell:nth-child(1).larger {
+    width: calc(100% - 70px);
+  }
   .cell:nth-child(2) {
-    flex: 1 0 0;
+    width: 34%;
+    position: relative;
+  }
+  .cell:nth-child(2).close {
+    width: 40px;
+    overflow: hidden;
+  }
+  .open-box {
+    display: flex;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #fff;
+    z-index: 10;
+    writing-mode: vertical-rl;
+    justify-content: center;
+    align-items: center;
   }
 }
 .cell {
@@ -262,7 +248,7 @@ export default {
     font-size: 14px;
     line-height: 25px;
     padding-left: 16px;
-    padding-bottom:10px;
+    padding-bottom: 10px;
     position: relative;
     color: #1f4b3f;
     &::before {
