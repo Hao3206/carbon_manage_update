@@ -1,9 +1,7 @@
 <template>
   <router-view></router-view>
 </template>
-
 <script>
-// 引入组件
 export default {};
 </script>
 
