@@ -19,34 +19,29 @@
         </el-row>
         <div class="part-title" v-if="editType == 'create'">
           模版选择
-          <el-link
-            type="primary"
-            @click="openCreateTemp"
-            class="ml20 f14"
-          >
+          <el-link type="primary" @click="openCreateTemp" class="ml20 f14">
             <el-icon><CirclePlus /></el-icon>
             新增模版
-            </el-link>
-            <el-link
+          </el-link>
+          <el-link
             type="primary"
             @click="copyCreateTemp(form.template_id)"
             class="ml20 f14"
           >
             <el-icon><CirclePlus /></el-icon>
             复制模版
-            </el-link>
-          
+          </el-link>
         </div>
         <el-row v-if="editType == 'create'">
-          <el-col :span="12">
-            <el-form-item label="模板选择" prop="template_id">
+          <el-col :span="6">
+            <el-form-item label="模板分类选择">
               <el-tree-select
-                v-model="form.template_id"
-                :data="templatesOptions"
+                v-model="form.template_cat"
+                :data="templatesCatOptions"
                 node-key="value"
-                @change="templatesChange"
               >
                 <template #default="{ node, data }">
+                  <div v-if="!node.isLeaf"></div>
                   {{ data.label }}
                   <el-text
                     type="primary"
@@ -58,6 +53,18 @@
                   </el-text>
                 </template>
               </el-tree-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item class="ml20" label="模板选择" prop="template_id">
+              <el-select v-model="form.template_id" @change="templatesChange">
+                <el-option
+                  v-for="item in templatesOptions"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                />
+              </el-select>
             </el-form-item>
           </el-col>
         </el-row>
@@ -119,7 +126,9 @@
                         </li>
                       </ul>
                       <div class="flex-r pt20 pb20 pr30">
-                        <el-button @click="cancelDatas(scope.$index)" class="mr10"
+                        <el-button
+                          @click="cancelDatas(scope.$index)"
+                          class="mr10"
                           >取消</el-button
                         >
                         <el-button
@@ -236,6 +245,7 @@ const showDialog = ref(false)
 const emits = defineEmits(['close', 'confirm'])
 let formRef = ref(null)
 const form = reactive({
+  template_cat: '', //模版分类
   activity_name: '', //设施活动名称
   template_id: '', //模板
   report_id: '',
@@ -254,6 +264,7 @@ const rules = reactive({
   template_id: { required: true, message: '必填项', trigger: 'blur' },
 })
 /**模板数据 */
+const templatesCatOptions = ref([])
 const templatesOptions = ref([])
 const templateDetail = ref({})
 const dataItems = ref([])
@@ -286,7 +297,7 @@ const automatic = ref(true)
 const getTemplateAct = async () => {
   let res = await proxy.api.examine.getTemplateAct()
   if (res.code == 200) {
-    templatesOptions.value = res.data ? res.data : []
+    templatesCatOptions.value = res.data ? res.data : []
   }
 }
 const getAct = async () => {
@@ -327,16 +338,15 @@ const openCreateTemp = () => {
 }
 const copyCreateTemp = (data) => {
   console.log(data)
-  let data1 = {value: data, label: '二氧化碳灭火剂更换/消耗'}
-  let data2 = {value: true}
+  let data1 = { value: data, label: '二氧化碳灭火剂更换/消耗' }
+  let data2 = { value: true }
   showTemp.value = true
   curTemplateAct.value = data1
   curTemplateAct2.value = data2
 }
 const openEditTemp = (data) => {
-
   console.log(data)
-  let data2 = {value: false}
+  let data2 = { value: false }
   showTemp.value = true
   curTemplateAct.value = data
   curTemplateAct2.value = data2
@@ -350,7 +360,7 @@ const saveTemp = (data) => {
 }
 // 编辑月数据
 const openEditDataItem = (index) => {
-  console.log("open_month")
+  console.log('open_month')
   dataItems.value[index].visible = true
 }
 /**取消保存数据 */
@@ -364,7 +374,7 @@ const saveDatas = (index) => {
   for (let k in item.values) {
     item.default_value += item.values[k] * 1
   }
-  item.default_value = Math.round(item.default_value * 100) / 100;
+  item.default_value = Math.round(item.default_value * 100) / 100
   item.visible = false
 }
 
