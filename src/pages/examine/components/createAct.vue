@@ -35,16 +35,7 @@
                 @change="templateCatChange"
               >
                 <template #default="{ node, data }">
-                  <div v-if="!node.isLeaf"></div>
                   {{ data.label }}
-                  <el-text
-                    type="primary"
-                    v-if="node.isLeaf"
-                    @click.stop="openEditTemp(data)"
-                    class="ml20"
-                  >
-                    <el-icon><EditPen /> </el-icon>
-                  </el-text>
                 </template>
               </el-tree-select>
             </el-form-item>
@@ -57,7 +48,18 @@
                   :key="item.value"
                   :label="item.label"
                   :value="item.value"
-                />
+                >
+                  {{ item.label }}
+                  <el-text
+                    type="primary"
+                    @click.stop="
+                      openEditTemp({ value: item.value, label: item.label })
+                    "
+                    class="ml20"
+                  >
+                    <el-icon><EditPen /> </el-icon>
+                  </el-text>
+                </el-option>
               </el-select>
             </el-form-item>
           </el-col>
@@ -110,6 +112,18 @@
                       </div>
                     </template>
                     <div class="popup">
+                      <ul class="c-monthes2">
+                        <li>
+                          年数据：<el-input
+                            size="small"
+                            class="w86"
+                            v-model="scope.row.default_value"
+                            type="number"
+                            placeholder=""
+                            @blur="changeDefaultValue"
+                          />
+                        </li>
+                      </ul>
                       <ul class="c-monthes">
                         <li
                           v-for="(item, index) in scope.row.values"
@@ -122,6 +136,7 @@
                             v-model="scope.row.values[index]"
                             type="number"
                             placeholder=""
+                            @blur="changeMonthData(scope.row)"
                           />
                         </li>
                       </ul>
@@ -319,7 +334,6 @@ const getTemplateAct = async () => {
   }
 };
 const getAct = async () => {
-  console.log(2);
   let res = await proxy.api.examine.getOneActivity(props.activity_id);
   if (res.code == 200) {
     form.activity_name = res.data.activity_name || "";
@@ -355,7 +369,6 @@ const openCreateTemp = () => {
   curTemplateAct.value = {};
 };
 const copyCreateTemp = (data) => {
-  console.log(data);
   let data1 = { value: data, label: "二氧化碳灭火剂更换/消耗" };
   let data2 = { value: true };
   showTemp.value = true;
@@ -363,7 +376,6 @@ const copyCreateTemp = (data) => {
   curTemplateAct2.value = data2;
 };
 const openEditTemp = (data) => {
-  console.log(data);
   let data2 = { value: false };
   showTemp.value = true;
   curTemplateAct.value = data;
@@ -378,8 +390,25 @@ const saveTemp = (data) => {
 };
 // 编辑月数据
 const openEditDataItem = (index) => {
-  console.log("open_month");
   dataItems.value[index].visible = true;
+};
+const changeMonthData = (item) => {
+  let total = 0;
+  for (let p in item.values) {
+    if (!isNaN(item.values[p])) {
+      total += item.values[p] * 1;
+    }
+  }
+  item.default_value = total;
+};
+const changeDefaultValue = (it) => {
+  let average;
+  if (!isNaN(it.default_value)) {
+    average = (it.default_value / 12).toFixed(3);
+    for (let i = 1; i <= 12; i++) {
+      it.values[i] = average;
+    }
+  }
 };
 /**取消保存数据 */
 const cancelDatas = (index) => {
@@ -409,7 +438,6 @@ const calculatePreview = async () => {
     activity_data: dataItems.value,
     formula_id: formulaData.value.formula_id,
   });
-  console.log(res);
   if (res.code == 200) {
     formulaData.value.carbon_emission = res.data.emission;
     formulaData.value.calculation_preview = res.data.calculation_process;
@@ -503,7 +531,7 @@ const casprops = {
   // box-shadow: 0px 0px 18px rgba(45, 50, 46, 0.2);
   border-radius: 3px;
   z-index: 10;
-  height: 450px;
+  height: 500px;
   .title {
     display: flex;
     justify-content: space-between;
@@ -525,7 +553,8 @@ const casprops = {
       }
     }
   }
-  .c-monthes {
+  .c-monthes,
+  .c-monthes2 {
     padding-top: 20px;
     height: 380px;
     overflow: auto;
@@ -541,7 +570,11 @@ const casprops = {
       width: 86px;
     }
   }
+  .c-monthes2 {
+    height: auto;
+  }
 }
+
 .select-month {
   display: flex;
   justify-content: space-between;
