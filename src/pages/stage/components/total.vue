@@ -11,14 +11,14 @@
             {{
               origionData.pie_data.length > 1
                 ? origionData.pie_data[0].summary
-                : '-'
+                : "-"
             }}<span class="unit"></span>
           </div>
-          <div class="compare pt20">
+          <!-- <div class="compare pt20">
             上年<span class="ml10">{{
               origionData.pie_data.length > 1
                 ? origionData.pie_data[0].lastyear
-                : '-'
+                : "-"
             }}</span>
             <span
               class="ml20 c-tag"
@@ -29,10 +29,12 @@
                   : ''
               "
               >{{
-                origionData.pie_data.length > 1 ? origionData.pie_data[0].comparsion : '-'
+                origionData.pie_data.length > 1
+                  ? origionData.pie_data[0].comparsion
+                  : "-"
               }}%</span
             >
-          </div>
+          </div> -->
         </div>
         <div class="chart-wrap">
           <v-chart class="chart" :option="options[0]" autoresize />
@@ -50,14 +52,14 @@
             {{
               origionData.pie_data.length > 1
                 ? origionData.pie_data[1].summary
-                : '-'
+                : "-"
             }}<span class="unit"></span>
           </div>
           <div class="compare pt20">
             上年<span class="ml10">{{
               origionData.pie_data.length > 1
                 ? origionData.pie_data[1].lastyear
-                : '-'
+                : "-"
             }}</span>
             <span
               class="ml20 c-tag"
@@ -68,7 +70,9 @@
                   : ''
               "
               >{{
-                origionData.pie_data.length > 1 ? origionData.pie_data[1].comparsion : '-'
+                origionData.pie_data.length > 1
+                  ? origionData.pie_data[1].comparsion
+                  : "-"
               }}%</span
             >
           </div>
@@ -89,14 +93,14 @@
             {{
               origionData.pie_data.length > 1
                 ? origionData.pie_data[2].summary
-                : '-'
+                : "-"
             }}<span class="unit"></span>
           </div>
           <div class="compare pt20">
             上年<span class="ml10">{{
               origionData.pie_data.length > 1
                 ? origionData.pie_data[2].lastyear
-                : '-'
+                : "-"
             }}</span>
             <span
               class="ml20 c-tag"
@@ -107,7 +111,9 @@
                   : ''
               "
               >{{
-                origionData.pie_data.length > 1 ? origionData.pie_data[2].comparsion : '-'
+                origionData.pie_data.length > 1
+                  ? origionData.pie_data[2].comparsion
+                  : "-"
               }}%</span
             >
           </div>
@@ -128,14 +134,14 @@
             {{
               origionData.pie_data.length > 1
                 ? origionData.pie_data[3].summary
-                : '-'
+                : "-"
             }}<span class="unit"></span>
           </div>
           <div class="compare pt20">
             上年<span class="ml10">{{
               origionData.pie_data.length > 1
                 ? origionData.pie_data[3].lastyear
-                : '-'
+                : "-"
             }}</span>
             <span
               class="ml20 c-tag"
@@ -146,7 +152,9 @@
                   : ''
               "
               >{{
-                origionData.pie_data.length > 1 ? origionData.pie_data[3].comparsion : '-'
+                origionData.pie_data.length > 1
+                  ? origionData.pie_data[3].comparsion
+                  : "-"
               }}%</span
             >
           </div>
@@ -160,102 +168,102 @@
 </template>
 
 <script setup>
-import { use } from 'echarts/core'
-import { CanvasRenderer } from 'echarts/renderers'
-import { PieChart } from 'echarts/charts'
+import { use } from "echarts/core";
+import { CanvasRenderer } from "echarts/renderers";
+import { PieChart } from "echarts/charts";
 import {
   TitleComponent,
   TooltipComponent,
   LegendComponent,
-} from 'echarts/components'
-import VChart, { THEME_KEY } from 'vue-echarts'
-import { ref, provide, watch } from 'vue'
+} from "echarts/components";
+import VChart, { THEME_KEY } from "vue-echarts";
+import { ref, provide, watch } from "vue";
 
 const props = defineProps({
   data: {
     type: Object,
     default: () => {
-      return {}
+      return {};
     },
   },
-})
+});
 use([
   CanvasRenderer,
   PieChart,
   TitleComponent,
   TooltipComponent,
   LegendComponent,
-])
+]);
 
-provide(THEME_KEY, 'light')
+provide(THEME_KEY, "light");
 
 // 数据
-const activeName = ref('tab1')
+const activeName = ref("tab1");
 
 const handleClick = (tabName) => {
-  console.log(tabName)
-}
+  console.log(tabName);
+};
 
 // 图表
 const origionData = ref({
   pie_data: [],
-})
-const options = ref([])
+});
+const options = ref([]);
 watch(
   () => props.data,
   (v) => {
     if (v) {
-      origionData.value = JSON.parse(JSON.stringify(v))
+      origionData.value = JSON.parse(JSON.stringify(v));
       if (
         Object.prototype.toString.call(origionData.value.pie_data) ==
-          '[object Array]' &&
+          "[object Array]" &&
         origionData.value.pie_data.length > 0
       ) {
         origionData.value.pie_data.forEach((op) => {
           let option = {
             tooltip: {
-              trigger: 'item',
-              formatter: '{a} <br/>{b} : {c} ({d}%)',
+              trigger: "item",
+              formatter: "{a} <br/>{b} : {c} ({d}%)",
             },
             legend: {
-              orient: 'vertical',
-              left: '60%',
-              top: 'center',
+              orient: "vertical",
+              left: "60%",
+              top: "center",
               data: [],
             },
             series: [],
-          }
-          if (Object.prototype.toString.call(op.details) == '[object Array]') {
-            let legendData = []
+          };
+          if (Object.prototype.toString.call(op.details) == "[object Array]") {
+            let legendData = [];
             op.details.forEach((it) => {
-              legendData.push(it.name)
-            })
-            option.legend.data = legendData
+              legendData.push(it.name);
+            });
+            option.legend.data = legendData;
             let series = {
               name: op.name,
               label: {
                 show: false,
               },
-              type: 'pie',
-              radius: ['40%', '80%'],
-              center: ['27%', '50%'],
+              type: "pie",
+              radius: ["40%", "80%"],
+              center: ["27%", "50%"],
               data: op.details,
               emphasis: {
                 itemStyle: {
                   shadowBlur: 10,
                   shadowOffsetX: 0,
-                  shadowColor: 'rgba(0, 0, 0, 0.5)',
+                  shadowColor: "rgba(0, 0, 0, 0.5)",
                 },
               },
-            }
-            option.series = series
-            options.value.push(option)
+            };
+            option.series = series;
+            options.value.push(option);
           }
-        })
+        });
       }
     }
   }
-)
+);
 </script>
 
 <style scoped>
