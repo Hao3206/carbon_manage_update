@@ -218,7 +218,11 @@
       </span>
     </template>
   </el-dialog>
-  <selectFactor :show="showFactor" @close="closeFactor" @confirm="factorChange"></selectFactor>
+  <selectFactor
+    :show="showFactor"
+    @close="closeFactor"
+    @confirm="factorChange"
+  ></selectFactor>
   <!-- <el-dialog
     title="碳排因子"
     v-model="showFactor"
@@ -268,9 +272,9 @@ import {
   ref,
   reactive,
   getCurrentInstance,
-} from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import selectFactor from './selectFactor.vue';
+} from "vue";
+import { ElMessage, ElMessageBox } from "element-plus";
+import selectFactor from "./selectFactor.vue";
 const props = defineProps({
   show: {
     type: Boolean,
@@ -279,120 +283,118 @@ const props = defineProps({
     type: [String, Number],
   },
   if_copy: {
-    type: [String, Number,Boolean],
+    type: [String, Number, Boolean],
   },
-})
-const { proxy } = getCurrentInstance()
-const emits = defineEmits(['close', 'confirm'])
-const loading = ref(false)
+});
+const { proxy } = getCurrentInstance();
+const emits = defineEmits(["close", "confirm"]);
+const loading = ref(false);
 const casprops = {
-  expandTrigger: 'click',
-  value: 'label',
-}
-const showDialog = ref(false)
+  expandTrigger: "click",
+  value: "label",
+};
+const showDialog = ref(false);
 // 初始化数据
-const dataItems = ref([])
-const curFormula = ref({})
+const dataItems = ref([]);
+const curFormula = ref({});
 
 const form = ref({
-  activity_template_name: '',
-  activity_category: '',
-  activity_scope: '',
-  emission_source: '',
-  formula_id: '',
-})
+  activity_template_name: "",
+  activity_category: "",
+  activity_scope: "",
+  emission_source: "",
+  formula_id: "",
+});
 const rules = reactive({
   activity_template_name: {
     required: true,
-    message: '必填项',
-    trigger: 'blur',
+    message: "必填项",
+    trigger: "blur",
   },
-  formula_id: { required: true, message: '必填项', trigger: 'blur' },
-  activity_scope: { required: true, message: '必填项', trigger: 'blur' },
-  activity_category: { required: true, message: '必填项', trigger: 'blur' },
-  emission_source: { required: true, message: '必填项', trigger: 'blur' },
-})
-const factorV = ref('')
-const unitV = ref('')
-const formulaOptions = ref([])
+  formula_id: { required: true, message: "必填项", trigger: "blur" },
+  activity_scope: { required: true, message: "必填项", trigger: "blur" },
+  activity_category: { required: true, message: "必填项", trigger: "blur" },
+  emission_source: { required: true, message: "必填项", trigger: "blur" },
+});
+const factorV = ref("");
+const unitV = ref("");
+const formulaOptions = ref([]);
 const getFormulaOptions = async () => {
-  let res = await proxy.api.examine.getFormulas()
+  let res = await proxy.api.examine.getFormulas();
   if (res.code == 200) {
-    formulaOptions.value = res.data
+    formulaOptions.value = res.data;
   }
-}
+};
 // 单位
-const unitsOptions = ref([])
+const unitsOptions = ref([]);
 const getUnits = async () => {
-  let res = await proxy.api.examine.getUnits()
+  let res = await proxy.api.examine.getUnits();
   if (res.code == 200) {
-    unitsOptions.value = res.data
+    unitsOptions.value = res.data;
   }
-}
+};
 // 碳排因子
-const factorOptions = ref({})
+const factorOptions = ref({});
 const getFactors = async () => {
-  let res = await proxy.api.examine.getFactors()
+  let res = await proxy.api.examine.getFactors();
   if (res.code == 200) {
-    factorOptions.value = res.data
+    factorOptions.value = res.data;
   }
-}
+};
 
 // 获取编辑模版数据
-const actTemplateData = ref({})
+const actTemplateData = ref({});
 const getActTemplate = async () => {
-
-  loading.value = true
-  let res = await proxy.api.examine.getOneActTemp(props.tid)
-  loading.value = false
+  loading.value = true;
+  let res = await proxy.api.examine.getOneActTemp(props.tid);
+  loading.value = false;
   if (res.code == 200) {
-    actTemplateData.value = res.data
+    actTemplateData.value = res.data;
     form.value = {
       activity_template_name: res.data.activity_template_name,
       activity_category: res.data.activity_category,
       activity_scope: res.data.activity_scope,
       emission_source: res.data.emission_source,
       formula_id: res.data.formula_id,
-    }
-    changeFormula(res.data.formula_id)
+    };
+    changeFormula(res.data.formula_id);
     res.data.data_items.forEach((it) => {
-      it.editable = false
-    })
-    dataItems.value = res.data.data_items
+      it.editable = false;
+    });
+    dataItems.value = res.data.data_items;
   }
-}
+};
 const resetForm = () => {
   form.value = {
-    activity_template_name: '',
-    activity_category: '',
-    activity_scope: '',
-    emission_source: '',
-    formula_id: '',
-  }
-  dataItems.value = []
-  curFormula.value = {}
-}
+    activity_template_name: "",
+    activity_category: "",
+    activity_scope: "",
+    emission_source: "",
+    formula_id: "",
+  };
+  dataItems.value = [];
+  curFormula.value = {};
+};
 watch(
   () => props.show,
   (vlaue) => {
-    console.log(props)
-    showDialog.value = vlaue
+    showDialog.value = vlaue;
     if (showDialog.value) {
-      getFactors()
-      getFormulaOptions()
-      getUnits()
-      resetForm()
+      getFactors();
+      getFormulaOptions();
+      getUnits();
+      resetForm();
       if (props.tid) {
-        getActTemplate()
+        getActTemplate();
       }
     }
   },
   { immediate: true }
-)
+);
 
-const factorForm = ref(null)
-const showFactor = ref(false)
-const curFactorIndex = ref(0)
+const factorForm = ref(null);
+const showFactor = ref(false);
+const curFactorIndex = ref(0);
 const factorChange = (v) => {
   // let node = factorForm.value.getCheckedNodes(true)
   // let curLabel = node[0].label
@@ -401,119 +403,119 @@ const factorChange = (v) => {
   // showFactor.value = false
   // dataItems.value[curFactorIndex.value].factor_id =
   //   factorV.value[factorV.value.length - 1]
-  dataItems.value[curFactorIndex.value].factor_id = v.id
-  dataItems.value[curFactorIndex.value].factor_value = v.name
-  showFactor.value = false
-}
+  dataItems.value[curFactorIndex.value].factor_id = v.id;
+  dataItems.value[curFactorIndex.value].factor_value = v.name;
+  showFactor.value = false;
+};
 const openFactor = (index) => {
-  curFactorIndex.value = index
-  showFactor.value = true
-  dataItems.value[index].editable = true
-}
+  curFactorIndex.value = index;
+  showFactor.value = true;
+  dataItems.value[index].editable = true;
+};
 const closeFactor = () => {
-  showFactor.value = false
-}
+  showFactor.value = false;
+};
 // 因子
 
-const unitForm = ref(null)
-const showUnit = ref(false)
-const curUnitIndex = ref(0)
+const unitForm = ref(null);
+const showUnit = ref(false);
+const curUnitIndex = ref(0);
 const unitChange = (v) => {
-  let node = unitForm.value.getCheckedNodes(true)
-  let curLabel = node[0].label
-  dataItems.value[curUnitIndex.value].unit = curLabel
-  showUnit.value = false
+  let node = unitForm.value.getCheckedNodes(true);
+  let curLabel = node[0].label;
+  dataItems.value[curUnitIndex.value].unit = curLabel;
+  showUnit.value = false;
   // dataItems.value[curFactorIndex.value].unit_id = unitV.value[unitV.value.length - 1]
-}
+};
 const openUnit = (index) => {
-  curUnitIndex.value = index
-  dataItems.value[index].editable = true
-  showUnit.value = true
-}
+  curUnitIndex.value = index;
+  dataItems.value[index].editable = true;
+  showUnit.value = true;
+};
 const closeUnit = () => {
-  showUnit.value = false
-}
+  showUnit.value = false;
+};
 /**计算公式 */
 const changeFormula = (v) => {
   formulaOptions.value.forEach((it) => {
     if (it.formula_id == v) {
-      curFormula.value = it
-      return
+      curFormula.value = it;
+      return;
     }
-  })
-}
+  });
+};
 
 /**数据项操作 */
 const addDataItem = () => {
   let data = {
-    dataitem_name: '',
-    dataitem_name_eng: '',
-    data_type: '基础数据',
-    default_value: '',
-    unit: '缺省',
-    factor_id: '1',
-    factor_value: '缺省',
+    dataitem_name: "",
+    dataitem_name_eng: "",
+    data_type: "基础数据",
+    default_value: "",
+    unit: "缺省",
+    factor_id: "1",
+    factor_value: "缺省",
     editable: true,
-  }
+  };
   if (props.tid) {
-    data.activity_template_id = props.tid
+    data.activity_template_id = props.tid;
   }
-  dataItems.value.push(data)
-}
+  dataItems.value.push(data);
+};
 const deleteItem = async (dataitem_id) => {
-  let res = await proxy.api.examine.deleteTempDataItem(dataitem_id)
+  let res = await proxy.api.examine.deleteTempDataItem(dataitem_id);
   if ((res.data = 200)) {
     ElMessage({
-      type: 'success',
-      message: '删除成功',
-    })
+      type: "success",
+      message: "删除成功",
+    });
   } else {
     ElMessage({
-      type: 'warning',
+      type: "warning",
       message: res.message,
-    })
+    });
   }
-}
+};
 const deleteData = (index) => {
   // 删除
-  ElMessageBox.confirm('确认删除吗？', 'Warning', {
-    confirmButtonText: '确认',
-    cancelButtonText: '取消',
-    type: 'warning',
+  ElMessageBox.confirm("确认删除吗？", "Warning", {
+    confirmButtonText: "确认",
+    cancelButtonText: "取消",
+    type: "warning",
   })
     .then(() => {
       // 在数据库的删除，不在的直接删除
       if (dataItems.value[index].dataitem_id) {
-        deleteItem(dataItems.value[index].dataitem_id)
+        deleteItem(dataItems.value[index].dataitem_id);
       } else {
         ElMessage({
-          type: 'success',
-          message: '删除成功',
-        })
-        dataItems.value.splice(index, 1)
+          type: "success",
+          message: "删除成功",
+        });
+        dataItems.value.splice(index, 1);
       }
     })
     .catch(() => {
       ElMessage({
-        type: 'info',
-        message: '删除已取消',
-      })
-    })
-}
+        type: "info",
+        message: "删除已取消",
+      });
+    });
+};
 const saveDataItem = async (index) => {
-  let through = true
+  let through = true;
   for (let p in dataItems.value[index]) {
-    if (dataItems.value[index][p] == '') {
-      through = false
-      break
+    if (dataItems.value[index][p] == "") {
+      through = false;
+      break;
     }
   }
   if (!through) {
     ElMessage({
-      type: 'warning',
-      message: '有必填项未填写',
-    })
-    return
+      type: "warning",
+      message: "有必填项未填写",
+    });
+    return;
   }
   // 编辑的时候，逐条保存
   if (props.tid) {
@@ -521,100 +523,101 @@ const saveDataItem = async (index) => {
       let res = await proxy.api.examine.editTempDataItem(
         dataItems.value[index].dataitem_id,
         dataItems.value[index]
-      )
+      );
       if (res.code == 200) {
         ElMessage({
-          type: 'success',
-          message: '修改数据项成功',
-        })
-        dataItems.value[index].editable = false
+          type: "success",
+          message: "修改数据项成功",
+        });
+        dataItems.value[index].editable = false;
       } else {
         ElMessage({
-          type: 'warning',
+          type: "warning",
           message: res.message,
-        })
+        });
       }
     } else {
-      let res = await proxy.api.examine.addTempDataItem(dataItems.value[index])
+      let res = await proxy.api.examine.addTempDataItem(dataItems.value[index]);
       if (res.code == 200) {
         ElMessage({
-          type: 'success',
-          message: '新增数据项成功',
-        })
-        dataItems.value[index].editable = false
+          type: "success",
+          message: "新增数据项成功",
+        });
+        dataItems.value[index].editable = false;
       } else {
         ElMessage({
-          type: 'warning',
+          type: "warning",
           message: res.message,
-        })
+        });
       }
     }
   } else {
-    dataItems.value[index].editable = false
+    dataItems.value[index].editable = false;
   }
-}
+};
 const editDataItem = async (index) => {
-  dataItems.value[index].editable = true
-}
+  dataItems.value[index].editable = true;
+};
 
 const addDataItemsBatch = async (activity_template_id) => {
   let res = await proxy.api.examine.addDataItemsBatch({
     activity_template_id,
     data_items: dataItems.value,
-  })
+  });
   if (res.code == 200) {
     ElMessage({
-      type: 'success',
-      message: '保存数据项成功',
-    })
+      type: "success",
+      message: "保存数据项成功",
+    });
   }
-}
+};
 const saveTemplate = async (data) => {
   if (!props.tid || props.if_copy) {
-    let res = await proxy.api.examine.createActTemp(data)
+    let res = await proxy.api.examine.createActTemp(data);
     if (res.code == 200) {
       ElMessage({
-        type: 'success',
-        message: '新增模板成功',
-      })
-      addDataItemsBatch(res.data.activity_id)
+        type: "success",
+        message: "新增模板成功",
+      });
+      addDataItemsBatch(res.data.activity_id);
     } else {
       ElMessage({
-        type: 'warning',
+        type: "warning",
         message: res.message,
-      })
+      });
     }
   } else {
-    let res = await proxy.api.examine.editActTemp(props.tid, data)
+    let res = await proxy.api.examine.editActTemp(props.tid, data);
     if (res.code == 200) {
       ElMessage({
-        type: 'success',
-        message: '编辑模板成功',
-      })
+        type: "success",
+        message: "编辑模板成功",
+      });
+      emits("confirm", { ...data, template_id: props.tid });
     } else {
       ElMessage({
-        type: 'warning',
+        type: "warning",
         message: res.message,
-      })
+      });
     }
   }
-}
-const formRef = ref(null)
+};
+const formRef = ref(null);
 const confirm = async (formRef) => {
   await formRef.validate((valid, fields) => {
     if (valid) {
-      let data = { ...form.value }
-      saveTemplate(data)
-      emits('close')
+      let data = { ...form.value };
+      saveTemplate(data);
+      emits("close");
     } else {
-      console.log('error submit!', fields)
+      console.log("error submit!", fields);
     }
-  })
-}
+  });
+};
 const close = (formRef) => {
-  formRef.resetFields()
-  emits('close')
-}
+  formRef.resetFields();
+  emits("close");
+};
 </script>
 <style scoped>
 .c-main {
@@ -635,7 +638,7 @@ const close = (formRef) => {
 .edit-icon {
   width: 20px;
   height: 20px;
-  background: url('@/assets/images/edit-icon.png') no-repeat 0 0/20px 20px;
+  background: url("@/assets/images/edit-icon.png") no-repeat 0 0/20px 20px;
 }
 .add-data {
   display: flex;

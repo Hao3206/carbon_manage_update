@@ -175,7 +175,7 @@
         </div>
         <el-row>
           <el-col :span="12">
-            <el-form-item label="计算公式" prop="dataType">
+            <el-form-item label="计算公式">
               <el-input
                 readonly
                 class="w280"
@@ -185,7 +185,7 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="公式预览" prop="dataType">
+            <el-form-item label="公式预览">
               <el-input
                 readonly
                 class="w280"
@@ -197,7 +197,7 @@
         </el-row>
         <el-row>
           <el-col :span="24">
-            <el-form-item label="计算过程预览" prop="dataType">
+            <el-form-item label="计算过程预览">
               <el-input readonly v-model="formulaData.calculation_preview">
               </el-input>
             </el-form-item>
@@ -205,7 +205,7 @@
         </el-row>
         <el-row>
           <el-col :span="24">
-            <el-form-item label="碳排结果" prop="dataType">
+            <el-form-item label="碳排结果">
               <el-input readonly v-model="formulaData.carbon_emission">
               </el-input> </el-form-item
           ></el-col>
@@ -345,10 +345,28 @@ const getAct = async () => {
     formulaData.value.formula_content = res.data.formula_content;
   }
 };
+const resetForm = () => {
+  dataItems.value = [];
+
+  form.template_cat = ""; //模版分类
+  form.activity_name = ""; //设施活动名称
+  form.template_id = ""; //模板
+  form.report_id = "";
+  form.report_data = [];
+
+  formulaData.value = {
+    formula_id: "",
+    formula_name: "",
+    carbon_emission: "",
+    calculation_preview: "",
+    formula_content: "",
+  };
+};
 watch(
   () => props.show,
   (value) => {
     showDialog.value = value;
+    resetForm();
     if (value) {
       if (props.editType == "edit") {
         getAct();
@@ -385,7 +403,17 @@ const cancelTemp = () => {
   showTemp.value = false;
 };
 const saveTemp = (data) => {
-  console.log(data);
+  // 编辑模版成功需要刷新
+  // 刷新模板信息
+  templatesOptions.value.forEach((it) => {
+    if (it.value == data.template_id) {
+      it.label = data.activity_template_name;
+      return;
+    }
+  });
+  if (data.template_id == form.template_id) {
+    templatesChange(data.template_id);
+  }
   // showTemp.value = false
 };
 // 编辑月数据

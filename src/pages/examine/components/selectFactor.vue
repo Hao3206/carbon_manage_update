@@ -57,7 +57,11 @@
           <el-table-column label="单位" prop="functionalUnit" width="180" />
           <el-table-column label="碳排因子值" prop="carbonValue" />
           <el-table-column label="适用区域" prop="areaTypical" />
-          <el-table-column label="原始数据采集时间" width="180" prop="updateTime" />
+          <el-table-column
+            label="原始数据采集时间"
+            width="180"
+            prop="updateTime"
+          />
           <el-table-column label="操作">
             <template #default="scope">
               <el-link type="primary"
@@ -85,7 +89,7 @@
   </el-dialog>
 </template>
 <script setup>
-import { Search } from '@element-plus/icons-vue'
+import { Search } from "@element-plus/icons-vue";
 import {
   defineProps,
   defineEmits,
@@ -93,46 +97,45 @@ import {
   ref,
   reactive,
   getCurrentInstance,
-} from 'vue'
+} from "vue";
 const props = defineProps({
   show: {
     type: Boolean,
   },
-})
+});
 
-const { proxy } = getCurrentInstance()
-const emits = defineEmits(['close', 'confirm'])
+const { proxy } = getCurrentInstance();
+const emits = defineEmits(["close", "confirm"]);
 const close = () => {
-  emits('close')
-}
+  emits("close");
+};
 const confirm = () => {
-  emits('confirm', currentRow.value)
-}
-const showDialog = ref(false)
+  emits("confirm", currentRow.value);
+};
+const showDialog = ref(false);
 watch(
   () => props.show,
   (vlaue) => {
-    showDialog.value = vlaue
+    showDialog.value = vlaue;
   },
   { immediate: true }
-)
+);
 //   过滤
 const filters = ref({
-  carbon_library_id: '',
-  name: '',
-  functionalUnit: '',
-})
+  carbon_library_id: "",
+  name: "",
+  functionalUnit: "",
+});
 // 数据
-const libaries = ref([])
+const libaries = ref([]);
 const getFactorLibraries = async () => {
-  let res = await proxy.api.examine.getFactorLibraries()
+  let res = await proxy.api.examine.getFactorLibraries();
   if (res.code == 200) {
-    console.log(res.data)
-    libaries.value = res.data
-    getFactors(1)
+    libaries.value = res.data;
+    getFactors(1);
   }
-}
-getFactorLibraries()
+};
+getFactorLibraries();
 const tableData = ref({
   records: [],
   pagination: {
@@ -141,21 +144,21 @@ const tableData = ref({
     totalRecords: 0,
     totalPages: 0,
   },
-})
+});
 
 const getFactors = async (page) => {
   let res = await proxy.api.examine.getFactorsList({
     ...filters.value,
     page,
     limit: 10,
-  })
+  });
   if (res.code == 200) {
-    tableData.value = res.data
+    tableData.value = res.data;
   }
-}
-const currentRow = ref({})
+};
+const currentRow = ref({});
 const handleCurrentChange = (val) => {
-  currentRow.value = val
-}
+  currentRow.value = val;
+};
 </script>
 <style scoped></style>

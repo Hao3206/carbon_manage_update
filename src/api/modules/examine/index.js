@@ -48,7 +48,7 @@ export const addDataItemsBatch = (data) => {
 };
 
 export const deleteTempDataItem = (dataitem_id) =>
-  $post(`/activities/templates/dataitems/${dataitem_id}`);
+  $delete(`/activities/templates/dataitems/${dataitem_id}`);
 
 export const editTempDataItem = (dataitem_id, data) =>
   $post(`/activities/templates/dataitems/${dataitem_id}`, data);
