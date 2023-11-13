@@ -120,7 +120,7 @@
                             v-model="scope.row.default_value"
                             type="number"
                             placeholder=""
-                            @blur="changeDefaultValue"
+                            @blur="changeDefaultValue(scope.row)"
                           />
                         </li>
                       </ul>
@@ -399,7 +399,7 @@ const changeMonthData = (item) => {
       total += item.values[p] * 1;
     }
   }
-  item.default_value = total;
+  item.default_value = total.toFixed(3);
 };
 const changeDefaultValue = (it) => {
   let average;
