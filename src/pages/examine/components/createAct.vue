@@ -10,13 +10,6 @@
   >
     <div class="c-main">
       <el-form ref="formRef" :model="form" :rules="rules" label-position="top">
-        <el-row>
-          <el-col :span="24">
-            <el-form-item label="活动名称" prop="activity_name">
-              <el-input class="w280" v-model="form.activity_name"></el-input>
-            </el-form-item>
-          </el-col>
-        </el-row>
         <div class="part-title" v-if="editType == 'create'">
           模版选择
           <el-link type="primary" @click="openCreateTemp" class="ml20 f14">
@@ -33,12 +26,13 @@
           </el-link>
         </div>
         <el-row v-if="editType == 'create'">
-          <el-col :span="6">
+          <el-col :span="12">
             <el-form-item label="模板分类选择">
               <el-tree-select
                 v-model="form.template_cat"
                 :data="templatesCatOptions"
                 node-key="value"
+                @change="templateCatChange"
               >
                 <template #default="{ node, data }">
                   <div v-if="!node.isLeaf"></div>
@@ -55,7 +49,7 @@
               </el-tree-select>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="12">
             <el-form-item class="ml20" label="模板选择" prop="template_id">
               <el-select v-model="form.template_id" @change="templatesChange">
                 <el-option
@@ -68,7 +62,13 @@
             </el-form-item>
           </el-col>
         </el-row>
-
+        <el-row>
+          <el-col :span="24">
+            <el-form-item label="设施/活动名称" prop="activity_name">
+              <el-input class="w280" v-model="form.activity_name"></el-input>
+            </el-form-item>
+          </el-col>
+        </el-row>
         <div class="part-title">数据填报</div>
         <el-row>
           <el-col :span="24">
@@ -216,7 +216,7 @@
   ></editTemplate>
 </template>
 <script setup>
-import { ElMessage } from 'element-plus'
+import { ElMessage } from "element-plus";
 import {
   defineProps,
   defineEmits,
@@ -224,9 +224,9 @@ import {
   ref,
   reactive,
   getCurrentInstance,
-} from 'vue'
-import editTemplate from './editTemplate.vue'
-const { proxy } = getCurrentInstance()
+} from "vue";
+import editTemplate from "./editTemplate.vue";
+const { proxy } = getCurrentInstance();
 const props = defineProps({
   show: {
     type: Boolean,
@@ -240,190 +240,208 @@ const props = defineProps({
   activity_id: {
     type: [String, Number],
   },
-})
-const showDialog = ref(false)
-const emits = defineEmits(['close', 'confirm'])
-let formRef = ref(null)
+});
+const showDialog = ref(false);
+const emits = defineEmits(["close", "confirm"]);
+let formRef = ref(null);
 const form = reactive({
-  template_cat: '', //模版分类
-  activity_name: '', //设施活动名称
-  template_id: '', //模板
-  report_id: '',
+  template_cat: "", //模版分类
+  activity_name: "", //设施活动名称
+  template_id: "", //模板
+  report_id: "",
   report_data: [],
-})
+});
 const formulaData = ref({
-  formula_id: '',
-  formula_name: '',
-  carbon_emission: '',
-  calculation_preview: '',
-  formula_content: '',
-})
+  formula_id: "",
+  formula_name: "",
+  carbon_emission: "",
+  calculation_preview: "",
+  formula_content: "",
+});
 const rules = reactive({
   //   emissionSource: { required: true, message: '必填项', trigger: 'blur' },
-  activity_name: { required: true, message: '必填项', trigger: 'blur' },
-  template_id: { required: true, message: '必填项', trigger: 'blur' },
-})
+  activity_name: { required: true, message: "必填项", trigger: "blur" },
+  template_id: { required: true, message: "必填项", trigger: "blur" },
+});
 /**模板数据 */
-const templatesCatOptions = ref([])
-const templatesOptions = ref([])
-const templateDetail = ref({})
-const dataItems = ref([])
+const templatesCatOptions = ref([]);
+const templatesOptions = ref([]);
+const templateDetail = ref({});
+const dataItems = ref([]);
+const getTemplateListChildren = async (v) => {
+  let res = await proxy.api.examine.getTemplateListChildren(v);
+  if (res && res.code == 200) {
+    templatesOptions.value = res.data;
+  }
+};
+const autoFillName = (template_id) => {
+  templatesOptions.value.forEach((it) => {
+    if (it.value == template_id) {
+      form.activity_name = it.label;
+      return;
+    }
+  });
+};
+const templateCatChange = (template_id) => {
+  getTemplateListChildren(template_id);
+};
 const templatesChange = async (template_id) => {
-  let res = await proxy.api.examine.getOneActTemp(template_id)
+  autoFillName(template_id);
+  let res = await proxy.api.examine.getOneActTemp(template_id);
   if (res.code == 200) {
     if (
-      Object.prototype.toString.call(res.data.data_items) == '[object Array]'
+      Object.prototype.toString.call(res.data.data_items) == "[object Array]"
     ) {
       res.data.data_items.forEach((it) => {
-        it.visible = false
-        it.values = {}
-        let average = 0
+        it.visible = false;
+        it.values = {};
+        let average = 0;
         if (!isNaN(it.default_value)) {
-          average = (it.default_value / 12).toFixed(3)
+          average = (it.default_value / 12).toFixed(3);
         }
         for (let i = 1; i <= 12; i++) {
-          it.values[i] = average
+          it.values[i] = average;
         }
-      })
-      dataItems.value = res.data.data_items || []
+      });
+      dataItems.value = res.data.data_items || [];
     }
-    formulaData.value.formula_id = res.data.formula_id
-    formulaData.value.formula_name = res.data.formula_name
-    formulaData.value.formula_content = res.data.formula_content
-    templateDetail.value = res.data ? res.data : { data_items: [] }
+    formulaData.value.formula_id = res.data.formula_id;
+    formulaData.value.formula_name = res.data.formula_name;
+    formulaData.value.formula_content = res.data.formula_content;
+    templateDetail.value = res.data ? res.data : { data_items: [] };
   }
-}
-const automatic = ref(true)
+};
+const automatic = ref(true);
 const getTemplateAct = async () => {
-  let res = await proxy.api.examine.getTemplateAct()
+  let res = await proxy.api.examine.getTemplateAct();
   if (res.code == 200) {
-    templatesCatOptions.value = res.data ? res.data : []
+    templatesCatOptions.value = res.data ? res.data : [];
   }
-}
+};
 const getAct = async () => {
-  console.log(2)
-  let res = await proxy.api.examine.getOneActivity(props.activity_id)
+  console.log(2);
+  let res = await proxy.api.examine.getOneActivity(props.activity_id);
   if (res.code == 200) {
-    form.activity_name = res.data.activity_name || ''
-    form.template_id = res.data.template_id
-    form.report_data = res.data.data_items
-    dataItems.value = res.data.data_items
-    formulaData.value.formula_id = res.data.formula_id
-    formulaData.value.formula_name = res.data.formula_name
-    formulaData.value.formula_content = res.data.formula_content
+    form.activity_name = res.data.activity_name || "";
+    form.template_id = res.data.template_id;
+    form.report_data = res.data.data_items;
+    dataItems.value = res.data.data_items;
+    formulaData.value.formula_id = res.data.formula_id;
+    formulaData.value.formula_name = res.data.formula_name;
+    formulaData.value.formula_content = res.data.formula_content;
   }
-}
+};
 watch(
   () => props.show,
   (value) => {
-    showDialog.value = value
+    showDialog.value = value;
     if (value) {
-      if (props.editType == 'edit') {
-        getAct()
+      if (props.editType == "edit") {
+        getAct();
       }
-      getTemplateAct()
+      getTemplateAct();
     }
   },
   { immediate: true }
-)
+);
 
 // 编辑模版
-const showTemp = ref(false)
-const curTemplateAct = ref({})
-const curTemplateAct2 = ref({})
+const showTemp = ref(false);
+const curTemplateAct = ref({});
+const curTemplateAct2 = ref({});
 
 const openCreateTemp = () => {
-  showTemp.value = true
-  curTemplateAct.value = {}
-}
+  showTemp.value = true;
+  curTemplateAct.value = {};
+};
 const copyCreateTemp = (data) => {
-  console.log(data)
-  let data1 = { value: data, label: '二氧化碳灭火剂更换/消耗' }
-  let data2 = { value: true }
-  showTemp.value = true
-  curTemplateAct.value = data1
-  curTemplateAct2.value = data2
-}
+  console.log(data);
+  let data1 = { value: data, label: "二氧化碳灭火剂更换/消耗" };
+  let data2 = { value: true };
+  showTemp.value = true;
+  curTemplateAct.value = data1;
+  curTemplateAct2.value = data2;
+};
 const openEditTemp = (data) => {
-  console.log(data)
-  let data2 = { value: false }
-  showTemp.value = true
-  curTemplateAct.value = data
-  curTemplateAct2.value = data2
-}
+  console.log(data);
+  let data2 = { value: false };
+  showTemp.value = true;
+  curTemplateAct.value = data;
+  curTemplateAct2.value = data2;
+};
 const cancelTemp = () => {
-  showTemp.value = false
-}
+  showTemp.value = false;
+};
 const saveTemp = (data) => {
-  console.log(data)
+  console.log(data);
   // showTemp.value = false
-}
+};
 // 编辑月数据
 const openEditDataItem = (index) => {
-  console.log('open_month')
-  dataItems.value[index].visible = true
-}
+  console.log("open_month");
+  dataItems.value[index].visible = true;
+};
 /**取消保存数据 */
 const cancelDatas = (index) => {
-  dataItems.value[index].visible = false
-}
+  dataItems.value[index].visible = false;
+};
 /**保存数据 */
 const saveDatas = (index) => {
-  let item = dataItems.value[index]
-  item.default_value = 0
+  let item = dataItems.value[index];
+  item.default_value = 0;
   for (let k in item.values) {
-    item.default_value += item.values[k] * 1
+    item.default_value += item.values[k] * 1;
   }
-  item.default_value = Math.round(item.default_value * 100) / 100
-  item.visible = false
-}
+  item.default_value = Math.round(item.default_value * 100) / 100;
+  item.visible = false;
+};
 
 const calculatePreview = async () => {
   if (!form.template_id) {
     ElMessage({
-      type: 'warning',
-      message: '未选择模板',
-    })
-    return
+      type: "warning",
+      message: "未选择模板",
+    });
+    return;
   }
   let res = await proxy.api.examine.calculatePreview({
     template_id: form.template_id,
     activity_data: dataItems.value,
     formula_id: formulaData.value.formula_id,
-  })
-  console.log(res)
+  });
+  console.log(res);
   if (res.code == 200) {
-    formulaData.value.carbon_emission = res.data.emission
-    formulaData.value.calculation_preview = res.data.calculation_process
+    formulaData.value.carbon_emission = res.data.emission;
+    formulaData.value.calculation_preview = res.data.calculation_process;
   }
-}
+};
 const close = (formRef) => {
-  formRef.resetFields()
-  emits('close')
-}
+  formRef.resetFields();
+  emits("close");
+};
 const confirm = async (formRef) => {
   await formRef.validate((valid, fields) => {
     if (valid) {
-      form.report_data = []
+      form.report_data = [];
       dataItems.value.forEach((it) => {
         form.report_data.push({
           dataitem_id: it.dataitem_id,
           values: it.values,
-        })
-      })
-      emits('confirm', form)
+        });
+      });
+      emits("confirm", form);
     } else {
-      console.log('error submit!', fields)
+      console.log("error submit!", fields);
     }
-  })
+  });
   // emits('close')
-}
+};
 
 const casprops = {
-  expandTrigger: 'click',
-  value: 'value',
-  label: 'label',
-}
+  expandTrigger: "click",
+  value: "value",
+  label: "label",
+};
 </script>
 <style scoped lang="scss">
 :deep().el-tree-node__expand-icon {
@@ -477,7 +495,7 @@ const casprops = {
 .edit-icon {
   width: 20px;
   height: 20px;
-  background: url('@/assets/images/edit-icon.png') no-repeat 0 0/20px 20px;
+  background: url("@/assets/images/edit-icon.png") no-repeat 0 0/20px 20px;
 }
 .popup {
   width: 310px;

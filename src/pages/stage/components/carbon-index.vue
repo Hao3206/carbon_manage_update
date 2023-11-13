@@ -7,7 +7,7 @@
           >tCO₂e</span
         >
       </div>
-      <span class="unit">查看目标设定</span>
+      <span class="unit" @click="jumpToPlan">查看目标设定</span>
     </div>
     <div class="chart-wrap">
       <v-chart class="chart" :option="option" autoresize />
@@ -15,16 +15,18 @@
   </div>
 </template>
 <script setup>
-import { use } from 'echarts/core'
-import { CanvasRenderer } from 'echarts/renderers'
-import { BarChart } from 'echarts/charts'
+import { use } from "echarts/core";
+import { CanvasRenderer } from "echarts/renderers";
+import { BarChart } from "echarts/charts";
 import {
   TitleComponent,
   TooltipComponent,
   LegendComponent,
-} from 'echarts/components'
-import VChart, { THEME_KEY } from 'vue-echarts'
-import { ref, provide, defineProps, watch } from 'vue'
+} from "echarts/components";
+import VChart, { THEME_KEY } from "vue-echarts";
+import { ref, provide, defineProps, watch } from "vue";
+import { useRouter } from "vue-router";
+const router = useRouter();
 
 use([
   CanvasRenderer,
@@ -32,41 +34,41 @@ use([
   TitleComponent,
   TooltipComponent,
   LegendComponent,
-])
+]);
 const props = defineProps({
   data: {
     type: Object,
     default: () => {
-      return {}
+      return {};
     },
   },
-})
+});
 
-provide(THEME_KEY, 'light')
-const origionData = ref({})
+provide(THEME_KEY, "light");
+const origionData = ref({});
 // 图表
 const option = ref({
   tooltip: {
-    formatter: '{a} : {c}',
+    formatter: "{a} : {c}",
   },
   legend: {
-    icon: 'circle',
-    orient: 'vertical',
-    left: '70%',
+    icon: "circle",
+    orient: "vertical",
+    left: "70%",
     itemGap: 26,
     itemHeight: 8,
     itemWidth: 8,
     data: [],
   },
   grid: {
-    top: '3%',
-    left: '3%',
-    right: '40%',
-    bottom: '3%',
+    top: "3%",
+    left: "3%",
+    right: "40%",
+    bottom: "3%",
     containLabel: true,
   },
   xAxis: {
-    type: 'value',
+    type: "value",
     boundaryGap: [0, 0.01],
     axisLine: {
       show: false,
@@ -77,35 +79,35 @@ const option = ref({
     show: false,
   },
   yAxis: {
-    type: 'category',
+    type: "category",
     data: [],
     axisLine: {
       show: false,
     },
   },
   series: [],
-})
+});
 watch(
   () => props.data,
   (v) => {
     if (v) {
-      origionData.value = JSON.parse(JSON.stringify(v))
-      let legendData = []
+      origionData.value = JSON.parse(JSON.stringify(v));
+      let legendData = [];
       origionData.value.forEach((it) => {
-        legendData.push(it.title_display)
-        option.value.legend.data = legendData
+        legendData.push(it.title_display);
+        option.value.legend.data = legendData;
         option.value.series.push({
           name: it.title_display,
-          type: 'bar',
+          type: "bar",
           data: [it.value],
           barWidth: 28,
           label: {
-            formatter: '{c}',
+            formatter: "{c}",
             show: true, //开启显示
-            position: 'right', //在上方显示
+            position: "right", //在上方显示
             textStyle: {
               //数值样式
-              color: '#191D23',
+              color: "#191D23",
               fontSize: 12,
             },
           },
@@ -116,11 +118,16 @@ watch(
               barBorderRadius: [0, 6, 6, 0],
             },
           },
-        })
-      })
+        });
+      });
     }
   }
-)
+);
+const jumpToPlan = () => {
+  router.push({
+    path: "/carbon-plan",
+  });
+};
 </script>
 
 <style scoped>
