@@ -9,6 +9,7 @@ import carbonPlan from './module/carbon-plan'
 import training from './module/training'
 import news from './module/news'
 import factor from './module/factor'
+import life from './module/life'
 
 const routes = [
   {
@@ -24,6 +25,7 @@ const routes = [
       ...training,
       ...news,
       ...factor,
+      ...life
     ],
     redirect: '/stage',
   },

@@ -36,7 +36,7 @@ import './assets/styles/css/public.css'
 import './assets/styles/css/main.css'
 // 图标字体
 import '@/assets/iconfont/iconfont.js'
-import"./assets/iconfont/iconfont.css";
+import "./assets/iconfont/iconfont.css";
 
 
 for (const [key, component] of Object.entries(ElementPlusIconsVue)) {

@@ -59,55 +59,55 @@ export default {
         {
           path: '/stage',
           text: '碳工作台',
-          icon: 'dianpumokuai',
           // children: [
           //   {
-          //     path: '',
-          //     text: '商品分类',
+          //     path: '/stage',
+          //     text: '碳工作台',
+          //   },
+          //   {
+          //     path: '/stage/life',
+          //     text: '生命周期模型',
           //   },
           // ],
+        },
+
+        {
+          path: '/life',
+          text: '产品碳足迹',
         },
         {
           path: '/examine',
           text: '组织碳盘查',
-          icon: 'dianpumokuai',
         },
         {
           path: '/carbon-plan',
           text: '碳排计划管理',
-          icon: 'dianpumokuai',
         },
         {
           path: '/news',
           text: '行业资讯',
-          icon: 'dianpumokuai',
         },
         {
           path: '/training/online',
           text: '碳咨询服务',
-          icon: 'dianpumokuai',
           children: [
             {
               path: '/training/online',
               text: '线上培训',
-              icon: 'dianpumokuai',
             },
             {
               path: '/training/offline',
               text: '线下培训',
-              icon: 'dianpumokuai',
             },
           ],
         },
         {
           path: '/factor',
           text: '环境影响因子库',
-          icon: 'dianpumokuai',
         },
         {
           path: '/approve',
           text: '我的认证',
-          icon: 'dianpumokuai',
         },
       ],
     }
@@ -190,8 +190,8 @@ export default {
   outline: 0 !important;
   background: rgba(91, 187, 123, 0.15);
 }
-:deep() .el-menu-item{
-  padding-right: 32px!important;
+:deep() .el-menu-item {
+  padding-right: 32px !important;
 }
 :deep() .el-menu-item.is-active:after {
   content: '';
@@ -199,11 +199,11 @@ export default {
   height: 40px;
   border-top-left-radius: 6px;
   border-bottom-left-radius: 6px;
-  background: #1F4B3F;
+  background: #1f4b3f;
   right: -16px;
   position: absolute;
 }
-:deep().el-sub-menu__title{
+:deep().el-sub-menu__title {
   line-height: 40px;
   height: 40px;
   margin-bottom: 20px;

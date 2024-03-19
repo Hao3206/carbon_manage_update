@@ -1,8 +1,8 @@
 @font-face {
   font-family: "iconfont"; /* Project id 4031818 */
-  src: url('iconfont.woff2?t=1682254716311') format('woff2'),
-       url('iconfont.woff?t=1682254716311') format('woff'),
-       url('iconfont.ttf?t=1682254716311') format('truetype');
+  src: url('iconfont.woff2?t=1710756415197') format('woff2'),
+       url('iconfont.woff?t=1710756415197') format('woff'),
+       url('iconfont.ttf?t=1710756415197') format('truetype');
 }
 
 .iconfont {
@@ -11,6 +11,70 @@
   font-style: normal;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-jisuan:before {
+  content: "\e6ba";
+}
+
+.icon-chanpin:before {
+  content: "\e611";
+}
+
+.icon-weixian:before {
+  content: "\e684";
+}
+
+.icon-shengchanguanli:before {
+  content: "\e647";
+}
+
+.icon-feishui:before {
+  content: "\e608";
+}
+
+.icon-feiqi:before {
+  content: "\e60a";
+}
+
+.icon-gufei:before {
+  content: "\e697";
+}
+
+.icon-dengpaotishi:before {
+  content: "\e625";
+}
+
+.icon-yingyongguanli:before {
+  content: "\e9ee";
+}
+
+.icon-circler-layout:before {
+  content: "\e9fb";
+}
+
+.icon-baozhuangguige:before {
+  content: "\e678";
+}
+
+.icon-edit-3:before {
+  content: "\e622";
+}
+
+.icon-edit-31:before {
+  content: "\e624";
+}
+
+.icon-copy:before {
+  content: "\e610";
+}
+
+.icon-delete:before {
+  content: "\e6dd";
+}
+
+.icon-set:before {
+  content: "\e8b7";
 }
 
 .icon-icon5:before {

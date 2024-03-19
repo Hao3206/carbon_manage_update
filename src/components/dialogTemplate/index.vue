@@ -34,8 +34,8 @@ const confirm = () => {
 const showDialog = ref(false)
 watch(
   () => props.show,
-  (vlaue) => {
-    showDialog.value = vlaue
+  (value) => {
+    showDialog.value = value
   },
   { immediate: true }
 )

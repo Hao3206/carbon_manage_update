@@ -6,6 +6,118 @@
   "description": "浙东碳交易",
   "glyphs": [
     {
+      "icon_id": "22761391",
+      "name": "计算",
+      "font_class": "jisuan",
+      "unicode": "e6ba",
+      "unicode_decimal": 59066
+    },
+    {
+      "icon_id": "147997",
+      "name": "产品",
+      "font_class": "chanpin",
+      "unicode": "e611",
+      "unicode_decimal": 58897
+    },
+    {
+      "icon_id": "5651508",
+      "name": "危险",
+      "font_class": "weixian",
+      "unicode": "e684",
+      "unicode_decimal": 59012
+    },
+    {
+      "icon_id": "20075854",
+      "name": "生产管理",
+      "font_class": "shengchanguanli",
+      "unicode": "e647",
+      "unicode_decimal": 58951
+    },
+    {
+      "icon_id": "22395888",
+      "name": "废水",
+      "font_class": "feishui",
+      "unicode": "e608",
+      "unicode_decimal": 58888
+    },
+    {
+      "icon_id": "22395889",
+      "name": "废气",
+      "font_class": "feiqi",
+      "unicode": "e60a",
+      "unicode_decimal": 58890
+    },
+    {
+      "icon_id": "33257547",
+      "name": "固废",
+      "font_class": "gufei",
+      "unicode": "e697",
+      "unicode_decimal": 59031
+    },
+    {
+      "icon_id": "145425",
+      "name": "灯泡提示",
+      "font_class": "dengpaotishi",
+      "unicode": "e625",
+      "unicode_decimal": 58917
+    },
+    {
+      "icon_id": "16999185",
+      "name": "应用管理",
+      "font_class": "yingyongguanli",
+      "unicode": "e9ee",
+      "unicode_decimal": 59886
+    },
+    {
+      "icon_id": "18170969",
+      "name": "圆形布局",
+      "font_class": "circler-layout",
+      "unicode": "e9fb",
+      "unicode_decimal": 59899
+    },
+    {
+      "icon_id": "24271966",
+      "name": "包装规格",
+      "font_class": "baozhuangguige",
+      "unicode": "e678",
+      "unicode_decimal": 59000
+    },
+    {
+      "icon_id": "35229011",
+      "name": "加",
+      "font_class": "edit-3",
+      "unicode": "e622",
+      "unicode_decimal": 58914
+    },
+    {
+      "icon_id": "35229025",
+      "name": "编辑",
+      "font_class": "edit-31",
+      "unicode": "e624",
+      "unicode_decimal": 58916
+    },
+    {
+      "icon_id": "27253650",
+      "name": "复制",
+      "font_class": "copy",
+      "unicode": "e610",
+      "unicode_decimal": 58896
+    },
+    {
+      "icon_id": "35088536",
+      "name": "删除",
+      "font_class": "delete",
+      "unicode": "e6dd",
+      "unicode_decimal": 59101
+    },
+    {
+      "icon_id": "11372694",
+      "name": "设置",
+      "font_class": "set",
+      "unicode": "e8b7",
+      "unicode_decimal": 59575
+    },
+    {
       "icon_id": "8361849",
       "name": "学士帽",
       "font_class": "icon5",
