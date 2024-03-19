@@ -1,8 +1,8 @@
 @font-face {
   font-family: "iconfont"; /* Project id 4031818 */
-  src: url('iconfont.woff2?t=1710756415197') format('woff2'),
-       url('iconfont.woff?t=1710756415197') format('woff'),
-       url('iconfont.ttf?t=1710756415197') format('truetype');
+  src: url('iconfont.woff2?t=1710842543728') format('woff2'),
+       url('iconfont.woff?t=1710842543728') format('woff'),
+       url('iconfont.ttf?t=1710842543728') format('truetype');
 }
 
 .iconfont {
@@ -11,6 +11,22 @@
   font-style: normal;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-chandizhicai:before {
+  content: "\e629";
+}
+
+.icon-daochu:before {
+  content: "\e600";
+}
+
+.icon-daoru:before {
+  content: "\ee34";
+}
+
+.icon-save1:before {
+  content: "\e616";
 }
 
 .icon-jisuan:before {

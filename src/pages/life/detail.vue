@@ -9,174 +9,182 @@
       </div>
     </div>
     <div class="c-card">
-      <el-tabs class="demo-tabs" v-model="activeName" @tab-click="handleClick">
-        <el-tab-pane label="碳足迹结果" name="tab1">
-          <div class="part1">
-            <div class="part-title">产品信息</div>
-            <div class="part-main">
-              <div class="flex-l c-left">
-                <div class="box">
-                  <div class="label">产品名称</div>
-                  <div class="value">XXX</div>
-                </div>
-                <div class="box">
-                  <div class="label">产品类型</div>
-                  <div class="value">XXX</div>
-                </div>
-                <div class="box">
-                  <div class="label">型号</div>
-                  <div class="value">XXX</div>
-                </div>
-                <div class="box">
-                  <div class="label">数据统计时段</div>
-                  <div class="value">XXX</div>
-                </div>
-                <div class="box">
-                  <div class="label">数量（单位）</div>
-                  <div class="value">XXX</div>
-                </div>
-                <div class="box">
-                  <div class="label">生命周期边界</div>
-                  <div class="value">从摇篮到大门（从资源开采到产品出厂）</div>
-                </div>
-              </div>
-              <div class="c-right">
-                <el-upload
-                  class="wp upload"
-                  drag
-                  :action="uploadUrl"
-                  name="file"
-                  multiple
-                  :on-success="businessLicenseSuccess"
-                >
-                  <!-- <el-icon class="el-icon--upload"><upload-filled /></el-icon> -->
-                  <div class="upload-icon">+</div>
-                  <div class="el-upload__text">上传</div>
-                  <!-- <template #tip> -->
-                  <div class="lhn1 color-808080">
-                    支持 pdf、png、jpg、xlsx、doc、docx、zip
-                    格式，文件大小不超过10MB
-                  </div>
-                  <!-- </template> -->
-                </el-upload>
-              </div>
+      <div class="c-tabs">
+        <a class="active" href="javascript:;">碳足迹结果</a>
+        <a href="javascript:;" @click="jumpToProduct">生命周期建模</a>
+      </div>
+      <div class="part1">
+        <div class="part-title">产品信息</div>
+        <div class="part-main">
+          <div class="flex-l c-left">
+            <div class="box">
+              <div class="label">产品名称</div>
+              <div class="value">XXX</div>
+            </div>
+            <div class="box">
+              <div class="label">产品类型</div>
+              <div class="value">XXX</div>
+            </div>
+            <div class="box">
+              <div class="label">型号</div>
+              <div class="value">XXX</div>
+            </div>
+            <div class="box">
+              <div class="label">数据统计时段</div>
+              <div class="value">XXX</div>
+            </div>
+            <div class="box">
+              <div class="label">数量（单位）</div>
+              <div class="value">XXX</div>
+            </div>
+            <div class="box">
+              <div class="label">生命周期边界</div>
+              <div class="value">从摇篮到大门（从资源开采到产品出厂）</div>
             </div>
           </div>
-          <div class="part2">
-            <div class="part-title flex-bt">
-              <div>碳足迹结果</div>
-              <div>
-                <el-button>导出数据</el-button>
-                <el-button type="primary">导入CPCD</el-button>
+          <div class="c-right">
+            <el-upload
+              class="wp upload"
+              drag
+              :action="uploadUrl"
+              name="file"
+              multiple
+              :on-success="businessLicenseSuccess"
+            >
+              <!-- <el-icon class="el-icon--upload"><upload-filled /></el-icon> -->
+              <div class="upload-icon">+</div>
+              <div class="el-upload__text">上传</div>
+              <!-- <template #tip> -->
+              <div class="lhn1 color-808080">
+                支持 pdf、png、jpg、xlsx、doc、docx、zip
+                格式，文件大小不超过10MB
               </div>
-            </div>
-            <div class="part-main">
-              <div class="c-left">
-                <div class="box">
-                  <div class="text">
-                    <div>产品碳足迹</div>
-                    <span>产品生命周期内产生的温室气体排放量</span>
-                  </div>
-                  <div class="value">4.00 <span>kgCO₂e/Piece(s)</span></div>
-                </div>
+              <!-- </template> -->
+            </el-upload>
+          </div>
+        </div>
+      </div>
+      <div class="part2">
+        <div class="part-title flex-bt flex-mid">
+          <div>碳足迹结果</div>
+          <div class="flex-l">
+            <el-button class="mr10">
+              <i class="iconfont icon-daochu mr5"></i>
+              导出数据
+            </el-button>
+            <el-upload
+              v-model:file-list="fileList"
+              class="upload-demo"
+              :action="uploadUrl"
+              :on-preview="handlePreview"
+              :on-remove="handleRemove"
+              list-type="picture"
+            >
+              <el-button type="primary"
+                ><i class="iconfont icon-daoru mr5"></i>导入CPCD</el-button
+              >
+              <!-- <template #tip>
+                    <div class="el-upload__tip">
+                      jpg/png files with a size less than 500kb
+                    </div>
+                  </template> -->
+            </el-upload>
+          </div>
+        </div>
+        <div class="part-main">
+          <div class="c-left">
+            <div class="box">
+              <div class="text">
+                <div>产品碳足迹</div>
+                <span>产品生命周期内产生的温室气体排放量</span>
               </div>
-              <div class="c-right">
-                <div class="box">
-                  <div class="title">交通运输占比</div>
-                  <div class="data">0.00%</div>
-                  <div class="unit">0.00 <span>kgCO₂e/Piece(s)</span></div>
-                </div>
-                <div class="box">
-                  <div class="title">原材料占比</div>
-                  <div class="data">100.00%</div>
-                  <div class="unit">0.00 <span>kgCO₂e/Piece(s)</span></div>
-                </div>
-                <div class="box">
-                  <div class="title">能源占比</div>
-                  <div class="data">0.00%</div>
-                  <div class="unit">4.00 <span>kgCO₂e/Piece(s)</span></div>
-                </div>
-              </div>
+              <div class="value">4.00 <span>kgCO₂e/Piece(s)</span></div>
             </div>
           </div>
-          <div class="part3">
-            <div class="part-title">碳足迹结果</div>
-            <div class="part-main">
-              <div class="btns">
-                <a class="active" href="javascript:;">按清单</a>
-                <a href="javascript:;">按类型</a>
-                <a href="javascript:;">按工序</a>
-                <a href="javascript:;">按环节</a>
-              </div>
-              <resultBar></resultBar>
+          <div class="c-right">
+            <div class="box">
+              <div class="title">交通运输占比</div>
+              <div class="data">0.00%</div>
+              <div class="unit">0.00 <span>kgCO₂e/Piece(s)</span></div>
+            </div>
+            <div class="box">
+              <div class="title">原材料占比</div>
+              <div class="data">100.00%</div>
+              <div class="unit">0.00 <span>kgCO₂e/Piece(s)</span></div>
+            </div>
+            <div class="box">
+              <div class="title">能源占比</div>
+              <div class="data">0.00%</div>
+              <div class="unit">4.00 <span>kgCO₂e/Piece(s)</span></div>
             </div>
           </div>
-          <div class="part4">
-            <div class="part-title">碳足迹构成分析</div>
-            <div class="part-main">
-              <div class="box box-chart">
-                <analysis1Vue></analysis1Vue>
-              </div>
-              <div class="box box-chart">
-                <analysis2Vue></analysis2Vue>
-              </div>
-              <div class="box">
-                <div class="title">
-                  <div>全部</div>
-                  <span>4.00</span>
-                </div>
-                <el-table :data="tableData">
-                  <el-table-column fixed prop="process" label="环节" />
-                  <el-table-column prop="percent" label="占比">
-                    <template #default="scope">
-                      <el-text type="primary">{{ scope.row.percent }}</el-text>
-                    </template>
-                  </el-table-column>
-                  <el-table-column
-                    prop="emissions"
-                    label="碳排放量kgCO₂e/Piece(s)"
-                  >
-                    <template #default="scope">
-                      <el-text type="primary">{{
-                        scope.row.emissions
-                      }}</el-text>
-                    </template>
-                  </el-table-column>
-                </el-table>
-              </div>
-              <div class="box">
-                <div class="title">
-                  <div>全部</div>
-                  <span>4.00</span>
-                </div>
-                <el-table :data="tableData">
-                  <el-table-column fixed prop="process" label="类型" />
-                  <el-table-column prop="percent" label="占比">
-                    <template #default="scope">
-                      <el-text class="mx-1" type="primary">{{
-                        scope.row.percent
-                      }}</el-text>
-                    </template>
-                  </el-table-column>
-                  <el-table-column
-                    prop="emissions"
-                    label="碳排放量kgCO₂e/Piece(s)"
-                  >
-                    <template #default="scope">
-                      <el-text class="mx-1" type="primary">{{
-                        scope.row.emissions
-                      }}</el-text>
-                    </template>
-                  </el-table-column>
-                </el-table>
-              </div>
-            </div>
+        </div>
+      </div>
+      <div class="part3">
+        <div class="part-title">碳足迹结果</div>
+        <div class="part-main">
+          <div class="btns">
+            <a class="active" href="javascript:;">按清单</a>
+            <a href="javascript:;">按类型</a>
+            <a href="javascript:;">按工序</a>
+            <a href="javascript:;">按环节</a>
           </div>
-        </el-tab-pane>
-        <el-tab-pane label="生命周期建模" name="tab2">
-          生命周期建模
-        </el-tab-pane>
-      </el-tabs>
+          <resultBar></resultBar>
+        </div>
+      </div>
+      <div class="part4">
+        <div class="part-title">碳足迹构成分析</div>
+        <div class="part-main">
+          <div class="box box-chart">
+            <analysis1Vue></analysis1Vue>
+          </div>
+          <div class="box box-chart">
+            <analysis2Vue></analysis2Vue>
+          </div>
+          <div class="box">
+            <div class="title">
+              <div>全部</div>
+              <span>4.00</span>
+            </div>
+            <el-table :data="tableData">
+              <el-table-column fixed prop="process" label="环节" />
+              <el-table-column prop="percent" label="占比">
+                <template #default="scope">
+                  <el-text type="primary">{{ scope.row.percent }}</el-text>
+                </template>
+              </el-table-column>
+              <el-table-column prop="emissions" label="碳排放量kgCO₂e/Piece(s)">
+                <template #default="scope">
+                  <el-text type="primary">{{ scope.row.emissions }}</el-text>
+                </template>
+              </el-table-column>
+            </el-table>
+          </div>
+          <div class="box">
+            <div class="title">
+              <div>全部</div>
+              <span>4.00</span>
+            </div>
+            <el-table :data="tableData">
+              <el-table-column fixed prop="process" label="类型" />
+              <el-table-column prop="percent" label="占比">
+                <template #default="scope">
+                  <el-text class="mx-1" type="primary">{{
+                    scope.row.percent
+                  }}</el-text>
+                </template>
+              </el-table-column>
+              <el-table-column prop="emissions" label="碳排放量kgCO₂e/Piece(s)">
+                <template #default="scope">
+                  <el-text class="mx-1" type="primary">{{
+                    scope.row.emissions
+                  }}</el-text>
+                </template>
+              </el-table-column>
+            </el-table>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -194,8 +202,11 @@ const goBack = () => {
 }
 
 // tab切换
-const activeName = ref('tab1')
-const handleClick = (v) => {}
+const jumpToProduct = () => {
+    router.push({
+        name: 'life-product'
+    })
+}
 /**
  * 上传
  */
@@ -261,6 +272,24 @@ export default {
   font-size: 20px;
   color: #000000;
   padding: 20px 0;
+}
+
+.c-tabs {
+  display: flex;
+  font-size: 16px;
+  color: #000000;
+  a {
+    display: block;
+    padding: 14px 9px;
+    line-height: 1;
+    margin-right: 25px;
+    border-bottom: 3px solid #fff;
+
+    &.active {
+      color: #1f4b3f;
+      border-bottom: 3px solid #1f4b3f;
+    }
+  }
 }
 
 .part1 {

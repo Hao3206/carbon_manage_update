@@ -6,6 +6,34 @@
   "description": "浙东碳交易",
   "glyphs": [
     {
+      "icon_id": "21748557",
+      "name": "产地直采",
+      "font_class": "chandizhicai",
+      "unicode": "e629",
+      "unicode_decimal": 58921
+    },
+    {
+      "icon_id": "8634399",
+      "name": "导出",
+      "font_class": "daochu",
+      "unicode": "e600",
+      "unicode_decimal": 58880
+    },
+    {
+      "icon_id": "24325484",
+      "name": "导入",
+      "font_class": "daoru",
+      "unicode": "ee34",
+      "unicode_decimal": 60980
+    },
+    {
+      "icon_id": "27080380",
+      "name": "Save",
+      "font_class": "save1",
+      "unicode": "e616",
+      "unicode_decimal": 58902
+    },
+    {
       "icon_id": "22761391",
       "name": "计算",
       "font_class": "jisuan",

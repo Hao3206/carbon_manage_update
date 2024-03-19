@@ -8,8 +8,10 @@
         生命周期建模/{{ query.type == 'create' ? '新建产品' : '产品名称' }}
       </div>
       <div class="pt20">
-        <el-button>仅保存</el-button>
-        <el-button type="primary">保存并计算</el-button>
+        <el-button><i class="iconfont mr5 icon-save"></i>仅保存</el-button>
+        <el-button type="primary"
+          ><i class="iconfont mr5 icon-jisuan"></i>保存并计算</el-button
+        >
       </div>
     </div>
     <div class="c-title mb15">
@@ -36,7 +38,7 @@
       </div>
       <div class="flex-bt mb20">
         <div class="c-left">
-          <div class="c-blue-box">原料获取</div>
+          <div class="c-blue-box"><i class="fb iconfont icon-chandizhicai"></i>原料获取</div>
         </div>
         <div class="c-right">
           <div class="c-part" v-for="(data, index) in dataList" :key="index">
