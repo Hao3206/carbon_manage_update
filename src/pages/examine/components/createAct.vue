@@ -214,7 +214,7 @@
     </div>
     <template #footer>
       <span class="dialog-footer">
-        <el-button v-if="editType == 'edit'" @click="calculatePreview()"
+        <el-button @click="calculatePreview()"
           >计算预览</el-button
         >
         <el-button @click="close(formRef)">取 消</el-button>
