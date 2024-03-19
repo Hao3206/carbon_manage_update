@@ -63,7 +63,13 @@
             </div>
           </div>
           <div class="part2">
-            <div class="part-title">碳足迹结果</div>
+            <div class="part-title flex-bt">
+              <div>碳足迹结果</div>
+              <div>
+                <el-button>导出数据</el-button>
+                <el-button type="primary">导入CPCD</el-button>
+              </div>
+            </div>
             <div class="part-main">
               <div class="c-left">
                 <div class="box">
@@ -123,7 +129,7 @@
                   <el-table-column fixed prop="process" label="环节" />
                   <el-table-column prop="percent" label="占比">
                     <template #default="scope">
-                        <el-text type="primary">{{ scope.row.percent }}</el-text>
+                      <el-text type="primary">{{ scope.row.percent }}</el-text>
                     </template>
                   </el-table-column>
                   <el-table-column
@@ -131,9 +137,11 @@
                     label="碳排放量kgCO₂e/Piece(s)"
                   >
                     <template #default="scope">
-                        <el-text type="primary">{{ scope.row.emissions }}</el-text>
+                      <el-text type="primary">{{
+                        scope.row.emissions
+                      }}</el-text>
                     </template>
-                </el-table-column>
+                  </el-table-column>
                 </el-table>
               </div>
               <div class="box">
@@ -145,7 +153,9 @@
                   <el-table-column fixed prop="process" label="类型" />
                   <el-table-column prop="percent" label="占比">
                     <template #default="scope">
-                        <el-text class="mx-1" type="primary">{{ scope.row.percent }}</el-text>
+                      <el-text class="mx-1" type="primary">{{
+                        scope.row.percent
+                      }}</el-text>
                     </template>
                   </el-table-column>
                   <el-table-column
@@ -153,9 +163,11 @@
                     label="碳排放量kgCO₂e/Piece(s)"
                   >
                     <template #default="scope">
-                        <el-text class="mx-1" type="primary">{{ scope.row.emissions }}</el-text>
+                      <el-text class="mx-1" type="primary">{{
+                        scope.row.emissions
+                      }}</el-text>
                     </template>
-                </el-table-column>
+                  </el-table-column>
                 </el-table>
               </div>
             </div>
@@ -371,10 +383,10 @@ export default {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    .box-chart{
-        border: 1px solid #e3e6eb;
-        margin-bottom: 33px;
-        padding: 8px 35px 40px;
+    .box-chart {
+      border: 1px solid #e3e6eb;
+      margin-bottom: 33px;
+      padding: 8px 35px 40px;
     }
     .box {
       width: calc(50% - 42px);
