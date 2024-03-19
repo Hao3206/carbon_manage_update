@@ -70,11 +70,6 @@ export default {
           //   },
           // ],
         },
-
-        {
-          path: '/life',
-          text: '产品碳足迹',
-        },
         {
           path: '/examine',
           text: '组织碳盘查',
@@ -108,6 +103,10 @@ export default {
         {
           path: '/approve',
           text: '我的认证',
+        },
+        {
+          path: '/life',
+          text: '产品碳足迹',
         },
       ],
     }

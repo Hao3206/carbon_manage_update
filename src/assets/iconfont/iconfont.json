@@ -6,6 +6,13 @@
   "description": "浙东碳交易",
   "glyphs": [
     {
+      "icon_id": "5334182",
+      "name": "签到足迹",
+      "font_class": "icon8",
+      "unicode": "e626",
+      "unicode_decimal": 58918
+    },
+    {
       "icon_id": "21748557",
       "name": "产地直采",
       "font_class": "chandizhicai",
