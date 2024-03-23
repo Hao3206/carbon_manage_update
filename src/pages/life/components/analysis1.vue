@@ -53,7 +53,7 @@ const options = ref({
   },
   xAxis: {
     type: 'category',
-    data: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
+    data: ['RE5012005030', 'RE5012005001', 'RE5A08005001'],
   },
   yAxis: {
     type: 'value',
@@ -62,7 +62,7 @@ const options = ref({
   legend: {},
   series: [
     {
-      name: '运输/通勤',
+      name: '原材料获取',
       type: 'bar',
       stack: 'total',
       barWidth: 21,
@@ -73,10 +73,10 @@ const options = ref({
       emphasis: {
         focus: 'series',
       },
-      data: [320, 302, 301, 334, 390, 330, 320],
+      data: [55.664,36.927,24.365],
     },
     {
-      name: '废气',
+      name: '零件制造',
       type: 'bar',
       stack: 'total',
       barWidth: 21,
@@ -87,10 +87,10 @@ const options = ref({
       emphasis: {
         focus: 'series',
       },
-      data: [120, 132, 101, 134, 90, 230, 210],
+      data: [6.371 ,10.996,7.349 ],
     },
     {
-      name: '材料',
+      name: '运输',
       type: 'bar',
       stack: 'total',
       barWidth: 21,
@@ -101,10 +101,10 @@ const options = ref({
       emphasis: {
         focus: 'series',
       },
-      data: [220, 182, 191, 234, 290, 330, 310],
+      data: [2.263,0.211 ,0.135 ],
     },
     {
-      name: '原料获取',
+      name: '产品生产',
       type: 'bar',
       stack: 'total',
       barWidth: 21,
@@ -116,7 +116,7 @@ const options = ref({
       emphasis: {
         focus: 'series',
       },
-      data: [150, 212, 201, 154, 190, 330, 410],
+      data: [1.463 ,0.000 ,0.000 ],
     },
   ],
 })

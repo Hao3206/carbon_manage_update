@@ -24,7 +24,7 @@
             />
           </el-select>
         </div>
-        <el-button type="primary" :icon="Plus" @click="openCreatePro('create')">
+        <el-button type="primary" :icon="Plus" @click="openCreatePro('create')" disabled>
           新建产品
         </el-button>
       </div>
@@ -52,29 +52,30 @@
         </el-table-column>
         <el-table-column
           :show-overflow-tooltip="true"
-          prop="version"
+          prop="quantity"
           label="数量/单位"
           width="80"
         />
+        
         <el-table-column
           :show-overflow-tooltip="true"
-          prop="copyrightOwner"
+          prop="unitquantity"
           label="单位产品重量/kg"
           width="150"
         />
         <el-table-column
           :show-overflow-tooltip="true"
-          prop="registerTime"
+          prop="range"
           label="生命周期边界"
           width="120"
         >
-          <template #default="scope">
+          <!-- <template #default="scope">
             {{ dates.formatDate(scope.row.registerTime) }}
-          </template>
+          </template> -->
         </el-table-column>
         <el-table-column
           :show-overflow-tooltip="true"
-          prop="updateTime"
+          prop="timescope"
           label="数据统计时段"
           width="180"
         >
@@ -94,14 +95,13 @@
         </el-table-column>
         <el-table-column
           :show-overflow-tooltip="true"
-          prop="registerTime"
+          prop="status"
           label="状态"
           width="180"
         >
           <template #default="scope">
             {{ dates.formatDate(scope.row.registerTime) }}
             <!-- 模型创建 -->
-            结果生成
           </template>
         </el-table-column>
         <el-table-column label="操作">
@@ -190,20 +190,17 @@ const handleCurrentChange = (page) => {
 const tableData = ref([
   {
     id: 1,
-    name: 'aaa',
-  },
-  {
-    id: 11,
-    name: 'aaa',
-  },
-  {
-    id: 12,
-    name: 'aaa',
-  },
-  {
-    id: 13,
-    name: 'aaa',
-  },
+    name: 'RE50的淋浴房',
+    type:'卫产品浴',
+    quantity:'1套',
+    unitquantity:'68.8',
+    range:'从摇篮到大门',
+    timescope:'2023年度',
+    updateTime:'2024-3-15',
+    status:"已完成"
+
+
+  }
 ])
 const tableRowClassName = ({ row, rowIndex }) => {
   if (rowIndex % 2 == 0) {

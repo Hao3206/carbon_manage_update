@@ -15,7 +15,7 @@
       </div>
     </div>
     <div class="c-title mb15">
-      <i class="iconfont icon-chanpin"></i>产品名称 · 1（kg）
+      <i class="iconfont icon-chanpin"></i>产品名称:RE50淋浴房
     </div>
     <div class="c-card">
       <div class="flex-bt mb20">
@@ -56,7 +56,7 @@
                     </div>
                     {{ l }}
                   </div>
-                  <div class="brief">2Item(s)</div>
+                  <!-- <div class="brief">2Item(s)</div> -->
                   <div
                     class="line-box"
                     :class="'line-box-' + sindex"
@@ -81,7 +81,7 @@
                 <div class="name-box">
                   <div class="name">
                     {{ data.name }}
-                    <div class="brief">2Item(s)</div>
+                    <div class="brief"></div>
                   </div>
                   <div class="out">产出物-名称</div>
                   <div class="c-pro-brief">
@@ -123,7 +123,9 @@
                     </div>
                     {{ l }}
                   </div>
-                  <div class="brief">2Item(s)</div>
+                  <div class="brief"></div>
+                <!-- <div class="brief">2Itmes</div> -->
+
                   <div
                     v-if="oindex > 0"
                     class="line-box-out"
@@ -152,7 +154,111 @@
           </div>
         </div>
         <div class="c-right">
-          <div class="c-part">
+          <div class="c-part" v-for="(data, index) in dataList1" :key="index">
+            <div class="c-light-grey-box">
+              <!-- 添加的输入列表 -->
+              <div class="list">
+                <div
+                  class="cell"
+                  v-for="(l, sindex) in data.list"
+                  :key="sindex"
+                >
+                  <div class="icon-wrap">
+                    <div class="icon">
+                      <i class="iconfont icon-yingyongguanli"></i>
+                    </div>
+                    {{ l }}
+                  </div>
+                  <!-- <div class="brief">2Item(s)</div> -->
+                  <div
+                    class="line-box"
+                    :class="'line-box-' + sindex"
+                    v-if="sindex > 0"
+                  ></div>
+                </div>
+              </div>
+              <div class="flex-l c-button" @click="openEntry">
+                <el-button
+                  class="mr10"
+                  size="small"
+                  type="success"
+                  :icon="Plus"
+                  circle
+                />
+                添加输入
+              </div>
+            </div>
+            <div class="c-light-grey-box">
+              <div class="c-pro-cell">
+                <div class="c-index">{{ index + 1 }}</div>
+                <div class="name-box">
+                  <div class="name">
+                    {{ data.name }}
+                    <div class="brief"></div>
+                  </div>
+                  <div class="out">产出物-名称</div>
+                  <div class="c-pro-brief">
+                    <div>工序名称：XX</div>
+                    <div>产出物名称：XX</div>
+                    <div>实际使用的数量：XX</div>
+                    <div>产出物数量：XX</div>
+                    <div>产出物单位：XXXXXXX</div>
+                  </div>
+                </div>
+                <div class="line-box-name"></div>
+              </div>
+              <div
+                class="flex-l c-button mt10"
+                v-if="index == dataList1.length - 1"
+              >
+                <el-button
+                  class="mr10"
+                  size="small"
+                  type="success"
+                  :icon="Plus"
+                  circle
+                  plain
+                  @click="addGongXu"
+                />添加输出添加原料获取工序
+              </div>
+              <div class="c-box-dash"></div>
+            </div>
+            <div class="c-light-grey-box">
+              <div
+                class="list"
+                v-for="(l, oindex) in data.listOut"
+                :key="oindex"
+              >
+                <div class="cell">
+                  <div class="icon-wrap">
+                    <div class="icon">
+                      <i class="iconfont icon-yingyongguanli"></i>
+                    </div>
+                    {{ l }}
+                  </div>
+                  <div class="brief"></div>
+                <!-- <div class="brief">2Itmes</div> -->
+
+                  <div
+                    v-if="oindex > 0"
+                    class="line-box-out"
+                    :class="'line-box-out-' + oindex"
+                  ></div>
+                </div>
+              </div>
+              <div class="flex-l c-button">
+                <el-button
+                  class="mr10"
+                  size="small"
+                  type="success"
+                  :icon="Plus"
+                  circle
+                />添加输出
+              </div>
+            </div>
+          </div>
+          
+          <!-- <div class="c-part">
             <div class="c-light-grey-box"></div>
             <div class="c-light-grey-box">
               <div class="flex-l c-button" @click="openProcess">
@@ -167,7 +273,7 @@
               </div>
             </div>
             <div class="c-light-grey-box"></div>
-          </div>
+          </div> -->
         </div>
       </div>
       <div class="flex-bt">
@@ -232,20 +338,75 @@ import { Plus, Delete, DocumentCopy, Download } from '@element-plus/icons-vue'
 
 import { useRouter } from 'vue-router'
 // 测试数据
-const list = ['原材料/物料', '耗材', '资源', '运输/通勤', '固碳', '包装材料']
+const list1 = [
+    "墙条铝材/轨道铝材/挡水铝材/拉手",
+    "滑轮锌合金部分/滑轮卡缓冲片/墙条轨道固定件/墙条固定座",
+    "缓关器/滑轮POM部分",
+    "挡水条/CE贴纸",
+    "机械螺钉/自攻螺钉/螺母/内六角扳手",
+    "桶袋/墙条轨道连接垫片/向上箭头/编号贴纸/到港地贴纸",
+    "纸箱",
+    "滑轮ABS部分/轮孔盖帽/轨道装饰盖/挡水铝材装饰盖/门导/定位块",
+    "膨胀螺丝",
+    "质保卡/说明书",
+    "滑轮轴承钢部分"]
 const listOut = ['废气', '废水', '固废', '危险废物']
+
+const listOut_empty = []
+
+const list2 =     ["钢化平玻",
+    "包角/贴纸",
+    "纸箱"]
+
+const list3 = [
+    "钢化平玻",
+    "包角"
+]
+
+const list4 = ['铝',
+'挡水条',
+'纸箱']
+
+const list5 = ['钢化玻璃','纸箱']
+
+const list6 = ['钢化玻璃','纸箱']
+
 const dataList = [
   {
-    name: '产品名称1',
-    list: list,
+    name: 'RE5012005030',
+    list: list1,
     listOut: listOut,
   },
   {
-    name: '产品名称2',
-    list: list,
-    listOut: listOut,
+    name: 'RE5012005001',
+    list: list2,
+    listOut: listOut_empty,
+  },
+  {
+    name: 'RE5A08005001',
+    list: list3,
+    listOut: listOut_empty,
   },
 ]
+const dataList1 = [
+  {
+    name: 'RE5012005030',
+    list: list4,
+    listOut: listOut_empty,
+  },
+  {
+    name: 'RE5012005001',
+    list: list5,
+    listOut: listOut_empty,
+  },
+  {
+    name: 'RE5A08005001',
+    list: list6,
+    listOut: listOut_empty,
+  },
+]
+
+
 
 const addGongXu = () => {}
 /**

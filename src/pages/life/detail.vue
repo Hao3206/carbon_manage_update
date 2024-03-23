@@ -19,27 +19,27 @@
           <div class="flex-l c-left">
             <div class="box">
               <div class="label">产品名称</div>
-              <div class="value">XXX</div>
+              <div class="value">淋浴房</div>
             </div>
             <div class="box">
               <div class="label">产品类型</div>
-              <div class="value">XXX</div>
+              <div class="value">卫浴产品</div>
             </div>
             <div class="box">
               <div class="label">型号</div>
-              <div class="value">XXX</div>
+              <div class="value">RE50</div>
             </div>
             <div class="box">
               <div class="label">数据统计时段</div>
-              <div class="value">XXX</div>
+              <div class="value">2023年1月1日至2023年12月31日</div>
             </div>
             <div class="box">
               <div class="label">数量（单位）</div>
-              <div class="value">XXX</div>
+              <div class="value">1套</div>
             </div>
             <div class="box">
               <div class="label">生命周期边界</div>
-              <div class="value">从摇篮到大门（从资源开采到产品出厂）</div>
+              <div class="value">从摇篮到大门（从原材料获取到货运至码头）</div>
             </div>
           </div>
           <div class="c-right">
@@ -98,24 +98,24 @@
                 <div>产品碳足迹</div>
                 <span>产品生命周期内产生的温室气体排放量</span>
               </div>
-              <div class="value">4.00 <span>kgCO₂e/Piece(s)</span></div>
+              <div class="value">145.743 <span>kgCO₂e/Piece(s)</span></div>
             </div>
           </div>
           <div class="c-right">
             <div class="box">
-              <div class="title">交通运输占比</div>
-              <div class="data">0.00%</div>
-              <div class="unit">0.00 <span>kgCO₂e/Piece(s)</span></div>
+              <div class="title">原材料获取阶段</div>
+              <div class="data">80.25%</div>
+              <div class="unit">116.954 <span>kgCO₂e/Piece(s)</span></div>
             </div>
             <div class="box">
-              <div class="title">原材料占比</div>
-              <div class="data">100.00%</div>
-              <div class="unit">0.00 <span>kgCO₂e/Piece(s)</span></div>
+              <div class="title">零件制造阶段</div>
+              <div class="data">16.96%</div>
+              <div class="unit">24.716 <span>kgCO₂e/Piece(s)</span></div>
             </div>
             <div class="box">
-              <div class="title">能源占比</div>
-              <div class="data">0.00%</div>
-              <div class="unit">4.00 <span>kgCO₂e/Piece(s)</span></div>
+              <div class="title">运输及生产阶段</div>
+              <div class="data">2.79%</div>
+              <div class="unit">4.071 <span>kgCO₂e/Piece(s)</span></div>
             </div>
           </div>
         </div>
@@ -138,13 +138,13 @@
           <div class="box box-chart">
             <analysis1Vue></analysis1Vue>
           </div>
-          <div class="box box-chart">
+          <!-- <div class="box box-chart">
             <analysis2Vue></analysis2Vue>
-          </div>
+          </div> -->
           <div class="box">
             <div class="title">
               <div>全部</div>
-              <span>4.00</span>
+              <span>145.743</span>
             </div>
             <el-table :data="tableData">
               <el-table-column fixed prop="process" label="环节" />
@@ -160,10 +160,10 @@
               </el-table-column>
             </el-table>
           </div>
-          <div class="box">
+          <!-- <div class="box">
             <div class="title">
               <div>全部</div>
-              <span>4.00</span>
+              <span>145.743</span>
             </div>
             <el-table :data="tableData">
               <el-table-column fixed prop="process" label="类型" />
@@ -182,7 +182,7 @@
                 </template>
               </el-table-column>
             </el-table>
-          </div>
+          </div> -->
         </div>
       </div>
     </div>
@@ -222,19 +222,24 @@ const businessLicenseSuccess = (file, files) => {
  */
 const tableData = ref([
   {
-    process: '原料获取',
-    percent: '50%',
-    emissions: '100',
+    process: '原材料获取阶段',
+    percent: '80.25%',
+    emissions: '116.95',
   },
   {
-    process: '危险废物',
-    percent: '50%',
-    emissions: '100',
+    process: '零件制造阶段',
+    percent: '16.96%',
+    emissions: '24.716',
   },
   {
-    process: '运输/通勤',
-    percent: '50%',
-    emissions: '100',
+    process: '运输阶段',
+    percent: '1.79%',
+    emissions: '2.608',
+  },
+  {
+    process: '产品生产阶段',
+    percent: '1%',
+    emissions: '1.463',
   },
 ])
 </script>
