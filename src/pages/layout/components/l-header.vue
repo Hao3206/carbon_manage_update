@@ -78,7 +78,7 @@ export default {
   left: 0;
   right: 0;
   padding: 0;
-  z-index: 2;
+  z-index: 3;
   background-color: #ffffff;
   color: #303030;
   height: 60px !important;

@@ -36,12 +36,19 @@
           </div>
         </div>
       </div>
+      <!-- 材料 -->
       <div class="flex-bt mb20">
         <div class="c-left">
-          <div class="c-blue-box"><i class="fb iconfont icon-chandizhicai"></i>原料获取</div>
+          <div class="c-blue-box">
+            <i class="fb iconfont icon-chandizhicai"></i>原料获取
+          </div>
         </div>
         <div class="c-right">
-          <div class="c-part" v-for="(data, index) in dataList" :key="index">
+          <div
+            class="c-part"
+            v-for="(data, index) in modalData.material"
+            :key="index"
+          >
             <div class="c-light-grey-box">
               <!-- 添加的输入列表 -->
               <div class="list">
@@ -54,7 +61,7 @@
                     <div class="icon">
                       <i class="iconfont icon-yingyongguanli"></i>
                     </div>
-                    {{ l }}
+                    {{ l.name }}
                   </div>
                   <!-- <div class="brief">2Item(s)</div> -->
                   <div
@@ -64,13 +71,18 @@
                   ></div>
                 </div>
               </div>
-              <div class="flex-l c-button" @click="openEntry">
+              <div
+                class="flex-l c-button"
+                @click="openEntry(index)"
+                v-if="data.id > 0"
+              >
                 <el-button
                   class="mr10"
                   size="small"
                   type="success"
                   :icon="Plus"
                   circle
+                  :disabled="!(data.id > 0)"
                 />
                 添加输入
               </div>
@@ -96,7 +108,8 @@
               </div>
               <div
                 class="flex-l c-button mt10"
-                v-if="index == dataList.length - 1"
+                v-if="index == modalData.material.length - 1"
+                @click="openProcess"
               >
                 <el-button
                   class="mr10"
@@ -105,8 +118,7 @@
                   :icon="Plus"
                   circle
                   plain
-                  @click="addGongXu"
-                />添加输出添加原料获取工序
+                />添加工序
               </div>
               <div class="c-box-dash"></div>
             </div>
@@ -121,10 +133,10 @@
                     <div class="icon">
                       <i class="iconfont icon-yingyongguanli"></i>
                     </div>
-                    {{ l }}
+                    {{ l.name }}
                   </div>
                   <div class="brief"></div>
-                <!-- <div class="brief">2Itmes</div> -->
+                  <!-- <div class="brief">2Itmes</div> -->
 
                   <div
                     v-if="oindex > 0"
@@ -133,19 +145,26 @@
                   ></div>
                 </div>
               </div>
-              <div class="flex-l c-button">
+              <div
+                class="flex-l c-button"
+                v-if="data.id > 0"
+                @click="openOutput(index)"
+              >
                 <el-button
                   class="mr10"
                   size="small"
                   type="success"
                   :icon="Plus"
                   circle
-                />添加输出
+                  :disabled="!(data.id > 0)"
+                ></el-button
+                >添加输出
               </div>
             </div>
           </div>
         </div>
       </div>
+      <!-- 产品 -->
       <div class="flex-bt mb20">
         <div class="c-left">
           <div class="c-blue-box">
@@ -154,7 +173,11 @@
           </div>
         </div>
         <div class="c-right">
-          <div class="c-part" v-for="(data, index) in dataList1" :key="index">
+          <div
+            class="c-part"
+            v-for="(data, index) in modalData.product"
+            :key="index"
+          >
             <div class="c-light-grey-box">
               <!-- 添加的输入列表 -->
               <div class="list">
@@ -167,7 +190,7 @@
                     <div class="icon">
                       <i class="iconfont icon-yingyongguanli"></i>
                     </div>
-                    {{ l }}
+                    {{ l.name }}
                   </div>
                   <!-- <div class="brief">2Item(s)</div> -->
                   <div
@@ -177,13 +200,18 @@
                   ></div>
                 </div>
               </div>
-              <div class="flex-l c-button" @click="openEntry">
+              <div
+                class="flex-l c-button"
+                @click="openEntry(index)"
+                v-if="data.id > 0"
+              >
                 <el-button
                   class="mr10"
                   size="small"
                   type="success"
                   :icon="Plus"
                   circle
+                  :disabled="!(data.id > 0)"
                 />
                 添加输入
               </div>
@@ -209,7 +237,8 @@
               </div>
               <div
                 class="flex-l c-button mt10"
-                v-if="index == dataList1.length - 1"
+                v-if="index == modalData.product.length - 1"
+                @click="openProcess"
               >
                 <el-button
                   class="mr10"
@@ -218,8 +247,7 @@
                   :icon="Plus"
                   circle
                   plain
-                  @click="addGongXu"
-                />添加输出添加原料获取工序
+                />添加工序
               </div>
               <div class="c-box-dash"></div>
             </div>
@@ -237,7 +265,7 @@
                     {{ l }}
                   </div>
                   <div class="brief"></div>
-                <!-- <div class="brief">2Itmes</div> -->
+                  <!-- <div class="brief">2Itmes</div> -->
 
                   <div
                     v-if="oindex > 0"
@@ -246,36 +274,25 @@
                   ></div>
                 </div>
               </div>
-              <div class="flex-l c-button">
+              <div
+                class="flex-l c-button"
+                v-if="data.id > 0"
+                @click="openOutput(index)"
+              >
                 <el-button
                   class="mr10"
                   size="small"
                   type="success"
                   :icon="Plus"
                   circle
+                  :disabled="!(data.id > 0)"
                 />添加输出
               </div>
             </div>
           </div>
-          
-          <!-- <div class="c-part">
-            <div class="c-light-grey-box"></div>
-            <div class="c-light-grey-box">
-              <div class="flex-l c-button" @click="openProcess">
-                <el-button
-                  class="mr10"
-                  size="small"
-                  type="success"
-                  :icon="Plus"
-                  circle
-                  plain
-                />添加生产工序
-              </div>
-            </div>
-            <div class="c-light-grey-box"></div>
-          </div> -->
         </div>
       </div>
+      <!-- 包装 -->
       <div class="flex-bt">
         <div class="c-left">
           <div class="c-blue-box">
@@ -284,10 +301,73 @@
           </div>
         </div>
         <div class="c-right">
-          <div class="c-part">
-            <div class="c-light-grey-box"></div>
+          <div
+            class="c-part"
+            v-for="(data, index) in modalData.packing"
+            :key="index"
+          >
             <div class="c-light-grey-box">
-              <div class="flex-l c-button">
+              <!-- 添加的输入列表 -->
+              <div class="list">
+                <div
+                  class="cell"
+                  v-for="(l, sindex) in data.list"
+                  :key="sindex"
+                >
+                  <div class="icon-wrap">
+                    <div class="icon">
+                      <i class="iconfont icon-yingyongguanli"></i>
+                    </div>
+                    {{ l.name }}
+                  </div>
+                  <!-- <div class="brief">2Item(s)</div> -->
+                  <div
+                    class="line-box"
+                    :class="'line-box-' + sindex"
+                    v-if="sindex > 0"
+                  ></div>
+                </div>
+              </div>
+              <div
+                class="flex-l c-button"
+                @click="openEntry(index)"
+                v-if="data.id > 0"
+              >
+                <el-button
+                  class="mr10"
+                  size="small"
+                  type="success"
+                  :icon="Plus"
+                  circle
+                  :disabled="!(data.id > 0)"
+                />
+                添加输入
+              </div>
+            </div>
+            <div class="c-light-grey-box">
+              <div class="c-pro-cell">
+                <div class="c-index">{{ index + 1 }}</div>
+                <div class="name-box">
+                  <div class="name">
+                    {{ data.name }}
+                    <div class="brief"></div>
+                  </div>
+                  <div class="out">产出物-名称</div>
+                  <div class="c-pro-brief">
+                    <div>工序名称：XX</div>
+                    <div>产出物名称：XX</div>
+                    <div>实际使用的数量：XX</div>
+                    <div>产出物数量：XX</div>
+                    <div>产出物单位：XXXXXXX</div>
+                  </div>
+                </div>
+                <div class="line-box-name"></div>
+              </div>
+              <div
+                class="flex-l c-button mt10"
+                v-if="index == modalData.packing.length - 1"
+                @click="openProcess"
+              >
                 <el-button
                   class="mr10"
                   size="small"
@@ -295,10 +375,48 @@
                   :icon="Plus"
                   circle
                   plain
-                />添加包装工序
+                />添加工序
+              </div>
+              <div class="c-box-dash" v-if="modalData.packing.length > 1"></div>
+            </div>
+            <div class="c-light-grey-box">
+              <div
+                class="list"
+                v-for="(l, oindex) in data.listOut"
+                :key="oindex"
+              >
+                <div class="cell">
+                  <div class="icon-wrap">
+                    <div class="icon">
+                      <i class="iconfont icon-yingyongguanli"></i>
+                    </div>
+                    {{ l }}
+                  </div>
+                  <div class="brief"></div>
+                  <!-- <div class="brief">2Itmes</div> -->
+
+                  <div
+                    v-if="oindex > 0"
+                    class="line-box-out"
+                    :class="'line-box-out-' + oindex"
+                  ></div>
+                </div>
+              </div>
+              <div
+                class="flex-l c-button"
+                v-if="data.id > 0"
+                @click="openOutput(index)"
+              >
+                <el-button
+                  class="mr10"
+                  size="small"
+                  type="success"
+                  :icon="Plus"
+                  circle
+                  :disabled="!(data.id > 0)"
+                />添加输出
               </div>
             </div>
-            <div class="c-light-grey-box"></div>
           </div>
         </div>
       </div>
@@ -312,11 +430,13 @@
   ></createProcessVue>
   <createEntryVue
     :show="showEntry"
+    :process="curProcess"
     @close="showEntry = false"
     @confirm="saveEntry"
   ></createEntryVue>
   <createOutputVue
     :show="showOutput"
+    :process="curProcess"
     @close="showOutput = false"
     @confirm="saveOutput"
   ></createOutputVue>
@@ -337,78 +457,95 @@ import { Plus, Delete, DocumentCopy, Download } from '@element-plus/icons-vue'
 //   const type
 
 import { useRouter } from 'vue-router'
-// 测试数据
-const list1 = [
-    "墙条铝材/轨道铝材/挡水铝材/拉手",
-    "滑轮锌合金部分/滑轮卡缓冲片/墙条轨道固定件/墙条固定座",
-    "缓关器/滑轮POM部分",
-    "挡水条/CE贴纸",
-    "机械螺钉/自攻螺钉/螺母/内六角扳手",
-    "桶袋/墙条轨道连接垫片/向上箭头/编号贴纸/到港地贴纸",
-    "纸箱",
-    "滑轮ABS部分/轮孔盖帽/轨道装饰盖/挡水铝材装饰盖/门导/定位块",
-    "膨胀螺丝",
-    "质保卡/说明书",
-    "滑轮轴承钢部分"]
-const listOut = ['废气', '废水', '固废', '危险废物']
+// 接口数据样例 测试数据, 展示和保存都是它
+const modalData = {
+  material: [
+    {
+      id: '1', //必须有id，才可以添加输入输出，没有id表示未保持
+      name: 'RE5012005030',
+      list: [
+        { id: 1, name: '墙条铝材/轨道铝材/挡水铝材/拉手' },
+        {
+          id: 2,
+          name: '滑轮锌合金部分/滑轮卡缓冲片/墙条轨道固定件/墙条固定座',
+        },
+        { id: 3, name: '缓关器/滑轮POM部分' },
+        { id: 4, name: '挡水条/CE贴纸' },
+        { id: 5, name: '机械螺钉/自攻螺钉/螺母/内六角扳手' },
+        { id: 6, name: '桶袋/墙条轨道连接垫片/向上箭头/编号贴纸/到港地贴纸' },
+        { id: 7, name: '纸箱' },
+        {
+          id: 8,
+          name: '滑轮ABS部分/轮孔盖帽/轨道装饰盖/挡水铝材装饰盖/门导/定位块',
+        },
+        { id: 9, name: '膨胀螺丝' },
+        { id: 10, name: '质保卡/说明书' },
+        { id: 10, name: '滑轮轴承钢部分' },
+      ],
+      listOut: [
+        { id: 1, name: '废气' },
+        { id: 12, name: '废水' },
+        { id: 11, name: '固废' },
+        { id: 3, name: '危险废物' },
+      ],
+    },
+    {
+      name: 'RE5012005001',
+      list: [
+        { id: 1, name: '钢化平玻' },
+        { id: 2, name: '包角/贴纸' },
+        { id: 3, name: '纸箱' },
+      ],
+      listOut: [],
+    },
+    {
+      name: 'RE5A08005001',
+      list: [
+        { id: 1, name: '钢化平玻' },
+        { id: 2, name: '包角' },
+      ],
+      listOut: [],
+    },
+  ],
+  product: [
+    {
+      name: 'RE5012005030',
+      list: [
+        { name: '铝', id: 11 },
+        { name: '挡水条', id: 21 },
+        { name: '纸箱', id: 31 },
+      ],
+      listOut: [],
+    },
+    {
+      name: 'RE5012005001',
+      list: [
+        { id: 1, name: '钢化平玻' },
+        { name: '纸箱', id: 31 },
+      ],
+      listOut: [],
+    },
+    {
+      name: 'RE5A08005001',
+      list: [
+        { id: 1, name: '钢化平玻' },
+        { name: '纸箱', id: 31 },
+      ],
+      listOut: [],
+    },
+  ],
+  packing: [
+    {
+      name: 'RE5A08005001',
+      list: [
+        { id: 1, name: '钢化平玻' },
+        { name: '纸箱', id: 31 },
+      ],
+      listOut: [],
+    },
+  ],
+}
 
-const listOut_empty = []
-
-const list2 =     ["钢化平玻",
-    "包角/贴纸",
-    "纸箱"]
-
-const list3 = [
-    "钢化平玻",
-    "包角"
-]
-
-const list4 = ['铝',
-'挡水条',
-'纸箱']
-
-const list5 = ['钢化玻璃','纸箱']
-
-const list6 = ['钢化玻璃','纸箱']
-
-const dataList = [
-  {
-    name: 'RE5012005030',
-    list: list1,
-    listOut: listOut,
-  },
-  {
-    name: 'RE5012005001',
-    list: list2,
-    listOut: listOut_empty,
-  },
-  {
-    name: 'RE5A08005001',
-    list: list3,
-    listOut: listOut_empty,
-  },
-]
-const dataList1 = [
-  {
-    name: 'RE5012005030',
-    list: list4,
-    listOut: listOut_empty,
-  },
-  {
-    name: 'RE5012005001',
-    list: list5,
-    listOut: listOut_empty,
-  },
-  {
-    name: 'RE5A08005001',
-    list: list6,
-    listOut: listOut_empty,
-  },
-]
-
-
-
-const addGongXu = () => {}
 /**
  * 获取路由参数
  */
@@ -418,10 +555,18 @@ const goBack = () => {
   router.go(-1)
 }
 const query = ref({})
+
+const getModalData = () => {
+  console.log(modalData)
+}
+
 onMounted(() => {
   query.value = router.currentRoute.value.query
+  getModalData()
+  // 存id
   console.log(query)
 })
+const curProcess = ref({})
 /**
  * 添加工序
  */
@@ -429,14 +574,18 @@ const showProcess = ref(false)
 const openProcess = () => {
   showProcess.value = true
 }
-const saveProcess = () => {
+const saveProcess = (form) => {
+  // 保存成功刷新模型数据
+  getModalData()
+  console.log(form)
   showProcess.value = false
 }
 /**
  * 添加输入
  */
 const showEntry = ref(false)
-const openEntry = () => {
+const openEntry = (index) => {
+  curProcess.value = modalData[index]
   showEntry.value = true
 }
 const saveEntry = () => {
@@ -447,7 +596,8 @@ const saveEntry = () => {
  * 添加输出
  */
 const showOutput = ref(false)
-const openOutput = () => {
+const openOutput = (index) => {
+  curProcess.value = modalData[index]
   showOutput.value = true
 }
 const saveOutput = () => {
@@ -519,7 +669,7 @@ export default {
     border: 1px solid #d1d5dc;
     position: relative;
     border-radius: 8px;
-    z-index: 15;
+    z-index: 5;
     .c-index {
       width: 21px;
       height: 21px;
@@ -534,7 +684,7 @@ export default {
       left: 50%;
       transform: translateX(-10px);
       border-radius: 50%;
-      z-index: 12;
+      z-index: 3;
     }
     .name-box {
       border-radius: 8px;
@@ -545,7 +695,7 @@ export default {
       width: 100%;
       height: 100%;
       background: #ffffff;
-      z-index: 11;
+      z-index: 2;
     }
     .name {
       display: flex;
@@ -593,10 +743,10 @@ export default {
   }
   .c-light-grey-box {
     width: calc(33% - 10px);
-    z-index: 5;
+    z-index: 2;
   }
   .c-light-grey-box:nth-child(3) {
-    z-index: 2;
+    z-index: 1;
   }
 }
 .icon-chanpin {
@@ -614,7 +764,8 @@ export default {
   .cell {
     width: 100%;
     display: flex;
-    line-height: 48px;
+    line-height: 1.5;
+    height: 48px;
     background: #ffffff;
     border-radius: 8px;
     font-size: 14px;
@@ -676,7 +827,7 @@ export default {
   left: -101px;
   right: -101px;
   border-bottom: 2px solid #58b17d;
-  z-index: 10;
+  z-index: 1;
 }
 .c-pro-brief {
   display: none;

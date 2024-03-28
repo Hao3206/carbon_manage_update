@@ -24,7 +24,7 @@
             />
           </el-select>
         </div>
-        <el-button type="primary" :icon="Plus" @click="openCreatePro('create')" disabled>
+        <el-button type="primary" :icon="Plus" @click="openCreatePro('create')">
           新建产品
         </el-button>
       </div>

@@ -1,3 +1,4 @@
+import { Plus } from '@element-plus/icons-vue';
 <template>
   <el-dialog
     title="工序"
@@ -10,11 +11,11 @@
   >
     <div>
       <el-form ref="formRef" :model="form" :rules="rules" label-position="top">
-        <el-form-item label="工序名称" prop="processName">
+        <el-form-item label="工序名称" prop="name">
           <el-input
             class="wp100"
             placeholder="请输入"
-            v-model="form.processName"
+            v-model="form.name"
           ></el-input>
         </el-form-item>
         <div class="bg">
@@ -26,60 +27,116 @@
           </div>
           <el-row>
             <el-col :span="12">
-              <el-form-item label="名称">
+              <el-form-item label="名称" prop="mainOutputName">
                 <el-input
                   class="wp100"
-                  prop="name"
                   placeholder="请输入"
-                  v-model="form.name"
+                  v-model="form.mainOutputName"
                 ></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="占比（%）">
+              <el-form-item label="占比（%）" prop="mainOutputProportion">
                 <el-input
                   class="wp100"
-                  prop="percent"
+                  type="number"
                   placeholder="请输入"
-                  v-model="form.percent"
+                  v-model="form.mainOutputProportion"
                 ></el-input>
               </el-form-item>
             </el-col>
           </el-row>
           <el-row>
             <el-col :span="12">
-              <el-form-item label="数量">
+              <el-form-item label="数量" prop="mainOutputQuantity">
                 <el-input
                   class="wp100"
-                  prop="data"
+                  type="number"
                   placeholder="请输入"
-                  v-model="form.data"
+                  v-model="form.mainOutputQuantity"
                 ></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="单位">
+              <el-form-item label="单位" prop="mainOutputUnit">
                 <el-cascader
                   class="wp100"
                   v-model="unitV"
                   :options="unitsOptions"
                   :props="casprops"
-                  @change="unitChange"
                   placeholder=""
                   :show-all-levels="false"
                   ref="unitForm"
+                  @change="unitChange"
                 />
               </el-form-item>
             </el-col>
           </el-row>
-          <el-form-item label="数据说明 ">
+          <el-form-item label="数据说明" prop="mainOutputDesc">
             <el-input
               class="wp100"
-              prop="percent"
               placeholder="请输入"
-              v-model="form.descript"
+              v-model="form.mainOutputDesc"
             ></el-input>
           </el-form-item>
+          <div
+            @click="addSidePro"
+            class="add-btn"
+            :class="{ disabled: !showAddSidePro }"
+          >
+            <el-icon><CirclePlus /></el-icon>添加副产出物
+          </div>
+          <!-- 副产出物 -->
+          <template v-for="(p, index) in form.sideProducts" :key="index">
+            <el-row>
+              <el-col :span="12">
+                <el-form-item class="is-required" label="名称" prop="">
+                  <el-input
+                    class="wp100"
+                    placeholder="请输入"
+                    v-model="p.name"
+                  ></el-input>
+                </el-form-item>
+              </el-col>
+              <el-col :span="12">
+                <el-form-item class="is-required" label="占比（%）">
+                  <el-input
+                    class="wp100"
+                    type="number"
+                    placeholder="请输入"
+                    v-model="p.proportion"
+                    @change="(v) => changeQuantity(v, index)"
+                  ></el-input>
+                </el-form-item>
+              </el-col>
+            </el-row>
+            <el-row>
+              <el-col :span="12">
+                <el-form-item class="is-required" label="数量">
+                  <el-input
+                    class="wp100"
+                    type="number"
+                    placeholder="请输入"
+                    v-model="p.quantity"
+                  ></el-input>
+                </el-form-item>
+              </el-col>
+              <el-col :span="12">
+                <el-form-item class="is-required" label="单位">
+                  <el-cascader
+                    class="wp100"
+                    v-model="p.unitV"
+                    :options="unitsOptions"
+                    :props="casprops"
+                    @change="(v) => unitChange2(v, index)"
+                    placeholder=""
+                    :show-all-levels="false"
+                    :ref="'unitForm' + index"
+                  />
+                </el-form-item>
+              </el-col>
+            </el-row>
+          </template>
         </div>
       </el-form>
     </div>
@@ -111,16 +168,7 @@ const props = defineProps({
 })
 const { proxy } = getCurrentInstance()
 const emits = defineEmits(['close', 'confirm'])
-const close = () => {
-  emits('close')
-}
-const confirm = () => {
-  emits('close')
-}
 const showDialog = ref(false)
-/**
- * form数据
- */
 
 // 单位
 const unitV = ref()
@@ -132,26 +180,55 @@ const getUnits = async () => {
     unitsOptions.value = res.data
   }
 }
+let formRef = ref(null)
+/**
+ * form数据 接口数据样例
+ */
+const form = reactive({
+  name: '',
+  mainOutputQuantity: '', //产出物数量
+  mainOutputProportion: '100', //产出物占比
+  mainOutputName: '', //产出物名称
+  mainOutputUnit: '', //产出物单位
+  mainOutputDesc: '', //产出物描述
+  sideProducts: [
+    // {
+    //   name: '',
+    //   proportion: '',
+    //   quantity: '',
+    //   unit: '',
+    // },
+  ], //
+})
+const rules = reactive({
+  name: { required: true, message: '必填项', trigger: 'blur' },
+  mainOutputName: { required: true, message: '必填项', trigger: 'blur' },
+  mainOutputProportion: { required: true, message: '必填项', trigger: 'blur' },
+  mainOutputQuantity: { required: true, message: '必填项', trigger: 'blur' },
+  mainOutputUnit: { required: true, message: '必填项', trigger: 'blur' },
+})
 const unitChange = (v) => {
   let node = unitForm.value.getCheckedNodes(true)
   let curLabel = node[0].label
-  console.log(curLabel)
+  form.mainOutputUnit = curLabel
 }
-let formRef = ref(null)
-const form = reactive({
-  processName: '',
-  name: '',
-  percent: '',
-  data: '',
-  unit: '',
-})
-const rules = reactive({
-  processName: { required: true, message: '必填项', trigger: 'blur' },
-  name: { required: true, message: '必填项', trigger: 'blur' },
-  percent: { required: true, message: '必填项', trigger: 'blur' },
-  data: { required: true, message: '必填项', trigger: 'blur' },
-  unit: { required: true, message: '必填项', trigger: 'blur' },
-})
+
+const unitChange2 = (v, index) => {
+  form.sideProducts[index].unit = v[v.length - 1]
+  console.log(form.sideProducts[index].unit)
+}
+
+const addSidePro = () => {
+  if (showAddSidePro.value) {
+    form.sideProducts.push({
+      name: '', //名称
+      proportion: '', //百分比
+      quantity: '', //数量
+      unit: '',
+    })
+  }
+}
+
 watch(
   () => props.show,
   (value) => {
@@ -162,6 +239,45 @@ watch(
   },
   { immediate: true }
 )
+const showAddSidePro = ref(false)
+watch(
+  () => form,
+  (value) => {
+    if (
+      value.name != '' &&
+      value.mainOutputName != '' &&
+      value.mainOutputProportion != '' &&
+      value.mainOutputQuantity != '' &&
+      value.mainOutputUnit != ''
+    ) {
+      showAddSidePro.value = true
+    }
+  },
+  { deep: true }
+)
+const changeQuantity = (val, index) => {
+  val *= 1
+  if (!isNaN(val)) {
+    let total = 0
+    form.sideProducts.forEach((v) => {
+      v.proportion *= 1
+      if (!isNaN(v.proportion)) {
+        total += v.proportion
+      }
+    })
+    form.mainOutputProportion = 100 - total
+  }
+}
+const close = () => {
+  emits('close')
+}
+const confirm = (formRef) => {
+  formRef.validate((valid) => {
+    if (valid) {
+      emits('confirm', form)
+    }
+  })
+}
 </script>
 <style scoped lang="scss">
 .bg {
@@ -181,5 +297,18 @@ watch(
 }
 :deep().el-col-12 {
   flex: 0 0 calc(50% - 10px);
+}
+.add-btn {
+  display: flex;
+  font-size: 12px;
+  align-items: center;
+  color: #1f4b3f;
+  .el-icon {
+    margin-right: 5px;
+    font-size: 16px;
+  }
+  &.disabled {
+    color: #999;
+  }
 }
 </style>

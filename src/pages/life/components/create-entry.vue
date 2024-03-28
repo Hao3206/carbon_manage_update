@@ -25,22 +25,35 @@
       </div>
       <el-form ref="formRef" :model="form" :rules="rules" label-position="top">
         <div class="minh" v-if="tabIndex == 0">
-          <el-form-item label="所属工序" prop="processName">
-            <el-input
-              class="wp100"
-              placeholder="请输入"
-              v-model="form.processName"
-            ></el-input>
+          <el-form-item label="所属工序" prop="process">
+            <el-select
+              v-model="form.process"
+              placeholder="Select"
+              style="width: 320px"
+            >
+              <el-option
+                v-for="item in processArr"
+                :key="item.id"
+                :label="item.name"
+                :value="item.id"
+              />
+            </el-select>
           </el-form-item>
           <el-row>
             <el-col :span="12">
               <el-form-item label="类型" prop="type">
-                <el-input
-                  class="wp100"
-                  prop="percent"
-                  placeholder="请输入"
-                  v-model="form.percent"
-                ></el-input>
+                <el-select
+                  v-model="form.type"
+                  placeholder="Select"
+                  style="width: 320px"
+                >
+                  <el-option
+                    v-for="item in typeArr"
+                    :key="item.id"
+                    :label="item.name"
+                    :value="item.id"
+                  />
+                </el-select>
               </el-form-item>
             </el-col>
             <el-col :span="12">
@@ -56,12 +69,11 @@
           </el-row>
           <el-row>
             <el-col :span="6">
-              <el-form-item label="数量" prop="data">
+              <el-form-item label="数量" prop="quantity">
                 <el-input
                   class="wp100"
-                  prop="data"
                   placeholder="请输入"
-                  v-model="form.data"
+                  v-model="form.quantity"
                 ></el-input>
               </el-form-item>
             </el-col>
@@ -87,10 +99,10 @@
                   style="width: 320px"
                 >
                   <el-option
-                    v-for="item in options"
-                    :key="item.value"
-                    :label="item.label"
-                    :value="item.value"
+                    v-for="item in dataSourceArr"
+                    :key="item.id"
+                    :label="item.name"
+                    :value="item.id"
                   />
                 </el-select>
               </el-form-item>
@@ -105,9 +117,23 @@
               v-model="form.description"
             ></el-input>
           </el-form-item>
-          <el-form-item label="碳排放因子" prop="factor">
-            <div class="c-add-factor" @click="openFactor">
-              <el-button
+          <el-form-item label="碳排放因子" prop="factor_id">
+            <div class="c-factor-custom" v-if="form.factorType == 1">
+              找不到对应过程？<el-link @click="toggleFactor" type="primary"
+                >手动输入</el-link
+              >碳排放因子
+            </div>
+            <div class="c-factor-custom" v-else>
+              <el-link @click="toggleFactor" type="primary">切换选择</el-link
+              >数据来源
+            </div>
+            <div
+              v-if="form.factorType == 1"
+              class="c-add-factor"
+              @click="openFactor"
+            >
+              {{ form.factor_value
+              }}<el-button
                 class="mr10"
                 size="small"
                 type="success"
@@ -117,80 +143,182 @@
               />添加碳排放因子
             </div>
           </el-form-item>
+          <div v-if="form.factorType == 0">
+            <el-row>
+              <el-col :span="9">
+                <el-form-item label="碳排放因子">
+                  <el-input
+                    class="wp100"
+                    type="number"
+                    v-model="form.factor.value"
+                  ></el-input>
+                </el-form-item>
+              </el-col>
+              <el-col :span="6">
+                <el-form-item label="单位">
+                  <el-select
+                    class="wp100"
+                    v-model="form.factor.unit"
+                    placeholder="Select"
+                    style="width: 320px"
+                  >
+                    <el-option
+                      v-for="item in ['gCO₂e', 'kgCO₂e']"
+                      :key="item"
+                      :label="item"
+                      :value="item"
+                    />
+                  </el-select>
+                </el-form-item>
+              </el-col>
+              <el-col :span="1">
+                <div class="pt20 mt20 f16 tc">/</div>
+              </el-col>
+              <el-col :span="6">
+                <el-form-item label="单位">
+                  <el-select
+                    class="wp100"
+                    v-model="form.factor.unit2"
+                    placeholder="Select"
+                    style="width: 320px"
+                  >
+                    <el-option
+                      v-for="item in ['gCO₂e', 'kgCO₂e']"
+                      :key="item"
+                      :label="item"
+                      :value="item"
+                    />
+                  </el-select>
+                </el-form-item>
+              </el-col>
+            </el-row>
+            <el-form-item label="数据来源">
+              <el-select
+                v-model="form.factor.dataSource"
+                placeholder="Select"
+                style="width: 320px"
+              >
+                <el-option
+                  v-for="item in factorSourceArr"
+                  :key="item"
+                  :label="item"
+                  :value="item"
+                />
+              </el-select>
+            </el-form-item>
+            <el-form-item label="碳排放因子取值说明">
+              <el-input
+                class="wp"
+                type="textarea"
+                v-model="form.factor.desc"
+              ></el-input>
+            </el-form-item>
+          </div>
         </div>
         <div class="minh" v-if="tabIndex == 1">
           <el-form-item label="是否需要运输" prop="transport">
             <div class="transport-box">
-              <a class="transport active" href="javascript:;">需要运输</a>
-              <a class="transport" href="javascript:;">不需要运输</a>
+              <a
+                class="transport"
+                :class="{ active: form.isTranport }"
+                @click="toggleTransportType"
+                href="javascript:;"
+                >需要运输</a
+              >
+              <a
+                class="transport"
+                :class="{ active: !form.isTranport }"
+                href="javascript:;"
+                @click="toggleTransportType"
+                >不需要运输</a
+              >
             </div>
           </el-form-item>
-          <el-form-item label="XXX运输毛重" prop="weight">
-            <el-input
-              class="wp100"
-              placeholder="请输入"
-              v-model="form.weight"
-            ></el-input>
-          </el-form-item>
-          <div class="bg">
-            <div class="part-title flex-bt">
-              <div>
-                <el-icon><CaretBottom /></el-icon>路段1
+          <div v-if="form.isTranport">
+            <el-form-item
+              :label="form.quantity + form.unit + '运输毛重'"
+              prop="weight"
+            >
+              <el-input
+                class="wp100"
+                placeholder="请输入"
+                type="number"
+                v-model="form.transport.weight"
+              ></el-input>
+            </el-form-item>
+            <div
+              class="bg"
+              v-for="(r, index) in form.transport.roads"
+              :key="index"
+            >
+              <div class="part-title flex-bt">
+                <div>
+                  <el-icon><CaretBottom /></el-icon>路段{{ index + 1 }}
+                </div>
+                <el-icon><RefreshRight /></el-icon>
               </div>
-              <el-icon><RefreshRight /></el-icon>
+              <div class="road-add-factor mb20" @click="openFactor(index)">
+                {{ r.factor_value }}
+                <div v-if="!r.factor_id">
+                  <!-- <el-icon><Plus /></el-icon> -->
+                  <el-link type="primary">添加碳排放因子</el-link>
+                </div>
+                <el-link type="primary" v-else>重新选择</el-link>
+              </div>
+
+              <el-row>
+                <el-col :span="12">
+                  <el-form-item label="始发地 ">
+                    <el-input
+                      class="wp100"
+                      placeholder="请输入"
+                      v-model="r.from"
+                    ></el-input>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="12">
+                  <el-form-item label="目的地">
+                    <el-input
+                      class="wp100"
+                      placeholder="请输入"
+                      v-model="r.to"
+                    ></el-input>
+                  </el-form-item>
+                </el-col>
+              </el-row>
+              <el-row>
+                <el-col :span="12">
+                  <el-form-item label="距离（km）">
+                    <el-input
+                      class="wp100"
+                      type="number"
+                      placeholder="请输入"
+                      v-model="r.distance"
+                    ></el-input>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="12">
+                  <el-form-item label="交通工具">
+                    <el-select
+                      v-model="form.factor.dataSource"
+                      placeholder="Select"
+                      style="width: 320px"
+                    >
+                      <el-option
+                        v-for="item in trafficTools"
+                        :key="item"
+                        :label="item"
+                        :value="item"
+                      />
+                    </el-select>
+                  </el-form-item>
+                </el-col>
+              </el-row>
             </div>
-            <el-row>
-              <el-col :span="12">
-                <el-form-item label="始发地 ">
-                  <el-input
-                    class="wp100"
-                    prop="name"
-                    placeholder="请输入"
-                    v-model="form.name"
-                  ></el-input>
-                </el-form-item>
-              </el-col>
-              <el-col :span="12">
-                <el-form-item label="目的地">
-                  <el-input
-                    class="wp100"
-                    prop="percent"
-                    placeholder="请输入"
-                    v-model="form.percent"
-                  ></el-input>
-                </el-form-item>
-              </el-col>
-            </el-row>
-            <el-row>
-              <el-col :span="12">
-                <el-form-item label="距离（km）">
-                  <el-input
-                    class="wp100"
-                    prop="data"
-                    placeholder="请输入"
-                    v-model="form.data"
-                  ></el-input>
-                </el-form-item>
-              </el-col>
-              <el-col :span="12">
-                <el-form-item label="交通工具">
-                  <el-cascader
-                    style="width: 295px"
-                    v-model="unitV"
-                    :options="unitsOptions"
-                    :props="casprops"
-                    @change="unitChange"
-                    placeholder=""
-                    :show-all-levels="false"
-                    ref="unitForm"
-                  />
-                </el-form-item>
-              </el-col>
-            </el-row>
-          </div>
-          <div class="add-transport">
-            <el-icon><CirclePlusFilled /></el-icon>
-            新增路段
+            <div class="add-transport" @click="addRoad">
+              <el-icon><CirclePlusFilled /></el-icon>
+              新增路段
+            </div>
           </div>
         </div>
       </el-form>
@@ -198,6 +326,12 @@
     <template #footer>
       <span class="dialog-footer">
         <el-button @click="close(formRef)">取 消</el-button>
+        <el-button
+          type="primary"
+          @click="prevStep(formRef)"
+          v-if="tabIndex == 1"
+          >上一步</el-button
+        >
         <el-button
           type="primary"
           @click="nextStep(formRef)"
@@ -235,44 +369,112 @@ const props = defineProps({
   show: {
     type: Boolean,
   },
+  process: {
+    type: Object,
+    default: () => {
+      return {}
+    }
+  }
 })
 const { proxy } = getCurrentInstance()
 const emits = defineEmits(['close', 'confirm'])
 const close = () => {
   emits('close')
 }
+const prevStep = () => {
+  tabIndex.value = 0
+}
 const nextStep = () => {
   tabIndex.value = 1
 }
-const confirm = () => {
-  emits('close')
+const confirm = (formRef) => {
+  formRef.validate((valid) => {
+    if (valid) {
+      emits('confirm', form)
+    }
+  })
 }
 const showDialog = ref(false)
 /**
- * form数据
+ * form数据  数据样例
  */
-const options = [
-  {
-    value: 'Option1',
-    label: 'Option1',
+// 工序列表数据样例
+const processArr = ref([
+  { id: 1, name: '工序1' },
+  { id: 12, name: '工序2' },
+  { id: 11, name: '工序3' },
+  { id: 112, name: '工序4' },
+])
+// 类型列表数据样例
+const typeArr = ref([
+  { id: 1, name: '原料' },
+  { id: 12, name: '耗材' },
+  { id: 11, name: '能源' },
+])
+// 数据来源列表数据样例
+const dataSourceArr = ref([
+  { name: '生产实景数据', id: 1 },
+  { name: '行业统计数据', id: 12 },
+  { name: '权威机构调研报告', id: 21 },
+  { name: '文献其他', id: 13 },
+])
+// 因子数据来源数据样例
+const factorSourceArr = ref([
+  '文献报告',
+  '行业数据',
+  '实测数据',
+  '理论计算',
+  '其他',
+])
+// 交通工具数据样例
+const trafficTools = ref(['水运', '铁路', '道路交通', '航空'])
+let formRef = ref(null)
+const form = reactive({
+  process: '', //所属工序
+  type: '',
+  name: '',
+  quantity: '', //数量
+  unit: '',
+  dataSource: '',
+  description: '',
+  factor_id: '',
+  factor_value: '',
+  transport: '',
+  factorType: 0, //0表示手动 1表示库中选择
+  factor: {
+    value: '',
+    unit: 'kgCO₂e',
+    unit2: '',
+    dataSource: '',
+    desc: '', //描述
   },
-  {
-    value: 'Option2',
-    label: 'Option2',
+  isTranport: false,
+  transport: {
+    weight: '',
+    roads: [
+      {
+        from: '',
+        to: '',
+        distance: '',
+        traffic: '',
+        factor_id: '',
+        factor_value: '',
+      },
+    ],
   },
-  {
-    value: 'Option3',
-    label: 'Option3',
-  },
-  {
-    value: 'Option4',
-    label: 'Option4',
-  },
-  {
-    value: 'Option5',
-    label: 'Option5',
-  },
-]
+})
+const rules = reactive({
+  process: { required: true, message: '必填项', trigger: 'blur' },
+  name: { required: true, message: '必填项', trigger: 'blur' },
+  percent: { required: true, message: '必填项', trigger: 'blur' },
+  data: { required: true, message: '必填项', trigger: 'blur' },
+  unit: { required: true, message: '必填项', trigger: 'blur' },
+  factor: { required: true },
+  transport: { required: true },
+})
+const toggleTransportType = () => {
+  form.isTranport = !form.isTranport
+}
 // 单位
 const unitV = ref()
 const unitsOptions = ref([])
@@ -286,53 +488,63 @@ const getUnits = async () => {
 const unitChange = (v) => {
   let node = unitForm.value.getCheckedNodes(true)
   let curLabel = node[0].label
-  console.log(curLabel)
+  form.unit = curLabel
 }
-let formRef = ref(null)
-const form = reactive({
-  processName: '',
-  name: '',
-  percent: '',
-  data: '',
-  unit: '',
-  dataSource: '',
-  description: '',
-  factor: '',
-  transport: '',
-})
-const rules = reactive({
-  processName: { required: true, message: '必填项', trigger: 'blur' },
-  name: { required: true, message: '必填项', trigger: 'blur' },
-  percent: { required: true, message: '必填项', trigger: 'blur' },
-  data: { required: true, message: '必填项', trigger: 'blur' },
-  unit: { required: true, message: '必填项', trigger: 'blur' },
-  factor: { required: true },
-  transport: { required: true },
-})
 
 const tabIndex = ref(0)
 const handleClick = (index) => {
-  tabIndex.value = index
+  // tabIndex.value = index
 }
 /**选择因子 */
-const factorForm = ref(null)
+const roadFactorIndex = ref(null)
+const factorForm = ref(-1)
 const showFactor = ref(false)
 const factorChange = (v) => {
-  let factor_id = v.id
-  let factor_value = v.name
+  if (roadFactorIndex.value != -1) {
+    form.transport.roads[roadFactorIndex.value].factor_id = v.id
+    form.transport.roads[roadFactorIndex.value].factor_value = v.name
+    console.log(v.name)
+  } else {
+    form.factor_id = v.id
+    form.factor_value = v.name
+  }
   showFactor.value = false
 }
 const openFactor = (index) => {
+  roadFactorIndex.value = index
   showFactor.value = true
 }
 const closeFactor = () => {
+  roadFactorIndex.value = -1
   showFactor.value = false
+}
+/**
+ * 0表示手动
+ * 1表示库中选择
+ */
+const toggleFactor = () => {
+  if (form.factorType == 0) {
+    form.factorType = 1
+  } else {
+    form.factorType = 0
+  }
+}
+const addRoad = () => {
+  form.transport.roads.push({
+    from: '',
+    to: '',
+    distance: '',
+    traffic: '',
+    factor_id: '',
+    factor_value: '',
+  })
 }
 watch(
   () => props.show,
   (value) => {
     showDialog.value = value
     if (value) {
+      form.process = props.process.id
       getUnits()
     }
   },
@@ -437,5 +649,20 @@ watch(
   .el-icon {
     margin-right: 5px;
   }
+}
+.c-factor-custom {
+  width: 100%;
+  display: flex;
+  margin-top: -34px;
+  display: flex;
+  justify-content: flex-end;
+}
+.road-add-factor {
+  padding: 6px;
+  font-size: 14px;
+  text-align: center;
+  border: 1px dashed #d4d6db;
+  border-radius: 4px;
+  cursor: pointer;
 }
 </style>
