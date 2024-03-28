@@ -40,6 +40,15 @@ const label = {
   // backgroundColor: '#fff',
   // borderRadius: 2,
 }
+// 图表数据样例
+// const charData = {
+//   catData: ['RE5012005030', 'RE5012005001', 'RE5A08005001'],
+//   data: [
+//     [55.664, 36.927, 24.365],
+//     [6.371, 10.996, 7.349],
+//     [6.371, 10.996, 7.349],
+//   ],
+// }
 const options = ref({
   tooltip: {
     trigger: 'axis',
@@ -73,7 +82,7 @@ const options = ref({
       emphasis: {
         focus: 'series',
       },
-      data: [55.664,36.927,24.365],
+      data: [55.664, 36.927, 24.365],
     },
     {
       name: '零件制造',
@@ -87,7 +96,7 @@ const options = ref({
       emphasis: {
         focus: 'series',
       },
-      data: [6.371 ,10.996,7.349 ],
+      data: [6.371, 10.996, 7.349],
     },
     {
       name: '运输',
@@ -101,7 +110,7 @@ const options = ref({
       emphasis: {
         focus: 'series',
       },
-      data: [2.263,0.211 ,0.135 ],
+      data: [2.263, 0.211, 0.135],
     },
     {
       name: '产品生产',
@@ -116,7 +125,7 @@ const options = ref({
       emphasis: {
         focus: 'series',
       },
-      data: [1.463 ,0.000 ,0.000 ],
+      data: [1.463, 0.0, 0.0],
     },
   ],
 })

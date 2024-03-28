@@ -29,7 +29,7 @@
         </el-button>
       </div>
       <el-table
-        :data="tableData"
+        :data="tableData.records"
         border
         style="width: 100%"
         :row-class-name="tableRowClassName"
@@ -56,7 +56,7 @@
           label="数量/单位"
           width="80"
         />
-        
+
         <el-table-column
           :show-overflow-tooltip="true"
           prop="unitquantity"
@@ -116,7 +116,7 @@
             <el-link
               class="mr20"
               type="success"
-              @click="openCreatePro('preview', scope.$index)"
+              @click="openCreatePro('copy', scope.$index)"
               >复制</el-link
             >
             <el-link type="success" @click="deleteItem(scope.$index)"
@@ -129,8 +129,8 @@
         <el-pagination
           layout="prev, pager, next"
           hide-on-single-page
-          :total="900"
-          :page-size="20"
+          :total="tableData.total"
+          :page-size="tableData.pageSize"
           :current-page="curPage"
           @current-change="handleCurrentChange"
         />
@@ -143,6 +143,13 @@
     @confirm="saveFactor"
     @close="cancelFactor"
   ></createFactorVue> -->
+  <createPro
+    :show="showPro"
+    :type="createType"
+    :curItem="curItem"
+    @close="showPro = false"
+    @confirm="confirmCreatePro"
+  ></createPro>
 </template>
 <script setup>
 import { ref, getCurrentInstance } from 'vue'
@@ -150,6 +157,7 @@ import { Search, Plus } from '@element-plus/icons-vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import dates from '@/utils/dates.js'
+import createPro from './components/createPro.vue'
 const { proxy } = getCurrentInstance()
 const router = useRouter()
 const jumpToDetail = (id) => {
@@ -160,7 +168,6 @@ const jumpToDetail = (id) => {
     },
   })
 }
-
 /**
  * 筛选
  */
@@ -185,42 +192,52 @@ const statusOptions = ref([
 const curPage = ref(1)
 const handleCurrentChange = (page) => {
   curPage.value = page
+  getPageData(page)
 }
-
-const tableData = ref([
-  {
-    id: 1,
-    name: 'RE50的淋浴房',
-    type:'卫产品浴',
-    quantity:'1套',
-    unitquantity:'68.8',
-    range:'从摇篮到大门',
-    timescope:'2023年度',
-    updateTime:'2024-3-15',
-    status:"已完成"
-
-
+/**
+ * 类别样例数据
+ */
+const tableData = ref({
+  records: [
+    {
+      id: 1,
+      name: 'RE50的淋浴房',
+      type: '卫产品浴',
+      quantity: '1套',
+      unitquantity: '68.8',
+      range: '从摇篮到大门',
+      timescope: '2023年度',
+      updateTime: '2024-3-15',
+      status: '已完成',
+    },
+  ],
+  page: 1,
+  total: 100,
+  pageSize: 20,
+})
+const getPageData = async (page) => {}
+getPageData(1)
+// 新建复制产品
+const showPro = ref(false)
+const createType = ref('create')
+const curItem = ref({})
+const openCreatePro = (type, index) => {
+  createType.value = type
+  showPro.value = true
+  if (type == 'copy') {
+    curItem.value = tableData.value.records[index]
   }
-])
+}
+const confirmCreatePro = () => {
+  // 刷新列表
+  getPageData(1)
+}
 const tableRowClassName = ({ row, rowIndex }) => {
   if (rowIndex % 2 == 0) {
     return 'bg-lightgreen'
   } else {
     return ''
   }
-}
-
-/**
- * 新建产品
- */
-const openCreatePro = (type, id) => {
-  router.push({
-    name: 'life-product',
-    query: {
-      id: id,
-      type,
-    },
-  })
 }
 </script>
 <script>
