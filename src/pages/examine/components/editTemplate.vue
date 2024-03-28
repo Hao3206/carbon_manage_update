@@ -211,6 +211,30 @@
         </div>
       </el-form>
     </div>
+    <el-dialog :visible.sync="showDialog1" title="公式配置" width="600px">
+  <el-select v-model="selectedFormulaId" placeholder="请选择或新增公式" @change="onFormulaChange">
+    <el-option
+      v-for="item in formulaOptions"
+      :key="item.formula_id"
+      :label="item.formula_name"
+      :value="item.formula_id">
+    </el-option>
+  </el-select>
+
+  <!-- 表单区域 -->
+  <el-form v-if="selectedFormulaId && selectedFormulaId !== 'new'" :model="currentFormula">
+    <!-- 公式编辑表单项，根据需要自定义 -->
+  </el-form>
+  <el-form v-else>
+    <!-- 新增公式的表单项，根据需要自定义 -->
+  </el-form>
+
+  <span slot="footer" class="dialog-footer">
+    <el-button @click="showDialog = false">取消</el-button>
+    <el-button type="primary" @click="saveFormula">保存</el-button>
+  </span>
+</el-dialog>
+
     <template #footer>
       <span class="dialog-footer">
         <el-button @click="close(formRef)">关 闭</el-button>
@@ -286,6 +310,10 @@ const props = defineProps({
     type: [String, Number, Boolean],
   },
 });
+const showDialog1 = ref(true);
+const selectedFormulaId = ref(null);
+const currentFormula = ref({});
+
 const { proxy } = getCurrentInstance();
 const emits = defineEmits(["close", "confirm"]);
 const loading = ref(false);
@@ -318,6 +346,9 @@ const rules = reactive({
 });
 const factorV = ref("");
 const unitV = ref("");
+
+
+
 const formulaOptions = ref([]);
 const getFormulaOptions = async () => {
   let res = await proxy.api.examine.getFormulas();
@@ -403,8 +434,12 @@ const factorChange = (v) => {
   // showFactor.value = false
   // dataItems.value[curFactorIndex.value].factor_id =
   //   factorV.value[factorV.value.length - 1]
+  // console.log(v.id)
+  // console.log(v.name)
+  // //console.log(curFactorIndex.value)
+  // console.log(dataItems.value[curFactorIndex.value].factor_value)
   dataItems.value[curFactorIndex.value].factor_id = v.id;
-  dataItems.value[curFactorIndex.value].factor_value = v.name;
+  dataItems.value[curFactorIndex.value].factor_name = v.name;
   showFactor.value = false;
 };
 const openFactor = (index) => {
