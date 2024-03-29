@@ -184,7 +184,7 @@ let formRef = ref(null)
 /**
  * form数据 接口数据样例
  */
-const form = reactive({
+const form = ref({
   name: '',
   mainOutputQuantity: '', //产出物数量
   mainOutputProportion: '100', //产出物占比
@@ -210,17 +210,17 @@ const rules = reactive({
 const unitChange = (v) => {
   let node = unitForm.value.getCheckedNodes(true)
   let curLabel = node[0].label
-  form.mainOutputUnit = curLabel
+  form.value.mainOutputUnit = curLabel
 }
 
 const unitChange2 = (v, index) => {
-  form.sideProducts[index].unit = v[v.length - 1]
-  console.log(form.sideProducts[index].unit)
+  form.value.sideProducts[index].unit = v[v.length - 1]
+  console.log(form.value.sideProducts[index].unit)
 }
 
 const addSidePro = () => {
   if (showAddSidePro.value) {
-    form.sideProducts.push({
+    form.value.sideProducts.push({
       name: '', //名称
       proportion: '', //百分比
       quantity: '', //数量
@@ -274,6 +274,7 @@ const close = () => {
 const confirm = (formRef) => {
   formRef.validate((valid) => {
     if (valid) {
+      console.log(form)
       emits('confirm', form)
     }
   })

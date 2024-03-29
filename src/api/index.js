@@ -3,6 +3,7 @@ import examine from './modules/examine'
 import stage from './modules/stage'
 import carbonPlan from './modules/carbon-plan'
 import news from './modules/news'
+import life from './modules/life'
 
 export default {
   login,
@@ -10,4 +11,5 @@ export default {
   stage,
   carbonPlan,
   news,
+  life,
 }

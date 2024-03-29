@@ -557,14 +557,13 @@ const goBack = () => {
 const query = ref({})
 
 const getModalData = () => {
-  console.log(modalData)
 }
 
 onMounted(() => {
   query.value = router.currentRoute.value.query
   getModalData()
   // 存id
-  console.log(query)
+  // console.log(query)
 })
 const curProcess = ref({})
 /**
@@ -577,7 +576,6 @@ const openProcess = () => {
 const saveProcess = (form) => {
   // 保存成功刷新模型数据
   getModalData()
-  console.log(form)
   showProcess.value = false
 }
 /**

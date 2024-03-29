@@ -49,9 +49,9 @@
                 >
                   <el-option
                     v-for="item in typeArr"
-                    :key="item.id"
-                    :label="item.name"
-                    :value="item.id"
+                    :key="item"
+                    :label="item"
+                    :value="item"
                   />
                 </el-select>
               </el-form-item>
@@ -92,7 +92,7 @@
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="数据来源">
+              <el-form-item label="数据来源" prop="dataSource">
                 <el-select
                   v-model="form.dataSource"
                   placeholder="Select"
@@ -100,9 +100,9 @@
                 >
                   <el-option
                     v-for="item in dataSourceArr"
-                    :key="item.id"
+                    :key="item.name"
                     :label="item.name"
-                    :value="item.id"
+                    :value="item.name"
                   />
                 </el-select>
               </el-form-item>
@@ -117,7 +117,7 @@
               v-model="form.description"
             ></el-input>
           </el-form-item>
-          <el-form-item label="碳排放因子" prop="factor_id">
+          <el-form-item label="碳排放因子" class="is-required">
             <div class="c-factor-custom" v-if="form.factorType == 1">
               找不到对应过程？<el-link @click="toggleFactor" type="primary"
                 >手动输入</el-link
@@ -130,23 +130,26 @@
             <div
               v-if="form.factorType == 1"
               class="c-add-factor"
-              @click="openFactor"
+              @click="openFactor(null)"
             >
-              {{ form.factor_value
-              }}<el-button
-                class="mr10"
-                size="small"
-                type="success"
-                :icon="Plus"
-                circle
-                plain
-              />添加碳排放因子
+              <div v-if="form.factor_id">【 {{ form.factor_value }}】</div>
+              <div v-if="form.factor_id == ''">
+                <el-button
+                  class="mr10"
+                  size="small"
+                  type="success"
+                  :icon="Plus"
+                  circle
+                  plain
+                />添加碳排放因子
+              </div>
+              <div v-else><el-link type="primary">替换</el-link>碳排放因子</div>
             </div>
           </el-form-item>
           <div v-if="form.factorType == 0">
             <el-row>
               <el-col :span="9">
-                <el-form-item label="碳排放因子">
+                <el-form-item label="碳排放因子" class="is-required">
                   <el-input
                     class="wp100"
                     type="number"
@@ -155,7 +158,7 @@
                 </el-form-item>
               </el-col>
               <el-col :span="6">
-                <el-form-item label="单位">
+                <el-form-item label="单位" class="is-required">
                   <el-select
                     class="wp100"
                     v-model="form.factor.unit"
@@ -176,23 +179,15 @@
               </el-col>
               <el-col :span="6">
                 <el-form-item label="单位">
-                  <el-select
+                  <el-input
                     class="wp100"
-                    v-model="form.factor.unit2"
-                    placeholder="Select"
-                    style="width: 320px"
-                  >
-                    <el-option
-                      v-for="item in ['gCO₂e', 'kgCO₂e']"
-                      :key="item"
-                      :label="item"
-                      :value="item"
-                    />
-                  </el-select>
+                    v-model="form.unit"
+                    disabled
+                  ></el-input>
                 </el-form-item>
               </el-col>
             </el-row>
-            <el-form-item label="数据来源">
+            <el-form-item label="数据来源" class="is-required">
               <el-select
                 v-model="form.factor.dataSource"
                 placeholder="Select"
@@ -300,7 +295,7 @@
                 <el-col :span="12">
                   <el-form-item label="交通工具">
                     <el-select
-                      v-model="form.factor.dataSource"
+                      v-model="r.traffic"
                       placeholder="Select"
                       style="width: 320px"
                     >
@@ -361,6 +356,7 @@ import {
 } from 'vue'
 import { Plus } from '@element-plus/icons-vue'
 import selectFactor from '@/pages/examine/components/selectFactor.vue'
+import { ElMessage } from 'element-plus'
 const casprops = {
   expandTrigger: 'click',
   value: 'label',
@@ -373,63 +369,74 @@ const props = defineProps({
     type: Object,
     default: () => {
       return {}
-    }
-  }
+    },
+  },
 })
 const { proxy } = getCurrentInstance()
 const emits = defineEmits(['close', 'confirm'])
-const close = () => {
-  emits('close')
-}
-const prevStep = () => {
-  tabIndex.value = 0
-}
-const nextStep = () => {
-  tabIndex.value = 1
-}
-const confirm = (formRef) => {
-  formRef.validate((valid) => {
-    if (valid) {
-      emits('confirm', form)
-    }
-  })
-}
+
 const showDialog = ref(false)
 /**
  * form数据  数据样例
  */
 // 工序列表数据样例
-const processArr = ref([
-  { id: 1, name: '工序1' },
-  { id: 12, name: '工序2' },
-  { id: 11, name: '工序3' },
-  { id: 112, name: '工序4' },
-])
-// 类型列表数据样例
-const typeArr = ref([
-  { id: 1, name: '原料' },
-  { id: 12, name: '耗材' },
-  { id: 11, name: '能源' },
-])
+const processArr = ref([])
+const getProcessList = async () => {
+  let res = await proxy.api.life.getProcessList()
+  if (res.code == 200) {
+    if (Object.prototype.toString.call(res.data) == '[object Array]') {
+      processArr.value = res.data
+    }
+  }
+}
+// 产品类型
+const typeArr = ref([])
+const getTypes = async () => {
+  let res = await proxy.api.life.getProTypes()
+  if (res.code == 200) {
+    if (Object.prototype.toString.call(res.data) == '[object Array]') {
+      typeArr.value = res.data
+    }
+  }
+}
 // 数据来源列表数据样例
-const dataSourceArr = ref([
-  { name: '生产实景数据', id: 1 },
-  { name: '行业统计数据', id: 12 },
-  { name: '权威机构调研报告', id: 21 },
-  { name: '文献其他', id: 13 },
-])
+const dataSourceArr = ref([])
+const getDataSource = async () => {
+  let res = await proxy.api.life.getDataSource()
+  if (res.code == 200) {
+    if (Object.prototype.toString.call(res.data) == '[object Array]') {
+      dataSourceArr.value = res.data
+    }
+  }
+}
 // 因子数据来源数据样例
-const factorSourceArr = ref([
-  '文献报告',
-  '行业数据',
-  '实测数据',
-  '理论计算',
-  '其他',
-])
+const factorSourceArr = ref([])
+const getFactorDataSource = async () => {
+  let res = await proxy.api.life.getFactorDataSource()
+  if (res.code == 200) {
+    if (Object.prototype.toString.call(res.data) == '[object Array]') {
+      factorSourceArr.value = res.data
+    }
+  }
+}
 // 交通工具数据样例
-const trafficTools = ref(['水运', '铁路', '道路交通', '航空'])
+const trafficTools = ref([])
+const getTraffics = async () => {
+  let res = await proxy.api.life.getTraffics()
+  if (res.code == 200) {
+    trafficTools.value = res.data
+  }
+}
+const init = () => {
+  getDataSource()
+  getProcessList()
+  getTypes()
+  getFactorDataSource()
+  getTraffics()
+}
+
 let formRef = ref(null)
-const form = reactive({
+const form = ref({
   process: '', //所属工序
   type: '',
   name: '',
@@ -439,12 +446,10 @@ const form = reactive({
   description: '',
   factor_id: '',
   factor_value: '',
-  transport: '',
-  factorType: 0, //0表示手动 1表示库中选择
+  factorType: 1, //0表示手动 1表示库中选择
   factor: {
     value: '',
     unit: 'kgCO₂e',
-    unit2: '',
     dataSource: '',
     desc: '', //描述
   },
@@ -463,17 +468,74 @@ const form = reactive({
     ],
   },
 })
+const resetForm = () => {
+  form.value = {
+    process: '', //所属工序
+    type: '',
+    name: '',
+    quantity: '', //数量
+    unit: '',
+    dataSource: '',
+    description: '',
+    factor_id: '',
+    factor_value: '',
+    factorType: 1, //0表示手动 1表示库中选择
+    factor: {
+      value: '',
+      unit: 'kgCO₂e',
+      dataSource: '',
+      desc: '', //描述
+    },
+    isTranport: false,
+    transport: {
+      weight: '',
+      roads: [
+        {
+          from: '',
+          to: '',
+          distance: '',
+          traffic: '',
+          factor_id: '',
+          factor_value: '',
+        },
+      ],
+    },
+  }
+}
 const rules = reactive({
-  process: { required: true, message: '必填项', trigger: 'blur' },
+  process: { required: true, message: '必填项', trigger: 'blur' }, //所属工序
+  type: { required: true, message: '必填项', trigger: 'blur' },
   name: { required: true, message: '必填项', trigger: 'blur' },
-  percent: { required: true, message: '必填项', trigger: 'blur' },
-  data: { required: true, message: '必填项', trigger: 'blur' },
+  quantity: { required: true, message: '必填项', trigger: 'blur' }, //数量
   unit: { required: true, message: '必填项', trigger: 'blur' },
-  factor: { required: true },
-  transport: { required: true },
+  dataSource: { required: true, message: '必填项', trigger: 'blur' },
 })
+const close = () => {
+  emits('close')
+}
+const prevStep = () => {
+  tabIndex.value = 0
+}
+const nextStep = (formRef) => {
+  // formRef.validate((valid) => {
+  //   if (valid) {
+  tabIndex.value = 1
+  //   }
+  // })
+  // 手动
+  if (form.value.factorType == 1) {
+  }
+}
+const confirm = (formRef) => {
+  // formRef.validate((valid) => {
+  // if (valid) {
+  emits('confirm', form)
+  // }
+  // })
+  console.log(form)
+}
 const toggleTransportType = () => {
-  form.isTranport = !form.isTranport
+  form.value.isTranport = !form.value.isTranport
 }
 // 单位
 const unitV = ref()
@@ -488,7 +550,7 @@ const getUnits = async () => {
 const unitChange = (v) => {
   let node = unitForm.value.getCheckedNodes(true)
   let curLabel = node[0].label
-  form.unit = curLabel
+  form.value.unit = curLabel
 }
 
 const tabIndex = ref(0)
@@ -496,17 +558,15 @@ const handleClick = (index) => {
   // tabIndex.value = index
 }
 /**选择因子 */
-const roadFactorIndex = ref(null)
-const factorForm = ref(-1)
+const roadFactorIndex = ref(-1)
 const showFactor = ref(false)
 const factorChange = (v) => {
   if (roadFactorIndex.value != -1) {
-    form.transport.roads[roadFactorIndex.value].factor_id = v.id
-    form.transport.roads[roadFactorIndex.value].factor_value = v.name
-    console.log(v.name)
+    form.value.transport.roads[roadFactorIndex.value].factor_id = v.id
+    form.value.transport.roads[roadFactorIndex.value].factor_value = v.name
   } else {
-    form.factor_id = v.id
-    form.factor_value = v.name
+    form.value.factor_id = v.id
+    form.value.factor_value = v.name
   }
   showFactor.value = false
 }
@@ -523,14 +583,14 @@ const closeFactor = () => {
  * 1表示库中选择
  */
 const toggleFactor = () => {
-  if (form.factorType == 0) {
-    form.factorType = 1
+  if (form.value.factorType == 0) {
+    form.value.factorType = 1
   } else {
-    form.factorType = 0
+    form.value.factorType = 0
   }
 }
 const addRoad = () => {
-  form.transport.roads.push({
+  form.value.transport.roads.push({
     from: '',
     to: '',
     distance: '',
@@ -544,7 +604,9 @@ watch(
   (value) => {
     showDialog.value = value
     if (value) {
-      form.process = props.process.id
+      init()
+      resetForm()
+      form.value.process = props.process.id
       getUnits()
     }
   },

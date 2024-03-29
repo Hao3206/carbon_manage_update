@@ -6,10 +6,17 @@
         <div>
           <el-input
             v-model="name"
-            :suffix-icon="Search"
             class="w280"
             placeholder="请输入关键词搜索"
-          />
+            @keyup.enter="() => getPageData(1)"
+          >
+            <template #suffix>
+              <!--   vue3图标使用方式  -->
+              <el-icon class="el-input__icon">
+                <component :is="Search" @click="() => getPageData(1)" />
+              </el-icon>
+            </template>
+          </el-input>
           <el-select
             class="w280 ml10"
             v-model="status"
@@ -18,9 +25,9 @@
           >
             <el-option
               v-for="item in statusOptions"
-              :key="item.id"
-              :label="item.name"
-              :value="item.id"
+              :key="item"
+              :label="item"
+              :value="item"
             />
           </el-select>
         </div>
@@ -29,7 +36,7 @@
         </el-button>
       </div>
       <el-table
-        :data="tableData.records"
+        :data="tableData.data"
         border
         style="width: 100%"
         :row-class-name="tableRowClassName"
@@ -42,30 +49,31 @@
         />
         <el-table-column
           :show-overflow-tooltip="true"
-          prop="type"
+          prop="model"
           label="型号"
           width="180"
         >
-          <template #default="scope">
-            {{ scope.row.type == 'default' ? '预置' : '用户自定义' }}
-          </template>
         </el-table-column>
         <el-table-column
           :show-overflow-tooltip="true"
           prop="quantity"
           label="数量/单位"
           width="80"
-        />
+        >
+          <template #default="scope">
+            {{ scope.row.quantity }} /{{ scope.row.unit }}
+          </template>
+        </el-table-column>
 
         <el-table-column
           :show-overflow-tooltip="true"
-          prop="unitquantity"
+          prop="weight"
           label="单位产品重量/kg"
           width="150"
         />
         <el-table-column
           :show-overflow-tooltip="true"
-          prop="range"
+          prop="boundary"
           label="生命周期边界"
           width="120"
         >
@@ -77,21 +85,33 @@
           :show-overflow-tooltip="true"
           prop="timescope"
           label="数据统计时段"
-          width="180"
+          width="280"
         >
           <template #default="scope">
-            {{ dates.formatDate(scope.row.updateTime) }}
+            {{
+              dates.formatDate(
+                scope.row.timePeriod.split(',')[0] * 1,
+                'yyyy-MM-dd'
+              )
+            }}
+            至
+            {{
+              dates.formatDate(
+                scope.row.timePeriod.split(',')[1] * 1,
+                'yyyy-MM-dd'
+              )
+            }}
           </template>
         </el-table-column>
         <el-table-column
           :show-overflow-tooltip="true"
-          prop="updateTime"
+          prop="created_at"
           label="创建时间"
           width="180"
         >
-          <template #default="scope">
-            {{ dates.formatDate(scope.row.updateTime) }}
-          </template>
+          <!-- <template #default="scope">
+            {{ dates.formatDate(scope.row.created_at) }}
+          </template> -->
         </el-table-column>
         <el-table-column
           :show-overflow-tooltip="true"
@@ -99,17 +119,13 @@
           label="状态"
           width="180"
         >
-          <template #default="scope">
-            {{ dates.formatDate(scope.row.registerTime) }}
-            <!-- 模型创建 -->
-          </template>
         </el-table-column>
         <el-table-column label="操作">
           <template #default="scope">
             <el-link
               class="mr20"
               type="success"
-              @click="jumpToDetail(scope.row.datasetId)"
+              @click="jumpToDetail(scope.row.id)"
             >
               详情
             </el-link>
@@ -119,7 +135,7 @@
               @click="openCreatePro('copy', scope.$index)"
               >复制</el-link
             >
-            <el-link type="success" @click="deleteItem(scope.$index)"
+            <el-link type="success" @click="deleteItem(scope.row.id)"
               >删除</el-link
             >
           </template>
@@ -131,7 +147,7 @@
           hide-on-single-page
           :total="tableData.total"
           :page-size="tableData.pageSize"
-          :current-page="curPage"
+          :current-page="tableData.page"
           @current-change="handleCurrentChange"
         />
       </div>
@@ -152,7 +168,7 @@
   ></createPro>
 </template>
 <script setup>
-import { ref, getCurrentInstance } from 'vue'
+import { ref, getCurrentInstance, onMounted } from 'vue'
 import { Search, Plus } from '@element-plus/icons-vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
@@ -174,49 +190,44 @@ const jumpToDetail = (id) => {
 const name = ref('')
 // 状态选择
 const status = ref()
-const changeStat = (v) => {}
-const statusOptions = ref([
-  {
-    id: 1,
-    name: '状态1',
-  },
-  {
-    id: 2,
-    name: '状态2',
-  },
-])
+const changeStat = (v) => {
+  getPageData(1)
+}
+const statusOptions = ref([])
+const getSts = async () => {
+  let res = await proxy.api.life.getProSt()
+  if (res.code == 200) {
+    if (Object.prototype.toString.call(res.data) == '[object Array]') {
+      statusOptions.value = res.data
+    }
+  }
+}
 
 /**
  * 表格数据
  */
-const curPage = ref(1)
 const handleCurrentChange = (page) => {
-  curPage.value = page
   getPageData(page)
 }
 /**
  * 类别样例数据
  */
 const tableData = ref({
-  records: [
-    {
-      id: 1,
-      name: 'RE50的淋浴房',
-      type: '卫产品浴',
-      quantity: '1套',
-      unitquantity: '68.8',
-      range: '从摇篮到大门',
-      timescope: '2023年度',
-      updateTime: '2024-3-15',
-      status: '已完成',
-    },
-  ],
+  data: [],
   page: 1,
   total: 100,
   pageSize: 20,
 })
-const getPageData = async (page) => {}
-getPageData(1)
+const getPageData = async (page = 1) => {
+  let res = await proxy.api.life.getProducts({
+    page,
+    name: name.value,
+    status: status.value,
+  })
+  if (res.code == 200) {
+    tableData.value = res.data
+  }
+}
 // 新建复制产品
 const showPro = ref(false)
 const createType = ref('create')
@@ -225,12 +236,40 @@ const openCreatePro = (type, index) => {
   createType.value = type
   showPro.value = true
   if (type == 'copy') {
-    curItem.value = tableData.value.records[index]
+    curItem.value = tableData.value.data[index]
   }
 }
 const confirmCreatePro = () => {
   // 刷新列表
   getPageData(1)
+}
+const deleteItemConf = async (id) => {
+  let res = await proxy.api.life.delPro(id)
+  if(res.code == 200) {
+    ElMessage({
+      type: 'success',
+      message: '删除成功'
+    })
+    getPageData(1)
+  }
+}
+const deleteItem = (id) => {
+  // 删除
+  ElMessageBox.confirm('确认删除吗？', 'Warning', {
+      confirmButtonText: '确认',
+      cancelButtonText: '取消',
+      type: 'warning',
+    })
+      .then(() => {
+        deleteItemConf(id)
+        // listData[lIndex].datas[dIndex].tableData.splice(index, 1)
+      })
+      .catch(() => {
+        ElMessage({
+          type: 'info',
+          message: '删除已取消',
+        })
+      })
 }
 const tableRowClassName = ({ row, rowIndex }) => {
   if (rowIndex % 2 == 0) {
@@ -239,6 +278,10 @@ const tableRowClassName = ({ row, rowIndex }) => {
     return ''
   }
 }
+onMounted(() => {
+  getPageData(1)
+  getSts()
+})
 </script>
 <script>
 // import createFactorVue from './components/createFactorLibrary.vue'

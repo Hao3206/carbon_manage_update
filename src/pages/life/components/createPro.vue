@@ -68,7 +68,7 @@
             </el-form-item>
           </el-col>
         </el-row>
-        <el-form-item label="统计时间段">
+        <el-form-item label="统计时间段" prop="timePeriod">
           <el-date-picker
             v-model="timePeriod"
             type="daterange"
@@ -78,17 +78,28 @@
             @change="timeChange"
           />
         </el-form-item>
+        <el-form-item label="产品边界" prop="boundary">
+          <el-radio-group v-model="form.boundary">
+            <el-radio label="从资源开采到产品出厂"
+              >从资源开采到产品出厂</el-radio
+            >
+            <el-radio label="从资源开采到产品废弃"
+              >从资源开采到产品废弃</el-radio
+            >
+          </el-radio-group>
+        </el-form-item>
       </el-form>
     </div>
     <template #footer>
       <span class="dialog-footer">
-        <el-button @click="close()">关 闭</el-button>
-        <el-button type="primary" @click="confirm()">确 定</el-button>
+        <el-button @click="close(formRef)">关 闭</el-button>
+        <el-button type="primary" @click="confirm(formRef)">确 定</el-button>
       </span>
     </template>
   </el-dialog>
 </template>
 <script setup>
+import { ElMessage } from 'element-plus'
 import {
   defineProps,
   defineEmits,
@@ -109,8 +120,8 @@ const props = defineProps({
     type: Object,
     default: () => {
       return {}
-    }
-  }
+    },
+  },
 })
 const { proxy } = getCurrentInstance()
 const emits = defineEmits(['close', 'confirm'])
@@ -118,28 +129,21 @@ const casprops = {
   expandTrigger: 'click',
   value: 'label',
 }
-const ptypeArr = ref([
-  '工业',
-  '生活',
-  '废弃物',
-  '能源交通',
-  '碳移除',
-  '食品',
-  '产品图片',
-])
+const ptypeArr = ref([])
 let formRef = ref(null)
 /**
  * form数据 接口数据样例
  */
 
-const form = reactive({
+const form = ref({
   type: '',
   name: '',
   model: '',
   quantity: '',
   unit: '',
   weight: '',
-  timePriod: '', //时间段逗号隔开两个时间戳
+  timePeriod: '', //时间段逗号隔开两个时间戳
+  boundary: '从资源开采到产品出厂',
 })
 const rules = reactive({
   type: { required: true, message: '必填项', trigger: 'blur' },
@@ -148,7 +152,8 @@ const rules = reactive({
   unit: { required: true, message: '必填项', trigger: 'blur' },
   model: { required: true, message: '必填项', trigger: 'blur' },
   weight: { required: true, message: '必填项', trigger: 'blur' },
-  timePriod: { required: true, message: '必填项', trigger: 'blur' },
+  timePeriod: { required: true, message: '必填项', trigger: 'blur' },
+  boundary: { required: true, message: '必填项', trigger: 'blur' },
 })
 // 单位
 const timePeriod = ref('')
@@ -164,43 +169,89 @@ const getUnits = async () => {
 const unitChange = (v) => {
   let node = unitForm.value.getCheckedNodes(true)
   let curLabel = node[0].label
-  form.unit = curLabel
+  form.value.unit = curLabel
 }
 const timeChange = (v) => {
   try {
-    form.timePriod = [v[0].getTime(), v[1].getTime()].join(',')
-    console.log(form.timePriod)
+    form.value.timePeriod = [v[0].getTime(), v[1].getTime()].join(',')
   } catch (e) {}
 }
+
+const resetForm = () => {
+  form.value = {
+    type: '',
+    name: '',
+    model: '',
+    quantity: '',
+    unit: '',
+    weight: '',
+    timePeriod: '', //时间段逗号隔开两个时间戳
+    boundary: '从资源开采到产品出厂',
+  }
+  timePeriod.value = []
+}
 const close = () => {
+  resetForm()
   emits('close')
 }
-const saveData = async () => {}
-const confirm = () => {
-  if (props.type == 'create') {
-  }
-  emits('close')
+const confirm = async (formRef) => {
+  formRef.validate(async (valid) => {
+    if (valid) {
+      let res = await proxy.api.life.createPro(form)
+      if (res.code == 200) {
+        ElMessage({
+          type: 'success',
+          message: res.message,
+        })
+        resetForm()
+        formRef.resetFields()
+        emits('confirm')
+        emits('close')
+      } else {
+        ElMessage({
+          type: 'error',
+          message: res.message,
+        })
+      }
+    }
+  })
 }
 const showDialog = ref(false)
 
 const getOneProp = async () => {
-  let item = {}
-  // 给form赋初始值
-  form.type = item.type
-  form.name = item.name
-  form.model = item.model
-  form.quantity = item.quantity
-  form.unit = item.unit
-  form.weight = item.weight
-  form.timePriod = item.timePeriod ? item.timePeriod.split(',') : ''
-  if (props.type != 'edit') {
-    form.id = item.id
+  let id = props.curItem.id
+  let res = await proxy.api.life.getOnePro(id)
+  if (res.code == 200) {
+    let item = res.data
+    // 给form赋初始值
+    form.value.type = item.type
+    form.value.name = item.name
+    form.value.model = item.model
+    form.value.quantity = item.quantity
+    form.value.unit = item.unit
+    form.value.weight = item.weight
+    form.value.timePeriod = item.timePeriod
+
+    let times = item.timePeriod.split(',')
+    timePeriod.value = [new Date(times[0] * 1), new Date(times[1] * 1)]
+  }
+}
+const getTypes = async () => {
+  let res = await proxy.api.life.getProTypes()
+  if (res.code == 200) {
+    if (Object.prototype.toString.call(res.data) == '[object Array]') {
+      ptypeArr.value = res.data
+    }
   }
 }
 watch(
   () => props.show,
   (value) => {
-    getUnits()
+    if (value) {
+      getUnits()
+      getTypes()
+      resetForm()
+    }
     showDialog.value = value
     if (props.type != 'create') {
       getOneProp()
