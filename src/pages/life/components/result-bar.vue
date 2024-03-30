@@ -15,7 +15,7 @@ import {
 } from 'echarts/components'
 import * as echarts from 'echarts'
 import VChart, { THEME_KEY } from 'vue-echarts'
-import { ref, provide, watch } from 'vue'
+import { ref, provide, watch, defineProps } from 'vue'
 /*图表*/
 use([
   CanvasRenderer,
@@ -26,6 +26,15 @@ use([
   GridComponent,
 ])
 provide(THEME_KEY, 'light')
+const props = defineProps({
+  chartData: {
+    type: Object,
+    default: () => {
+      return {}
+    },
+  },
+})
+
 // 图表数据样例
 // const charData = {
 //   catData: ['RE5012005030', 'RE5012005001', 'RE5A08005001'],
@@ -82,6 +91,13 @@ const options = ref({
     },
   ],
 })
+watch(
+  () => props.chartData,
+  (value) => {
+    // format数据
+  },
+  { immediate: true, deep: true }
+)
 </script>
 <style lang="scss" scoped>
 .chart-wrap {

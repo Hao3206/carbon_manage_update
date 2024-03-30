@@ -170,6 +170,10 @@ const props = defineProps({
     type: [Number, String],
     default: '',
   },
+  processType: {
+    type: String,
+    default: '',
+  },
 })
 const { proxy } = getCurrentInstance()
 const emits = defineEmits(['close', 'confirm'])
@@ -292,7 +296,10 @@ const editProcess = async () => {
   }
 }
 const createProcess = async () => {
-  let res = await proxy.api.life.addProcess(form.value)
+  let res = await proxy.api.life.addProcess({
+    ...form.value,
+    process_type: props.processType,
+  })
   if (res.code == 200) {
     ElMessage.success('编辑成功')
     emits('confirm')

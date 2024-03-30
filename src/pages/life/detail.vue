@@ -19,27 +19,54 @@
           <div class="flex-l c-left">
             <div class="box">
               <div class="label">产品名称</div>
-              <div class="value">淋浴房</div>
+              <div class="value">
+                {{
+                  detail.productDetails ? detail.productDetails.productName : ''
+                }}
+              </div>
             </div>
             <div class="box">
               <div class="label">产品类型</div>
-              <div class="value">卫浴产品</div>
+              <div class="value">
+                {{
+                  detail.productDetails ? detail.productDetails.productType : ''
+                }}
+              </div>
             </div>
             <div class="box">
               <div class="label">型号</div>
-              <div class="value">RE50</div>
+              <div class="value">
+                {{ detail.productDetails ? detail.productDetails.model : '' }}
+              </div>
             </div>
             <div class="box">
               <div class="label">数据统计时段</div>
-              <div class="value">2023年1月1日至2023年12月31日</div>
+              <div class="value">
+                {{
+                  detail.productDetails
+                    ? detail.productDetails.dataStatisticsPeriod
+                    : ''
+                }}
+              </div>
             </div>
             <div class="box">
               <div class="label">数量（单位）</div>
-              <div class="value">1套</div>
+              <div class="value">
+                {{
+                  detail.productDetails ? detail.productDetails.quantity : ''
+                }}/
+                {{ detail.productDetails ? detail.productDetails.unit : '' }}
+              </div>
             </div>
             <div class="box">
               <div class="label">生命周期边界</div>
-              <div class="value">从摇篮到大门（从原材料获取到货运至码头）</div>
+              <div class="value">
+                {{
+                  detail.productDetails
+                    ? detail.productDetails.lifecycleBoundary
+                    : ''
+                }}
+              </div>
             </div>
           </div>
           <div class="c-right">
@@ -102,20 +129,13 @@
             </div>
           </div>
           <div class="c-right">
-            <div class="box">
-              <div class="title">原材料获取阶段</div>
-              <div class="data">80.25%</div>
-              <div class="unit">116.954 <span>kgCO₂e/Piece(s)</span></div>
-            </div>
-            <div class="box">
-              <div class="title">零件制造阶段</div>
-              <div class="data">16.96%</div>
-              <div class="unit">24.716 <span>kgCO₂e/Piece(s)</span></div>
-            </div>
-            <div class="box">
-              <div class="title">运输及生产阶段</div>
-              <div class="data">2.79%</div>
-              <div class="unit">4.071 <span>kgCO₂e/Piece(s)</span></div>
+            <div class="box" v-for="(d, index) in detail.stages" :key="index">
+              <div class="title">{{ d.stageName }}</div>
+              <div class="data">{{ d.percentage }}</div>
+              <div class="unit">
+                {{ d.CO2e }}
+                <!-- <span>kgCO₂e/Piece(s)</span> -->
+              </div>
             </div>
           </div>
         </div>
@@ -124,19 +144,23 @@
         <div class="part-title">碳足迹结果</div>
         <div class="part-main">
           <div class="btns">
-            <a class="active" href="javascript:;">按清单</a>
-            <a href="javascript:;">按类型</a>
-            <a href="javascript:;">按工序</a>
-            <a href="javascript:;">按环节</a>
+            <template v-for="(item, index) in types" :key="index">
+              <a
+                :class="{ active: curIndex == index }"
+                href="javascript:;"
+                @click="toggleType(index)"
+                >{{ item }}</a
+              >
+            </template>
           </div>
-          <resultBar></resultBar>
+          <resultBar :chartData="curBarData"></resultBar>
         </div>
       </div>
       <div class="part4">
         <div class="part-title">碳足迹构成分析</div>
         <div class="part-main">
           <div class="box box-chart">
-            <analysis1Vue></analysis1Vue>
+            <analysis1Vue :chartData="analysis_chart"></analysis1Vue>
           </div>
           <!-- <div class="box box-chart">
             <analysis2Vue></analysis2Vue>
@@ -189,9 +213,10 @@
   </div>
 </template>
 <script setup>
-import { ref } from 'vue'
 import { Plus } from '@element-plus/icons-vue'
 import { useRouter } from 'vue-router'
+import { ref, getCurrentInstance, onMounted } from 'vue'
+const { proxy } = getCurrentInstance()
 /**
  * 获取路由参数
  */
@@ -203,46 +228,47 @@ const goBack = () => {
 query.value = router.currentRoute.value.query
 // tab切换
 const jumpToProduct = () => {
-    router.push({
-        name: 'life-product',
-        query: query.value
-    })
+  router.push({
+    name: 'life-product',
+    query: query.value,
+  })
 }
 /**
- * 上传
+ * 表格数据
  */
+const detail = ref({})
+const tableData = ref([])
+const getDataReport = async () => {
+  let res = await proxy.api.life.getDataReport(query.value.id)
+  if (res.code == 200) {
+    console.log(res.data)
+    detail.value = res.data
+    curBarData.value = res.data.chartData1 ? res.data.chartData1 : {}
+  }
+}
+/**图表筛选 */
+const types = ['按清单', '按类型', '按工序', '按环节']
+const curIndex = ref(0)
+const toggleType = (index) => {
+  curIndex.value = index * 1
+  curBarData.value = detail.value['chartData'+(curIndex+1)]
+}
+const curBarData = ref({})
+
+/** 上传 **/
+const fileList = ref()
+const handlePreview = () => {}
+const handleRemove = () => {}
 const uploadUrl = ref(
   'https://run.mocky.io/v3/9d059bf9-4660-45f2-925d-ce80ad6c4d15'
 )
 const businessLicenseSuccess = (file, files) => {
   console.log(files)
 }
-
-/**
- * 表格数据
- */
-const tableData = ref([
-  {
-    process: '原材料获取阶段',
-    percent: '80.25%',
-    emissions: '116.95',
-  },
-  {
-    process: '零件制造阶段',
-    percent: '16.96%',
-    emissions: '24.716',
-  },
-  {
-    process: '运输阶段',
-    percent: '1.79%',
-    emissions: '2.608',
-  },
-  {
-    process: '产品生产阶段',
-    percent: '1%',
-    emissions: '1.463',
-  },
-])
+onMounted(() => {
+  query.value = router.currentRoute.value.query
+  getDataReport()
+})
 </script>
 <script>
 import resultBar from './components/result-bar.vue'

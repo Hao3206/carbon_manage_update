@@ -15,7 +15,15 @@ import {
 } from 'echarts/components'
 import * as echarts from 'echarts'
 import VChart, { THEME_KEY } from 'vue-echarts'
-import { ref, provide, watch } from 'vue'
+import { ref, provide, watch, defineProps } from 'vue'
+const props = defineProps({
+  chartData: {
+    type: Object,
+    default: () => {
+      return {}
+    },
+  },
+})
 /*图表*/
 use([
   CanvasRenderer,
@@ -129,6 +137,14 @@ const options = ref({
     },
   ],
 })
+
+watch(
+  () => props.chartData,
+  (value) => {
+    // format数据
+  },
+  { immediate: true, deep: true }
+)
 </script>
 <style lang="scss" scoped>
 .chart-wrap {

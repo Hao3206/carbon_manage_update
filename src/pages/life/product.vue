@@ -63,7 +63,10 @@
                   >
                     <Delete />
                   </el-icon>
-                  <div class="icon-wrap">
+                  <div
+                    class="icon-wrap"
+                    @click="openEntry('edit', l.id, index, sindex)"
+                  >
                     <div class="icon">
                       <i class="iconfont icon-yingyongguanli"></i>
                     </div>
@@ -79,7 +82,7 @@
               </div>
               <div
                 class="flex-l c-button"
-                @click="openEntry(index)"
+                @click="openEntry('create', null, index, sindex)"
                 v-if="data.id > 0"
               >
                 <el-button
@@ -109,12 +112,12 @@
                     <div class="brief"></div>
                   </div>
                   <div class="out">产出物-名称</div>
-                  <div class="c-pro-brief">
-                    <div>工序名称：XX</div>
-                    <div>产出物名称：XX</div>
-                    <div>实际使用的数量：XX</div>
-                    <div>产出物数量：XX</div>
-                    <div>产出物单位：XXXXXXX</div>
+                  <div class="c-pro-brief" v-if="data.productInfo">
+                    <div>工序名称：{{data.productInfo.processName}}</div>
+                    <div>产出物名称：{{data.productInfo.outputName}}</div>
+                    <div>实际使用的数量：{{data.productInfo.actualQuantityUsed}}</div>
+                    <div>产出物数量：{{data.productInfo.outputQuantity}}</div>
+                    <div>产出物单位：{{data.productInfo.outputUnit}}</div>
                   </div>
                 </div>
                 <div class="line-box-name"></div>
@@ -151,7 +154,7 @@
                   >
                     <Delete />
                   </el-icon>
-                  <div class="icon-wrap">
+                  <div class="icon-wrap" @click="openOutput('edit', l.id, index,sindex)">
                     <div class="icon">
                       <i class="iconfont icon-yingyongguanli"></i>
                     </div>
@@ -170,7 +173,7 @@
               <div
                 class="flex-l c-button"
                 v-if="data.id > 0"
-                @click="openOutput(index)"
+                @click="openOutput('create', null, index, sindex)"
               >
                 <el-button
                   class="mr10"
@@ -233,7 +236,10 @@
                   >
                     <Delete />
                   </el-icon>
-                  <div class="icon-wrap">
+                  <div
+                    class="icon-wrap"
+                    @click="openEntry('edit', l.id, index, sindex)"
+                  >
                     <div class="icon">
                       <i class="iconfont icon-yingyongguanli"></i>
                     </div>
@@ -249,7 +255,7 @@
               </div>
               <div
                 class="flex-l c-button"
-                @click="openEntry(index)"
+                @click="openEntry('create', null, index, sindex)"
                 v-if="data.id > 0"
               >
                 <el-button
@@ -317,7 +323,7 @@
                   >
                     <Delete />
                   </el-icon>
-                  <div class="icon-wrap">
+                  <div class="icon-wrap" @click="openOutput('edit', l.id, index,sindex)">
                     <div class="icon">
                       <i class="iconfont icon-yingyongguanli"></i>
                     </div>
@@ -336,7 +342,7 @@
               <div
                 class="flex-l c-button"
                 v-if="data.id > 0"
-                @click="openOutput(index)"
+                @click="openOutput('create', null, index,sindex)"
               >
                 <el-button
                   class="mr10"
@@ -398,7 +404,10 @@
                   >
                     <Delete />
                   </el-icon>
-                  <div class="icon-wrap">
+                  <div
+                    class="icon-wrap"
+                    @click="openEntry('edit', l.id, index, sindex)"
+                  >
                     <div class="icon">
                       <i class="iconfont icon-yingyongguanli"></i>
                     </div>
@@ -414,7 +423,7 @@
               </div>
               <div
                 class="flex-l c-button"
-                @click="openEntry(index)"
+                @click="openEntry('create', null, index, sindex)"
                 v-if="data.id > 0"
               >
                 <el-button
@@ -482,7 +491,7 @@
                   >
                     <Delete />
                   </el-icon>
-                  <div class="icon-wrap">
+                  <div class="icon-wrap" @click="openOutput('edit', l.id, index,sindex)">
                     <div class="icon">
                       <i class="iconfont icon-yingyongguanli"></i>
                     </div>
@@ -501,7 +510,7 @@
               <div
                 class="flex-l c-button"
                 v-if="data.id > 0"
-                @click="openOutput(index)"
+                @click="openOutput('create', null, index,sindex)"
               >
                 <el-button
                   class="mr10"
@@ -541,18 +550,21 @@
   <createProcessVue
     :show="showProcess"
     :pid="curProcessId"
+    :processType="curProcessType"
     @close="showProcess = false"
     @confirm="saveProcess"
   ></createProcessVue>
   <createEntryVue
     :show="showEntry"
     :process="curProcess"
+    :dataid="curEntryId"
     @close="showEntry = false"
     @confirm="saveEntry"
   ></createEntryVue>
   <createOutputVue
     :show="showOutput"
     :process="curProcess"
+    :dataid="curOutputId"
     @close="showOutput = false"
     @confirm="saveOutput"
   ></createOutputVue>
@@ -651,17 +663,23 @@ const saveProcess = () => {
 /**
  * 添加输入
  */
+const curEntryId = ref(null)
 const showEntry = ref(false)
-const openEntry = (index) => {
+const openEntry = (editType, id, index, sindex) => {
   curProcess.value = modalData.value[index]
   showEntry.value = true
+  if (editType == 'edit') {
+    curEntryId.value = id
+  }
 }
 const saveEntry = () => {
+  getModalData()
+  curEntryId.value = null
   showEntry.value = false
 }
 // 删除输出
 const confirmDelEntry = async (type, id, index, sindex) => {
-  let res = await proxy.api.life.delEntry(id)
+  let res = await proxy.api.life.delIo(id, { proxyType: 'entry' })
   if (res.code == 200) {
     getModalData()
     ElMessage.success('删除成功')
@@ -691,12 +709,18 @@ const delEntry = (type, id, index, sindex) => {
  * 添加输出
  */
 const showOutput = ref(false)
-const openOutput = (index) => {
+const curOutputId = ref(null)
+const openOutput = (editType, id, index, sindex) => {
   curProcess.value = modalData.value[index]
   showOutput.value = true
+  if (editType == 'edit') {
+    curOutputId.value = id
+  }
 }
 const saveOutput = () => {
   showOutput.value = false
+  curOutputId.value = null
+  getModalData()
 }
 // 删除输出
 const confirmDelOutput = async (id) => {
@@ -704,7 +728,7 @@ const confirmDelOutput = async (id) => {
     modalData.value[type].listOut[index].splice(sindex, 1)
     return
   }
-  let res = await proxy.api.life.delOutput(id)
+  let res = await proxy.api.life.delIo(id, { proxyType: 'output' })
   if (res.code == 200) {
     getModalData()
     ElMessage.success('删除成功')
@@ -824,7 +848,7 @@ export default {
     position: relative;
     border-radius: 8px;
     z-index: 5;
-    &:hover .c-del{
+    &:hover .c-del {
       display: block;
     }
     .c-index {

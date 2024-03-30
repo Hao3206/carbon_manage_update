@@ -371,6 +371,9 @@ const props = defineProps({
       return {}
     },
   },
+  dataid: {
+    type: [String, Number],
+  },
 })
 const { proxy } = getCurrentInstance()
 const emits = defineEmits(['close', 'confirm'])
@@ -526,19 +529,43 @@ const nextStep = (formRef) => {
   if (form.value.factorType == 1) {
   }
 }
+const getOneIo = async () => {
+  let res = await proxy.api.life.getOneIo(props.dataid)
+  if (res.code == 200) {
+    form.value = res.data
+  }
+}
+const createIo = async () => {
+  let res = await proxy.api.life.createIo({ ...form.value, proxyType: 'entry' })
+  if (res.code == 200) {
+    emits('confirm')
+  }
+}
+const editIo = async () => {
+  let res = await proxy.api.life.editIo(props.dataid, {
+    ...form.value,
+    proxyType: 'entry',
+  })
+  if (res.code == 200) {
+    emits('confirm')
+  }
+}
 const confirm = (formRef) => {
   // formRef.validate((valid) => {
   // if (valid) {
-  emits('confirm', form)
   // }
   // })
-  console.log(form)
+  if (props.dataid) {
+    editIo()
+  } else {
+    createIo()
+  }
 }
 const toggleTransportType = () => {
   form.value.isTranport = !form.value.isTranport
 }
 // 单位
-const unitV = ref()
+const unitV = ref('')
 const unitsOptions = ref([])
 const unitForm = ref(null)
 const getUnits = async () => {
@@ -606,6 +633,9 @@ watch(
     if (value) {
       init()
       resetForm()
+      if (props.dataid) {
+        getOneIo()
+      }
       form.value.process = props.process.id
       getUnits()
     }
