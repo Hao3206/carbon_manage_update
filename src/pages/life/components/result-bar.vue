@@ -27,11 +27,15 @@ use([
 ])
 provide(THEME_KEY, 'light')
 const props = defineProps({
-  chartData: {
+  detailData: {
     type: Object,
     default: () => {
       return {}
     },
+  },
+  curIndex: {
+    type: [String, Number],
+    default: -1,
   },
 })
 
@@ -41,60 +45,52 @@ const props = defineProps({
 //   data: [55.664, 36.927, 24.365],
 //
 // }
-const options = ref({
-  tooltip: {
-    trigger: 'axis',
-  },
-  smooth: true,
-  grid: {
-    left: '3%',
-    right: '4%',
-    bottom: '0%',
-    containLabel: true,
-  },
-  xAxis: {
-    type: 'category',
-    data: [
-      '铝',
-      '锌合金',
-      '尼龙',
-      'PVC',
-      '不锈钢304',
-      'PE',
-      '瓦楞纸',
-      'ABS',
-      'PP',
-      '铜版纸',
-      '钢',
-      '玻璃',
-    ],
-  },
-  yAxis: {
-    type: 'value',
-    name: '数据',
-  },
-  legend: {},
-  series: [
-    {
-      data: [
-        41.7468, 0.90216, 0.61267, 10.0152, 0.23601, 0.41108, 4.5223, 0.37724,
-        0.00845, 0.50022, 0.04829, 57.57502,
-      ],
-      type: 'bar',
-      barMaxWidth: 21,
-      itemStyle: {
-        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-          { offset: 0, color: '#58B17D' },
-          { offset: 1, color: 'rgba(145,217,180,0.36)' },
-        ]),
-      },
-    },
-  ],
-})
+const options = ref({})
 watch(
-  () => props.chartData,
+  () => props.curIndex,
   (value) => {
+    let chartData
+    if (value == -1) {
+      chartData = {}
+    } else {
+      chartData = props.detailData['chartData'+(value+1)]
+    }
+
     // format数据
+    options.value = {
+      tooltip: {
+        trigger: 'axis',
+      },
+      smooth: true,
+      grid: {
+        left: '3%',
+        right: '4%',
+        bottom: '0%',
+        containLabel: true,
+      },
+      xAxis: {
+        type: 'category',
+        data: chartData.catData ? chartData.catData : [],
+      },
+      yAxis: {
+        type: 'value',
+        name: '数据',
+      },
+      legend: {},
+      series: [
+        {
+          data: chartData.data ? chartData.data : [],
+          type: 'bar',
+          barMaxWidth: 21,
+          itemStyle: {
+            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+              { offset: 0, color: '#58B17D' },
+              { offset: 1, color: 'rgba(145,217,180,0.36)' },
+            ]),
+          },
+        },
+      ],
+    }
   },
   { immediate: true, deep: true }
 )

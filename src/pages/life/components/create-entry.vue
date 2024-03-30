@@ -130,7 +130,7 @@
             <div
               v-if="form.factorType == 1"
               class="c-add-factor"
-              @click="openFactor(null)"
+              @click="openFactor(-1)"
             >
               <div v-if="form.factor_id">【 {{ form.factor_value }}】</div>
               <div v-if="form.factor_id == ''">
@@ -539,6 +539,8 @@ const createIo = async () => {
   let res = await proxy.api.life.createIo({ ...form.value, proxyType: 'entry' })
   if (res.code == 200) {
     emits('confirm')
+  } else {
+    ElMessage.error(res.message)
   }
 }
 const editIo = async () => {
@@ -588,6 +590,7 @@ const handleClick = (index) => {
 const roadFactorIndex = ref(-1)
 const showFactor = ref(false)
 const factorChange = (v) => {
+  console.log(v, roadFactorIndex.value)
   if (roadFactorIndex.value != -1) {
     form.value.transport.roads[roadFactorIndex.value].factor_id = v.id
     form.value.transport.roads[roadFactorIndex.value].factor_value = v.name

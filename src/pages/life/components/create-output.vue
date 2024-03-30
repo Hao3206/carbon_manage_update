@@ -130,7 +130,7 @@
             <div
               v-if="form.factorType == 1"
               class="c-add-factor"
-              @click="openFactor(null)"
+              @click="openFactor(-1)"
             >
               <div v-if="form.factor_id">【 {{ form.factor_value }}】</div>
               <div v-if="form.factor_id == ''">

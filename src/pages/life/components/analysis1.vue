@@ -57,7 +57,14 @@ const label = {
 //     [6.371, 10.996, 7.349],
 //   ],
 // }
-const options = ref({
+const options = ref({})
+
+watch(
+  () => props.chartData,
+  (value) => {
+    // format数据
+    options.value = {
+
   tooltip: {
     trigger: 'axis',
   },
@@ -118,7 +125,7 @@ const options = ref({
       emphasis: {
         focus: 'series',
       },
-      data: [2.263, 0.211, 0.135],
+      data: props.chartData && props.chartData.catData ? props.chartData.catData : [],
     },
     {
       name: '产品生产',
@@ -133,15 +140,10 @@ const options = ref({
       emphasis: {
         focus: 'series',
       },
-      data: [1.463, 0.0, 0.0],
+      data: props.chartData && props.chartData.data ? props.chartData.data:[],
     },
   ],
-})
-
-watch(
-  () => props.chartData,
-  (value) => {
-    // format数据
+    }
   },
   { immediate: true, deep: true }
 )

@@ -125,7 +125,16 @@
                 <div>产品碳足迹</div>
                 <span>产品生命周期内产生的温室气体排放量</span>
               </div>
-              <div class="value">145.743 <span>kgCO₂e/Piece(s)</span></div>
+              <div class="value">
+                {{
+                  detail.productDetails
+                    ? detail.productDetails.carbonResult
+                    : ''
+                }}
+                <span>{{
+                  detail.productDetails ? detail.productDetails.carbonUnit : ''
+                }}</span>
+              </div>
             </div>
           </div>
           <div class="c-right">
@@ -153,14 +162,14 @@
               >
             </template>
           </div>
-          <resultBar :chartData="curBarData"></resultBar>
+          <resultBar :detailData="detail" :curIndex="curIndex"></resultBar>
         </div>
       </div>
       <div class="part4">
         <div class="part-title">碳足迹构成分析</div>
         <div class="part-main">
           <div class="box box-chart">
-            <analysis1Vue :chartData="detail.analysis_chart"></analysis1Vue>
+            <analysis1Vue :chartData="detail['charData']"></analysis1Vue>
           </div>
           <!-- <div class="box box-chart">
             <analysis2Vue></analysis2Vue>
@@ -171,15 +180,15 @@
               <span>145.743</span>
             </div>
             <el-table :data="tableData">
-              <el-table-column fixed prop="process" label="环节" />
+              <el-table-column fixed prop="stageName" label="环节" />
               <el-table-column prop="percent" label="占比">
                 <template #default="scope">
-                  <el-text type="primary">{{ scope.row.percent }}</el-text>
+                  <el-text type="primary">{{ scope.row.percentage }}</el-text>
                 </template>
               </el-table-column>
-              <el-table-column prop="emissions" label="碳排放量kgCO₂e/Piece(s)">
+              <el-table-column prop="emissions" label="碳排放量">
                 <template #default="scope">
-                  <el-text type="primary">{{ scope.row.emissions }}</el-text>
+                  <el-text type="primary">{{ scope.row.CO2e }}</el-text>
                 </template>
               </el-table-column>
             </el-table>
@@ -238,22 +247,21 @@ const jumpToProduct = () => {
  */
 const detail = ref({})
 const tableData = ref([])
+/**图表筛选 */
+const types = ['按清单', '按类型', '按工序', '按环节']
+const curIndex = ref(-1)
+const toggleType = (index) => {
+  curIndex.value = index * 1
+}
 const getDataReport = async () => {
   let res = await proxy.api.life.getDataReport(query.value.id)
   if (res.code == 200) {
     console.log(res.data)
     detail.value = res.data
-    curBarData.value = res.data.chartData1 ? res.data.chartData1 : {}
+    curIndex.value = 0
+    tableData.value = res.data.stages
   }
 }
-/**图表筛选 */
-const types = ['按清单', '按类型', '按工序', '按环节']
-const curIndex = ref(0)
-const toggleType = (index) => {
-  curIndex.value = index * 1
-  curBarData.value = detail.value['chartData'+(curIndex+1)]
-}
-const curBarData = ref({})
 
 /** 上传 **/
 const fileList = ref()
