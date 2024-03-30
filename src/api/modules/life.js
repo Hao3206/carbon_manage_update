@@ -24,6 +24,14 @@ export const getDataSource = () => $get(`/options/data_source_list`)
 export const getProcessList = () => $get(`/options/process_list`)
 export const getFactorDataSource = () => $get(`/options/factor_source_list`)
 export const getTraffics = () => $get(`/options/traffic_tools_list`)
+export const getLife = (product_id) =>
+  $get(`/lifecycle/lifecycle_modelings/${product_id}`)
+export const addProcess = (data) => $post(`/lifecycle/process`, data)
+
+export const editProcess = (process_id, data) =>
+  $post(`/lifecycle/process/${process_id}`, data)
+export const getOneProcess = (process_id) => $get(`/lifecycle/${process_id}`)
+export const delProcess = (id) => $delete(`/lifecycle/process/${id}`)
 export default {
   getProducts,
   createPro,
@@ -35,4 +43,9 @@ export default {
   getProcessList,
   getFactorDataSource,
   getTraffics,
+  getLife,
+  addProcess,
+  editProcess,
+  getOneProcess,
+  delProcess,
 }

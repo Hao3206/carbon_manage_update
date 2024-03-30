@@ -57,6 +57,12 @@
                   v-for="(l, sindex) in data.list"
                   :key="sindex"
                 >
+                  <el-icon
+                    class="c-del"
+                    @click.stop="delEntry('material', l.id, index, sindex)"
+                  >
+                    <Delete />
+                  </el-icon>
                   <div class="icon-wrap">
                     <div class="icon">
                       <i class="iconfont icon-yingyongguanli"></i>
@@ -90,7 +96,14 @@
             <div class="c-light-grey-box">
               <div class="c-pro-cell">
                 <div class="c-index">{{ index + 1 }}</div>
-                <div class="name-box">
+                <div
+                  class="name-box"
+                  @click="openProcess('material', 'edit', data.id)"
+                >
+                  <el-icon class="c-del" @click.stop="delProcess(data.id)">
+                    <Delete />
+                  </el-icon>
+
                   <div class="name">
                     {{ data.name }}
                     <div class="brief"></div>
@@ -109,7 +122,7 @@
               <div
                 class="flex-l c-button mt10"
                 v-if="index == modalData.material.length - 1"
-                @click="openProcess"
+                @click="openProcess('material', 'create')"
               >
                 <el-button
                   class="mr10"
@@ -120,7 +133,10 @@
                   plain
                 />添加工序
               </div>
-              <div class="c-box-dash"></div>
+              <div
+                class="c-box-dash"
+                v-if="modalData.material.length > 1"
+              ></div>
             </div>
             <div class="c-light-grey-box">
               <div
@@ -129,6 +145,12 @@
                 :key="oindex"
               >
                 <div class="cell">
+                  <el-icon
+                    class="c-del"
+                    @click.stop="delOutput('material', l.id, index, sindex)"
+                  >
+                    <Delete />
+                  </el-icon>
                   <div class="icon-wrap">
                     <div class="icon">
                       <i class="iconfont icon-yingyongguanli"></i>
@@ -162,6 +184,25 @@
               </div>
             </div>
           </div>
+          <div class="c-part" v-if="modalData.material.length == 0">
+            <div class="c-light-grey-box"></div>
+            <div class="c-light-grey-box">
+              <div
+                class="flex-l c-button mt10"
+                @click="openProcess('material', 'create')"
+              >
+                <el-button
+                  class="mr10"
+                  size="small"
+                  type="success"
+                  :icon="Plus"
+                  circle
+                  plain
+                />添加工序
+              </div>
+            </div>
+            <div class="c-light-grey-box"></div>
+          </div>
         </div>
       </div>
       <!-- 产品 -->
@@ -186,6 +227,12 @@
                   v-for="(l, sindex) in data.list"
                   :key="sindex"
                 >
+                  <el-icon
+                    class="c-del"
+                    @click.stop="delEntry('product', l.id, index, sindex)"
+                  >
+                    <Delete />
+                  </el-icon>
                   <div class="icon-wrap">
                     <div class="icon">
                       <i class="iconfont icon-yingyongguanli"></i>
@@ -219,7 +266,13 @@
             <div class="c-light-grey-box">
               <div class="c-pro-cell">
                 <div class="c-index">{{ index + 1 }}</div>
-                <div class="name-box">
+                <div
+                  class="name-box"
+                  @click="openProcess('product', 'edit', data.id)"
+                >
+                  <el-icon class="c-del" @click.stop="delProcess(data.id)">
+                    <Delete />
+                  </el-icon>
                   <div class="name">
                     {{ data.name }}
                     <div class="brief"></div>
@@ -238,7 +291,7 @@
               <div
                 class="flex-l c-button mt10"
                 v-if="index == modalData.product.length - 1"
-                @click="openProcess"
+                @click="openProcess('product', 'create')"
               >
                 <el-button
                   class="mr10"
@@ -249,7 +302,7 @@
                   plain
                 />添加工序
               </div>
-              <div class="c-box-dash"></div>
+              <div class="c-box-dash" v-if="modalData.product.length > 1"></div>
             </div>
             <div class="c-light-grey-box">
               <div
@@ -258,6 +311,12 @@
                 :key="oindex"
               >
                 <div class="cell">
+                  <el-icon
+                    class="c-del"
+                    @click.stop="delOutput('product', l.id, index, sindex)"
+                  >
+                    <Delete />
+                  </el-icon>
                   <div class="icon-wrap">
                     <div class="icon">
                       <i class="iconfont icon-yingyongguanli"></i>
@@ -289,6 +348,25 @@
                 />添加输出
               </div>
             </div>
+          </div>
+          <div class="c-part" v-if="modalData.product.length == 0">
+            <div class="c-light-grey-box"></div>
+            <div class="c-light-grey-box">
+              <div
+                class="flex-l c-button mt10"
+                @click="openProcess('product', 'create')"
+              >
+                <el-button
+                  class="mr10"
+                  size="small"
+                  type="success"
+                  :icon="Plus"
+                  circle
+                  plain
+                />添加工序
+              </div>
+            </div>
+            <div class="c-light-grey-box"></div>
           </div>
         </div>
       </div>
@@ -314,6 +392,12 @@
                   v-for="(l, sindex) in data.list"
                   :key="sindex"
                 >
+                  <el-icon
+                    class="c-del"
+                    @click.stop="delEntry('packing', l.id, index, sindex)"
+                  >
+                    <Delete />
+                  </el-icon>
                   <div class="icon-wrap">
                     <div class="icon">
                       <i class="iconfont icon-yingyongguanli"></i>
@@ -347,7 +431,13 @@
             <div class="c-light-grey-box">
               <div class="c-pro-cell">
                 <div class="c-index">{{ index + 1 }}</div>
-                <div class="name-box">
+                <div
+                  class="name-box"
+                  @click="openProcess('packing', 'edit', data.id)"
+                >
+                  <el-icon class="c-del" @click.stop="delProcess(data.id)">
+                    <Delete />
+                  </el-icon>
                   <div class="name">
                     {{ data.name }}
                     <div class="brief"></div>
@@ -366,7 +456,7 @@
               <div
                 class="flex-l c-button mt10"
                 v-if="index == modalData.packing.length - 1"
-                @click="openProcess"
+                @click="openProcess('packing', 'create')"
               >
                 <el-button
                   class="mr10"
@@ -386,6 +476,12 @@
                 :key="oindex"
               >
                 <div class="cell">
+                  <el-icon
+                    class="c-del"
+                    @click.stop="delOutput('packing', l.id, index, sindex)"
+                  >
+                    <Delete />
+                  </el-icon>
                   <div class="icon-wrap">
                     <div class="icon">
                       <i class="iconfont icon-yingyongguanli"></i>
@@ -418,6 +514,25 @@
               </div>
             </div>
           </div>
+          <div class="c-part" v-if="modalData.packing.length == 0">
+            <div class="c-light-grey-box"></div>
+            <div class="c-light-grey-box">
+              <div
+                class="flex-l c-button mt10"
+                @click="openProcess('packing', 'create')"
+              >
+                <el-button
+                  class="mr10"
+                  size="small"
+                  type="success"
+                  :icon="Plus"
+                  circle
+                  plain
+                />添加工序
+              </div>
+            </div>
+            <div class="c-light-grey-box"></div>
+          </div>
         </div>
       </div>
       <!-- <el-button @click="openFactor">添加因子</el-button> -->
@@ -425,6 +540,7 @@
   </div>
   <createProcessVue
     :show="showProcess"
+    :pid="curProcessId"
     @close="showProcess = false"
     @confirm="saveProcess"
   ></createProcessVue>
@@ -453,98 +569,15 @@ import {
   onMounted,
 } from 'vue'
 import { Plus, Delete, DocumentCopy, Download } from '@element-plus/icons-vue'
-
-//   const type
-
 import { useRouter } from 'vue-router'
+import { ElMessage, ElMessageBox } from 'element-plus'
+const { proxy } = getCurrentInstance()
 // 接口数据样例 测试数据, 展示和保存都是它
-const modalData = {
-  material: [
-    {
-      id: '1', //必须有id，才可以添加输入输出，没有id表示未保持
-      name: 'RE5012005030',
-      list: [
-        { id: 1, name: '墙条铝材/轨道铝材/挡水铝材/拉手' },
-        {
-          id: 2,
-          name: '滑轮锌合金部分/滑轮卡缓冲片/墙条轨道固定件/墙条固定座',
-        },
-        { id: 3, name: '缓关器/滑轮POM部分' },
-        { id: 4, name: '挡水条/CE贴纸' },
-        { id: 5, name: '机械螺钉/自攻螺钉/螺母/内六角扳手' },
-        { id: 6, name: '桶袋/墙条轨道连接垫片/向上箭头/编号贴纸/到港地贴纸' },
-        { id: 7, name: '纸箱' },
-        {
-          id: 8,
-          name: '滑轮ABS部分/轮孔盖帽/轨道装饰盖/挡水铝材装饰盖/门导/定位块',
-        },
-        { id: 9, name: '膨胀螺丝' },
-        { id: 10, name: '质保卡/说明书' },
-        { id: 10, name: '滑轮轴承钢部分' },
-      ],
-      listOut: [
-        { id: 1, name: '废气' },
-        { id: 12, name: '废水' },
-        { id: 11, name: '固废' },
-        { id: 3, name: '危险废物' },
-      ],
-    },
-    {
-      name: 'RE5012005001',
-      list: [
-        { id: 1, name: '钢化平玻' },
-        { id: 2, name: '包角/贴纸' },
-        { id: 3, name: '纸箱' },
-      ],
-      listOut: [],
-    },
-    {
-      name: 'RE5A08005001',
-      list: [
-        { id: 1, name: '钢化平玻' },
-        { id: 2, name: '包角' },
-      ],
-      listOut: [],
-    },
-  ],
-  product: [
-    {
-      name: 'RE5012005030',
-      list: [
-        { name: '铝', id: 11 },
-        { name: '挡水条', id: 21 },
-        { name: '纸箱', id: 31 },
-      ],
-      listOut: [],
-    },
-    {
-      name: 'RE5012005001',
-      list: [
-        { id: 1, name: '钢化平玻' },
-        { name: '纸箱', id: 31 },
-      ],
-      listOut: [],
-    },
-    {
-      name: 'RE5A08005001',
-      list: [
-        { id: 1, name: '钢化平玻' },
-        { name: '纸箱', id: 31 },
-      ],
-      listOut: [],
-    },
-  ],
-  packing: [
-    {
-      name: 'RE5A08005001',
-      list: [
-        { id: 1, name: '钢化平玻' },
-        { name: '纸箱', id: 31 },
-      ],
-      listOut: [],
-    },
-  ],
-}
+const modalData = ref({
+  material: [],
+  packing: [],
+  product: [],
+})
 
 /**
  * 获取路由参数
@@ -556,7 +589,37 @@ const goBack = () => {
 }
 const query = ref({})
 
-const getModalData = () => {
+const getModalData = async () => {
+  let id = query.value.id
+  let res = await proxy.api.life.getLife(id)
+  if (res.code == 200) {
+    res.data
+      ? res.data
+      : {
+          material: [],
+          packing: [],
+          product: [],
+        }
+    if (
+      Object.prototype.toString.call(res.data.material) != '[object Array]' ||
+      res.data.material.length == 0
+    ) {
+      res.data.material = []
+    }
+    if (
+      Object.prototype.toString.call(res.data.packing) != '[object Array]' ||
+      res.data.packing.length == 0
+    ) {
+      res.data.packing = []
+    }
+    if (
+      Object.prototype.toString.call(res.data.product) != '[object Array]' ||
+      res.data.product.length == 0
+    ) {
+      res.data.product = []
+    }
+    modalData.value = res.data
+  }
 }
 
 onMounted(() => {
@@ -569,12 +632,19 @@ const curProcess = ref({})
 /**
  * 添加工序
  */
+const curProcessId = ref(null)
+const curProcessType = ref('material')
 const showProcess = ref(false)
-const openProcess = () => {
+const openProcess = (processType, editType, id) => {
+  curProcessType.value = processType
+  if (editType == 'edit') {
+    curProcessId.value = id
+  }
   showProcess.value = true
 }
-const saveProcess = (form) => {
+const saveProcess = () => {
   // 保存成功刷新模型数据
+  curProcessId.value = null
   getModalData()
   showProcess.value = false
 }
@@ -583,29 +653,109 @@ const saveProcess = (form) => {
  */
 const showEntry = ref(false)
 const openEntry = (index) => {
-  curProcess.value = modalData[index]
+  curProcess.value = modalData.value[index]
   showEntry.value = true
 }
 const saveEntry = () => {
   showEntry.value = false
 }
-
+// 删除输出
+const confirmDelEntry = async (type, id, index, sindex) => {
+  let res = await proxy.api.life.delEntry(id)
+  if (res.code == 200) {
+    getModalData()
+    ElMessage.success('删除成功')
+  }
+}
+const delEntry = (type, id, index, sindex) => {
+  if (!id) {
+    modalData.value[type].list[index].splice(sindex, 1)
+    return
+  }
+  ElMessageBox.confirm('确认删除吗？', 'Warning', {
+    confirmButtonText: '确认',
+    cancelButtonText: '取消',
+    type: 'warning',
+  })
+    .then(() => {
+      confirmDelEntry(type, id, index, sindex)
+    })
+    .catch(() => {
+      ElMessage({
+        type: 'info',
+        message: '删除已取消',
+      })
+    })
+}
 /**
  * 添加输出
  */
 const showOutput = ref(false)
 const openOutput = (index) => {
-  curProcess.value = modalData[index]
+  curProcess.value = modalData.value[index]
   showOutput.value = true
 }
 const saveOutput = () => {
   showOutput.value = false
+}
+// 删除输出
+const confirmDelOutput = async (id) => {
+  if (!id) {
+    modalData.value[type].listOut[index].splice(sindex, 1)
+    return
+  }
+  let res = await proxy.api.life.delOutput(id)
+  if (res.code == 200) {
+    getModalData()
+    ElMessage.success('删除成功')
+  }
+}
+const delOutput = (id) => {
+  ElMessageBox.confirm('确认删除吗？', 'Warning', {
+    confirmButtonText: '确认',
+    cancelButtonText: '取消',
+    type: 'warning',
+  })
+    .then(() => {
+      confirmDelOutput(id)
+    })
+    .catch(() => {
+      ElMessage({
+        type: 'info',
+        message: '删除已取消',
+      })
+    })
+}
+/**删除工序 */
+const confirmDelProcess = async (id) => {
+  let res = await proxy.api.life.delProcess(id)
+  if (res.code == 200) {
+    getModalData()
+    ElMessage.success('删除成功')
+  }
+}
+const delProcess = (id) => {
+  ElMessageBox.confirm('确认删除吗？', 'Warning', {
+    confirmButtonText: '确认',
+    cancelButtonText: '取消',
+    type: 'warning',
+  })
+    .then(() => {
+      confirmDelProcess(id)
+    })
+    .catch(() => {
+      ElMessage({
+        type: 'info',
+        message: '删除已取消',
+      })
+    })
 }
 </script>
 <script>
 import createProcessVue from './components/create-process.vue'
 import createEntryVue from './components/create-entry.vue'
 import createOutputVue from './components/create-output.vue'
+import { ElMessage } from 'element-plus'
 
 export default {
   components: {
@@ -654,6 +804,12 @@ export default {
 .c-white-box {
   background: #fff;
 }
+.c-del {
+  display: none;
+  position: absolute;
+  top: 17px;
+  right: 10px;
+}
 .c-light-grey-box {
   background: #f5f5f5;
 
@@ -668,6 +824,9 @@ export default {
     position: relative;
     border-radius: 8px;
     z-index: 5;
+    &:hover .c-del{
+      display: block;
+    }
     .c-index {
       width: 21px;
       height: 21px;
@@ -694,7 +853,11 @@ export default {
       height: 100%;
       background: #ffffff;
       z-index: 2;
+      &:hover.c-del {
+        display: block;
+      }
     }
+
     .name {
       display: flex;
       justify-content: space-between;
@@ -773,6 +936,9 @@ export default {
     justify-content: space-between;
     align-items: center;
     position: relative;
+    &:hover .c-del {
+      display: block;
+    }
     .icon-wrap {
       display: flex;
       justify-content: left;

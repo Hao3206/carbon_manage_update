@@ -196,15 +196,16 @@ import { useRouter } from 'vue-router'
  * 获取路由参数
  */
 const router = useRouter()
-
+const query = ref({})
 const goBack = () => {
   router.go(-1)
 }
-
+query.value = router.currentRoute.value.query
 // tab切换
 const jumpToProduct = () => {
     router.push({
-        name: 'life-product'
+        name: 'life-product',
+        query: query.value
     })
 }
 /**

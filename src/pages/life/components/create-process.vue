@@ -1,4 +1,5 @@
-import { Plus } from '@element-plus/icons-vue';
+import { Plus } from '@element-plus/icons-vue'; import { ElMessage } from
+'element-plus';
 <template>
   <el-dialog
     title="工序"
@@ -165,6 +166,10 @@ const props = defineProps({
   show: {
     type: Boolean,
   },
+  pid: {
+    type: [Number, String],
+    default: '',
+  },
 })
 const { proxy } = getCurrentInstance()
 const emits = defineEmits(['close', 'confirm'])
@@ -228,13 +233,21 @@ const addSidePro = () => {
     })
   }
 }
-
+const getProcess = async () => {
+  let res = await proxy.api.life.getOneProcess(props.pid)
+  if (res.code == 200) {
+    form.value = res.data
+  }
+}
 watch(
   () => props.show,
   (value) => {
     showDialog.value = value
     if (value) {
       getUnits()
+      if (props.pid) {
+        getProcess()
+      }
     }
   },
   { immediate: true }
@@ -259,23 +272,40 @@ const changeQuantity = (val, index) => {
   val *= 1
   if (!isNaN(val)) {
     let total = 0
-    form.sideProducts.forEach((v) => {
+    form.value.sideProducts.forEach((v) => {
       v.proportion *= 1
       if (!isNaN(v.proportion)) {
         total += v.proportion
       }
     })
-    form.mainOutputProportion = 100 - total
+    form.value.mainOutputProportion = 100 - total
   }
 }
 const close = () => {
   emits('close')
 }
+const editProcess = async () => {
+  let res = await proxy.api.life.editProcess(form.value)
+  if (res.code == 200) {
+    ElMessage.success('编辑成功')
+    emits('confirm')
+  }
+}
+const createProcess = async () => {
+  let res = await proxy.api.life.addProcess(form.value)
+  if (res.code == 200) {
+    ElMessage.success('编辑成功')
+    emits('confirm')
+  }
+}
 const confirm = (formRef) => {
   formRef.validate((valid) => {
     if (valid) {
-      console.log(form)
-      emits('confirm', form)
+      if (props.id) {
+        editProcess()
+      } else {
+        createProcess()
+      }
     }
   })
 }
