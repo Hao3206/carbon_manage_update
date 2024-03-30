@@ -160,7 +160,7 @@
         <div class="part-title">碳足迹构成分析</div>
         <div class="part-main">
           <div class="box box-chart">
-            <analysis1Vue :chartData="analysis_chart"></analysis1Vue>
+            <analysis1Vue :chartData="detail.analysis_chart"></analysis1Vue>
           </div>
           <!-- <div class="box box-chart">
             <analysis2Vue></analysis2Vue>
