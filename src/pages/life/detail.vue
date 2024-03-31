@@ -70,23 +70,37 @@
             </div>
           </div>
           <div class="c-right">
+            <!-- <el-upload
+              class="upload-demo"
+              drag
+              action="https://run.mocky.io/v3/9d059bf9-4660-45f2-925d-ce80ad6c4d15"
+              multiple
+            >
+              <el-icon class="el-icon--upload"><upload-filled /></el-icon>
+              <div class="el-upload__text">
+                Drop file here or <em>click to upload</em>
+              </div>
+              <template #tip>
+                <div class="el-upload__tip">
+                  jpg/png files with a size less than 500kb
+                </div>
+              </template>
+            </el-upload> -->
             <el-upload
               class="wp upload"
               drag
               :action="uploadUrl"
+              :data="extraData"
               name="file"
               multiple
               :on-success="businessLicenseSuccess"
             >
-              <!-- <el-icon class="el-icon--upload"><upload-filled /></el-icon> -->
               <div class="upload-icon">+</div>
               <div class="el-upload__text">上传</div>
-              <!-- <template #tip> -->
               <div class="lhn1 color-808080">
                 支持 pdf、png、jpg、xlsx、doc、docx、zip
                 格式，文件大小不超过10MB
               </div>
-              <!-- </template> -->
             </el-upload>
           </div>
         </div>
@@ -95,7 +109,7 @@
         <div class="part-title flex-bt flex-mid">
           <div>碳足迹结果</div>
           <div class="flex-l">
-            <el-button class="mr10">
+            <!-- <el-button class="mr10">
               <i class="iconfont icon-daochu mr5"></i>
               导出数据
             </el-button>
@@ -110,12 +124,7 @@
               <el-button type="primary"
                 ><i class="iconfont icon-daoru mr5"></i>导入CPCD</el-button
               >
-              <!-- <template #tip>
-                    <div class="el-upload__tip">
-                      jpg/png files with a size less than 500kb
-                    </div>
-                  </template> -->
-            </el-upload>
+            </el-upload> -->
           </div>
         </div>
         <div class="part-main">
@@ -225,6 +234,10 @@
 import { Plus } from '@element-plus/icons-vue'
 import { useRouter } from 'vue-router'
 import { ref, getCurrentInstance, onMounted } from 'vue'
+import urls from '@/config'
+
+var baseUrl = urls[process.env.NODE_ENV]
+
 const { proxy } = getCurrentInstance()
 /**
  * 获取路由参数
@@ -253,6 +266,7 @@ const curIndex = ref(-1)
 const toggleType = (index) => {
   curIndex.value = index * 1
 }
+const extraData = ref({})
 const getDataReport = async () => {
   let res = await proxy.api.life.getDataReport(query.value.id)
   if (res.code == 200) {
@@ -260,6 +274,9 @@ const getDataReport = async () => {
     detail.value = res.data
     curIndex.value = 0
     tableData.value = res.data.stages
+    extraData.value = {
+      id: query.value.id,
+    }
   }
 }
 
@@ -267,9 +284,8 @@ const getDataReport = async () => {
 const fileList = ref()
 const handlePreview = () => {}
 const handleRemove = () => {}
-const uploadUrl = ref(
-  'https://run.mocky.io/v3/9d059bf9-4660-45f2-925d-ce80ad6c4d15'
-)
+const uploadUrl = ref(baseUrl + '/carbon_footprint/upload')
+
 const businessLicenseSuccess = (file, files) => {
   console.log(files)
 }

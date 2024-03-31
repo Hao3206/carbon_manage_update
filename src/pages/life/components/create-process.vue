@@ -59,7 +59,7 @@ import { Plus } from '@element-plus/icons-vue'; import { ElMessage } from
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="单位" prop="mainOutputUnit">
+              <el-form-item :label="'单位：'+form.mainOutputUnit" prop="mainOutputUnit">
                 <el-cascader
                   class="wp100"
                   v-model="unitV"

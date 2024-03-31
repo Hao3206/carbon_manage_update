@@ -22,7 +22,7 @@ export const delPro = (id) => $delete(`/carbon_footprint/product_info/${id}`)
 export const getProSt = () => $get(`/options/product_status`)
 export const getProTypes = () => $get(`/options/product_type`)
 export const getDataSource = () => $get(`/options/data_source_list`)
-export const getProcessList = () => $get(`/options/process_list`)
+export const getProcessList = (id) => $get(`/options/process/${id}`)
 export const getFactorDataSource = () => $get(`/options/factor_source_list`)
 export const getTraffics = () => $get(`/options/traffic_tools_list`)
 export const getLife = (product_id) =>
@@ -34,7 +34,7 @@ export const editProcess = (process_id, data) =>
 export const getOneProcess = (process_id) => $get(`/lifecycle/${process_id}`)
 export const delProcess = (id) => $delete(`/lifecycle/process/${id}`)
 export const createIo = (data) => $post(`/lifecycle/io`, data)
-export const editIo = (id, data) => $post(`/lifecycle/io/update/${io_id}`, data)
+export const editIo = (id, data) => $post(`/lifecycle/io/update/${id}`, data)
 export const deleIo = (id, data) => $delete(`/lifecycle/process/${id}`, data)
 export const getOneIo = (io_id) => $get(`/lifecycle/io_info/${io_id}`)
 export default {

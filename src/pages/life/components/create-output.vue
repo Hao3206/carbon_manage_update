@@ -78,7 +78,7 @@
               </el-form-item>
             </el-col>
             <el-col :span="6">
-              <el-form-item label="单位" prop="unit">
+              <el-form-item :label="'单位：'+form.unit" prop="unit">
                 <el-cascader
                   class="wp100"
                   v-model="unitV"
@@ -385,7 +385,7 @@ const showDialog = ref(false)
 // 工序列表数据样例
 const processArr = ref([])
 const getProcessList = async () => {
-  let res = await proxy.api.life.getProcessList()
+  let res = await proxy.api.life.getProcessList(props.process.id)
   if (res.code == 200) {
     if (Object.prototype.toString.call(res.data) == '[object Array]') {
       processArr.value = res.data
@@ -532,6 +532,7 @@ const nextStep = (formRef) => {
 const getOneIo = async () => {
   let res = await proxy.api.life.getOneIo(props.dataid)
   if (res.code == 200) {
+    res.data.process = res.data.process_id
     form.value = res.data
   }
 }
@@ -636,7 +637,7 @@ watch(
       if (props.dataid) {
         getOneIo()
       }
-      form.value.process = props.process.id
+      form.value.process = props.process.id * 1
       getUnits()
     }
   },

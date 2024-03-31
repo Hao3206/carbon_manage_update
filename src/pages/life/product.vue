@@ -65,7 +65,7 @@
                   </el-icon>
                   <div
                     class="icon-wrap"
-                    @click="openEntry('edit', l.id, index, sindex)"
+                    @click="openEntry('material', 'edit', l.id, index, sindex)"
                   >
                     <div class="icon">
                       <i class="iconfont icon-yingyongguanli"></i>
@@ -82,7 +82,7 @@
               </div>
               <div
                 class="flex-l c-button"
-                @click="openEntry('create', null, index, sindex)"
+                @click="openEntry('material', 'create', null, index)"
                 v-if="data.id > 0"
               >
                 <el-button
@@ -113,11 +113,13 @@
                   </div>
                   <div class="out">产出物-名称</div>
                   <div class="c-pro-brief" v-if="data.productInfo">
-                    <div>工序名称：{{data.productInfo.processName}}</div>
-                    <div>产出物名称：{{data.productInfo.outputName}}</div>
-                    <div>实际使用的数量：{{data.productInfo.actualQuantityUsed}}</div>
-                    <div>产出物数量：{{data.productInfo.outputQuantity}}</div>
-                    <div>产出物单位：{{data.productInfo.outputUnit}}</div>
+                    <div>工序名称：{{ data.productInfo.processName }}</div>
+                    <div>产出物名称：{{ data.productInfo.outputName }}</div>
+                    <div>
+                      实际使用的数量：{{ data.productInfo.actualQuantityUsed }}
+                    </div>
+                    <div>产出物数量：{{ data.productInfo.outputQuantity }}</div>
+                    <div>产出物单位：{{ data.productInfo.outputUnit }}</div>
                   </div>
                 </div>
                 <div class="line-box-name"></div>
@@ -154,7 +156,10 @@
                   >
                     <Delete />
                   </el-icon>
-                  <div class="icon-wrap" @click="openOutput('edit', l.id, index,sindex)">
+                  <div
+                    class="icon-wrap"
+                    @click="openOutput('material', 'edit', l.id, index, sindex)"
+                  >
                     <div class="icon">
                       <i class="iconfont icon-yingyongguanli"></i>
                     </div>
@@ -173,7 +178,7 @@
               <div
                 class="flex-l c-button"
                 v-if="data.id > 0"
-                @click="openOutput('create', null, index, sindex)"
+                @click="openOutput('material', 'create', null, index)"
               >
                 <el-button
                   class="mr10"
@@ -238,7 +243,7 @@
                   </el-icon>
                   <div
                     class="icon-wrap"
-                    @click="openEntry('edit', l.id, index, sindex)"
+                    @click="openEntry('product', 'edit', l.id, index, sindex)"
                   >
                     <div class="icon">
                       <i class="iconfont icon-yingyongguanli"></i>
@@ -255,7 +260,7 @@
               </div>
               <div
                 class="flex-l c-button"
-                @click="openEntry('create', null, index, sindex)"
+                @click="openEntry('product', 'create', null, index)"
                 v-if="data.id > 0"
               >
                 <el-button
@@ -323,7 +328,10 @@
                   >
                     <Delete />
                   </el-icon>
-                  <div class="icon-wrap" @click="openOutput('edit', l.id, index,sindex)">
+                  <div
+                    class="icon-wrap"
+                    @click="openOutput('product', 'edit', l.id, index, sindex)"
+                  >
                     <div class="icon">
                       <i class="iconfont icon-yingyongguanli"></i>
                     </div>
@@ -342,7 +350,7 @@
               <div
                 class="flex-l c-button"
                 v-if="data.id > 0"
-                @click="openOutput('create', null, index,sindex)"
+                @click="openOutput('product', 'create', null, index)"
               >
                 <el-button
                   class="mr10"
@@ -406,7 +414,7 @@
                   </el-icon>
                   <div
                     class="icon-wrap"
-                    @click="openEntry('edit', l.id, index, sindex)"
+                    @click="openEntry('packing', 'edit', l.id, index, sindex)"
                   >
                     <div class="icon">
                       <i class="iconfont icon-yingyongguanli"></i>
@@ -423,7 +431,7 @@
               </div>
               <div
                 class="flex-l c-button"
-                @click="openEntry('create', null, index, sindex)"
+                @click="openEntry('packing', 'create', null, index)"
                 v-if="data.id > 0"
               >
                 <el-button
@@ -491,7 +499,10 @@
                   >
                     <Delete />
                   </el-icon>
-                  <div class="icon-wrap" @click="openOutput('edit', l.id, index,sindex)">
+                  <div
+                    class="icon-wrap"
+                    @click="openOutput('packing', 'edit', l.id, index, sindex)"
+                  >
                     <div class="icon">
                       <i class="iconfont icon-yingyongguanli"></i>
                     </div>
@@ -510,7 +521,7 @@
               <div
                 class="flex-l c-button"
                 v-if="data.id > 0"
-                @click="openOutput('create', null, index,sindex)"
+                @click="openOutput('packing', 'create', null, index)"
               >
                 <el-button
                   class="mr10"
@@ -665,8 +676,8 @@ const saveProcess = () => {
  */
 const curEntryId = ref(null)
 const showEntry = ref(false)
-const openEntry = (editType, id, index, sindex) => {
-  curProcess.value = modalData.value[index]
+const openEntry = (ptype, editType, id, index, sindex) => {
+  curProcess.value = modalData.value[ptype][index]
   showEntry.value = true
   if (editType == 'edit') {
     curEntryId.value = id
@@ -710,8 +721,8 @@ const delEntry = (type, id, index, sindex) => {
  */
 const showOutput = ref(false)
 const curOutputId = ref(null)
-const openOutput = (editType, id, index, sindex) => {
-  curProcess.value = modalData.value[index]
+const openOutput = (ptype, editType, id, index, sindex) => {
+  curProcess.value = modalData.value[ptype][index]
   showOutput.value = true
   if (editType == 'edit') {
     curOutputId.value = id
