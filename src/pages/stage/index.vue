@@ -67,16 +67,17 @@
               >
             </div>
           </div>
-          <div class="box">
+          <!-- <div class="box">
             <div class="title2">
               <img src="~@/assets/images/icon-bar.png" alt="" />
               碳排水平 <span class="unit">较国家碳排标准</span>
             </div>
             <div class="circle">{{ carbonOverviewData.carbon_level }}</div>
-          </div>
+          </div> -->
         </div>
       </div>
-      <carbonIndex :data="carbonMetrics"></carbonIndex>
+      <!-- <carbonIndex :data="carbonMetrics"></carbonIndex> -->
+      <carbonIndex :data="productData"></carbonIndex>
     </div>
     <div class="c-part-two pb30">
       <div class="left">
@@ -123,6 +124,7 @@ const getAllReports = async () => {
       getCarbonOverview(reportId.value)
       getCarbonDetails(reportId.value)
       getCarbonMetrics(reportId.value)
+      getReportProduct(reportId.value)
     } catch (e) {}
   }
 }
@@ -131,6 +133,7 @@ getAllReports()
 const changeReport = (selectedReportId) => {
   getCarbonOverview(selectedReportId)
   getCarbonDetails(selectedReportId)
+  getReportProduct(selectedReportId)
 }
 
 const getCarbonOverview = async (id) => {
@@ -145,6 +148,14 @@ const getCarbonDetails = async (id) => {
   if (res.code == 200) {
     carbonDetailsData.value = res.data
   }
+}
+const productData = ref({})
+const getReportProduct = async (id) => {
+  let res = await proxy.api.stage.getReportProduct(id)
+  // if(res.code == 200) {
+  productData.value = res.products
+  // }
+  console.log(res)
 }
 const carbonMetrics = ref([])
 const getCarbonMetrics = async (id) => {
@@ -183,8 +194,9 @@ export default {
     border-radius: 6px 6px 6px 6px;
   }
   .brief {
-    width: 63.6%;
-    flex: 63.6% 0 0;
+    width: 42.3%;
+    // flex: 63.6% 0 0;
+    flex: 42.3% 0 0;
     height: 261px;
     margin-right: 20px;
     padding: 0 20px 20px;
@@ -204,7 +216,7 @@ export default {
       justify-content: space-between;
     }
     .box {
-      width: calc(33.33% - 10px);
+      width: calc(50% - 10px);
       height: 174px;
       justify-content: space-between;
       border-radius: 8px 8px 8px 8px;
