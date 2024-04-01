@@ -231,7 +231,7 @@
           </el-form-item>
           <div v-if="form.isTranport">
             <el-form-item
-              :label="form.quantity + form.unit + '运输毛重'"
+              :label="form.quantity +'/'+ form.unit + '运输毛重'"
               prop="weight"
             >
               <el-input
@@ -504,6 +504,8 @@ const resetForm = () => {
       ],
     },
   }
+  console.log(form.value)
+
 }
 const rules = reactive({
   process: { required: true, message: '必填项', trigger: 'blur' }, //所属工序
@@ -514,6 +516,7 @@ const rules = reactive({
   dataSource: { required: true, message: '必填项', trigger: 'blur' },
 })
 const close = () => {
+  resetForm()
   emits('close')
 }
 const prevStep = () => {

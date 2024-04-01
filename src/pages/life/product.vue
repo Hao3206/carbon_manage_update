@@ -561,23 +561,23 @@
   <createProcessVue
     :show="showProcess"
     :pid="curProcessId"
-    :product_id="query.value.id"
+    :product_id="query.id"
     :processType="curProcessType"
-    @close="showProcess = false"
+    @close="closeProcess"
     @confirm="saveProcess"
   ></createProcessVue>
   <createEntryVue
     :show="showEntry"
     :process="curProcess"
     :dataid="curEntryId"
-    @close="showEntry = false"
+    @close="closeEntry"
     @confirm="saveEntry"
   ></createEntryVue>
   <createOutputVue
     :show="showOutput"
     :process="curProcess"
     :dataid="curOutputId"
-    @close="showOutput = false"
+    @close="closeOutput"
     @confirm="saveOutput"
   ></createOutputVue>
 </template>
@@ -672,6 +672,10 @@ const saveProcess = () => {
   getModalData()
   showProcess.value = false
 }
+const closeProcess = () => {
+  showProcess.value = false
+  curProcessId.value = null
+}
 /**
  * 添加输入
  */
@@ -686,6 +690,11 @@ const openEntry = (ptype, editType, id, index, sindex) => {
 }
 const saveEntry = () => {
   getModalData()
+  curEntryId.value = null
+  showEntry.value = false
+}
+
+const closeEntry = () => {
   curEntryId.value = null
   showEntry.value = false
 }
@@ -733,6 +742,10 @@ const saveOutput = () => {
   showOutput.value = false
   curOutputId.value = null
   getModalData()
+}
+const closeOutput = () => {
+  showOutput.value = false
+  curOutputId.value = null
 }
 // 删除输出
 const confirmDelOutput = async (id) => {
