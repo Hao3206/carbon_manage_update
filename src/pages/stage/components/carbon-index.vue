@@ -88,7 +88,7 @@ watch(
           legend: {
             icon: 'circle',
             orient: 'vertical',
-            left: '70%',
+            right: '4%',
             itemGap: 26,
             itemHeight: 8,
             itemWidth: 8,
@@ -166,7 +166,6 @@ const jumpToPlan = () => {
 
 <style scoped lang="scss">
 .chart-wrap {
-  padding-top: 20px;
   height: 140px;
 }
 .chart {
