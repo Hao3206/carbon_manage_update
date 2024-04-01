@@ -289,14 +289,16 @@
                     <div class="brief"></div>
                   </div>
                   <div class="out">产出物-名称</div>
-                  <div class="c-pro-brief">
-                    <div>工序名称：XX</div>
-                    <div>产出物名称：XX</div>
-                    <div>实际使用的数量：XX</div>
-                    <div>产出物数量：XX</div>
-                    <div>产出物单位：XXXXXXX</div>
-                  </div>
+                  <div class="c-pro-brief" v-if="data.productInfo">
+                    <div>工序名称：{{ data.productInfo.processName }}</div>
+                    <div>产出物名称：{{ data.productInfo.outputName }}</div>
+                    <div>
+                      实际使用的数量：{{ data.productInfo.actualQuantityUsed }}
+                    </div>
+                    <div>产出物数量：{{ data.productInfo.outputQuantity }}</div>
+                    <div>产出物单位：{{ data.productInfo.outputUnit }}</div>
                 </div>
+              </div>
                 <div class="line-box-name"></div>
               </div>
               <div
@@ -335,7 +337,7 @@
                     <div class="icon">
                       <i class="iconfont icon-yingyongguanli"></i>
                     </div>
-                    {{ l }}
+                    {{ l.name }}
                   </div>
                   <div class="brief"></div>
                   <!-- <div class="brief">2Itmes</div> -->
@@ -460,14 +462,16 @@
                     <div class="brief"></div>
                   </div>
                   <div class="out">产出物-名称</div>
-                  <div class="c-pro-brief">
-                    <div>工序名称：XX</div>
-                    <div>产出物名称：XX</div>
-                    <div>实际使用的数量：XX</div>
-                    <div>产出物数量：XX</div>
-                    <div>产出物单位：XXXXXXX</div>
-                  </div>
+                  <div class="c-pro-brief" v-if="data.productInfo">
+                    <div>工序名称：{{ data.productInfo.processName }}</div>
+                    <div>产出物名称：{{ data.productInfo.outputName }}</div>
+                    <div>
+                      实际使用的数量：{{ data.productInfo.actualQuantityUsed }}
+                    </div>
+                    <div>产出物数量：{{ data.productInfo.outputQuantity }}</div>
+                    <div>产出物单位：{{ data.productInfo.outputUnit }}</div>
                 </div>
+              </div>
                 <div class="line-box-name"></div>
               </div>
               <div
@@ -506,7 +510,7 @@
                     <div class="icon">
                       <i class="iconfont icon-yingyongguanli"></i>
                     </div>
-                    {{ l }}
+                    {{ l.name }}
                   </div>
                   <div class="brief"></div>
                   <!-- <div class="brief">2Itmes</div> -->
