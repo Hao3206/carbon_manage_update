@@ -374,6 +374,10 @@ const props = defineProps({
   dataid: {
     type: [String, Number],
   },
+  product_id: {
+    type: [Number, String],
+    default: '',
+  },
 })
 const { proxy } = getCurrentInstance()
 const emits = defineEmits(['close', 'confirm'])
@@ -385,7 +389,7 @@ const showDialog = ref(false)
 // 工序列表数据样例
 const processArr = ref([])
 const getProcessList = async () => {
-  let res = await proxy.api.life.getProcessList(props.process.id)
+  let res = await proxy.api.life.getProcessList( props.product_id)
   if (res.code == 200) {
     if (Object.prototype.toString.call(res.data) == '[object Array]') {
       processArr.value = res.data
