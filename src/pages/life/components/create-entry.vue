@@ -133,7 +133,7 @@
               @click="openFactor(-1)"
             >
               <div v-if="form.factor_id">【 {{ form.factor_value }}】</div>
-              <div v-if="form.factor_id == ''">
+              <div v-if="form.factor_id == 0">
                 <el-button
                   class="mr10"
                   size="small"
@@ -447,11 +447,11 @@ const form = ref({
   unit: '',
   dataSource: '',
   description: '',
-  factor_id: '',
+  factor_id: 0,
   factor_value: '',
   factorType: 1, //0表示手动 1表示库中选择
   factor: {
-    value: '',
+    value: 1,
     unit: 'kgCO₂e',
     dataSource: '',
     desc: '', //描述
@@ -465,7 +465,7 @@ const form = ref({
         to: '',
         distance: '',
         traffic: '',
-        factor_id: '',
+        factor_id: 0,
         factor_value: '',
       },
     ],
@@ -480,7 +480,7 @@ const resetForm = () => {
     unit: '',
     dataSource: '',
     description: '',
-    factor_id: '',
+    factor_id: 0,
     factor_value: '',
     factorType: 1, //0表示手动 1表示库中选择
     factor: {
@@ -498,7 +498,7 @@ const resetForm = () => {
           to: '',
           distance: '',
           traffic: '',
-          factor_id: '',
+          factor_id: 0,
           factor_value: '',
         },
       ],

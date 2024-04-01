@@ -447,7 +447,7 @@ const form = ref({
   unit: '',
   dataSource: '',
   description: '',
-  factor_id: '',
+  factor_id: 1,
   factor_value: '',
   factorType: 1, //0表示手动 1表示库中选择
   factor: {
@@ -465,7 +465,7 @@ const form = ref({
         to: '',
         distance: '',
         traffic: '',
-        factor_id: '',
+        factor_id: 1,
         factor_value: '',
       },
     ],
@@ -480,7 +480,7 @@ const resetForm = () => {
     unit: '',
     dataSource: '',
     description: '',
-    factor_id: '',
+    factor_id: 1,
     factor_value: '',
     factorType: 1, //0表示手动 1表示库中选择
     factor: {
@@ -498,7 +498,7 @@ const resetForm = () => {
           to: '',
           distance: '',
           traffic: '',
-          factor_id: '',
+          factor_id: 1,
           factor_value: '',
         },
       ],

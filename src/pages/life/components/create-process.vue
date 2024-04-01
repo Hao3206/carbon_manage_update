@@ -195,8 +195,8 @@ let formRef = ref(null)
  */
 const form = ref({
   name: '',
-  mainOutputQuantity: '', //产出物数量
-  mainOutputProportion: '100', //产出物占比
+  mainOutputQuantity: 100, //产出物数量
+  mainOutputProportion: 100, //产出物占比
   mainOutputName: '', //产出物名称
   mainOutputUnit: '', //产出物单位
   mainOutputDesc: '', //产出物描述
@@ -232,7 +232,7 @@ const addSidePro = () => {
     form.value.sideProducts.push({
       name: '', //名称
       proportion: '', //百分比
-      quantity: '', //数量
+      quantity: 10, //数量
       unit: '',
     })
   }
