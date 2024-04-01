@@ -11,7 +11,7 @@
           <div class="flex-bt">
             <div class="left">
               <div class="title2">
-                <div>碳排指标</div>
+                <div>{{p.name}}</div>
                 <span class="unit"
                   ><i class="data">{{ p.total_carbon_emission }}</i
                   >{{ p.unit }}</span
