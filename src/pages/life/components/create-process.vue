@@ -248,6 +248,7 @@ const addSidePro = () => {
     })
   }
 }
+
 const getProcess = async () => {
   let res = await proxy.api.life.getOneProcess(props.pid)
   if (res.code == 200) {

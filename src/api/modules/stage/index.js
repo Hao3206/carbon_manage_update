@@ -9,9 +9,8 @@ export const getCarbonDetails = (report_id) =>
   $get(`/stage/${report_id}/details`, {
     report_id,
   })
-export const getCompany = () => {
-  $get(`/companies/`)
-}
+export const getCompany = () => $get(`/companies/`)
+
 export const setCompany = (data) => {
   $post(`/companies/`, data)
 }

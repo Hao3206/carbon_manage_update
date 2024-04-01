@@ -74,11 +74,6 @@ const options = ref([])
 watch(
   () => props.data,
   (arr) => {
-    console.log(
-      arr,
-      'qqqqq',
-      Object.prototype.toString.call(arr) == '[object Array]'
-    )
     if (Object.prototype.toString.call(arr) == '[object Array]') {
       arr.forEach((v) => {
         let option = {
@@ -123,8 +118,6 @@ watch(
         }
         let legendData = []
         v.stages.forEach((it) => {
-          console.log('vvvvv', it)
-
           legendData.push(it.stage_name)
           option.legend.data = legendData
           option.series.push({
@@ -152,7 +145,6 @@ watch(
         })
         options.value.push(option)
       })
-      console.log('9999999999999999999', options.value)
     }
   }
 )

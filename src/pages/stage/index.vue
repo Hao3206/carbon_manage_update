@@ -15,8 +15,11 @@
           :value="item.report_id"
         />
       </el-select>
-      <el-button @click="openCompany" class="ml20" type="primary"
+      <el-button v-if="!companyData" @click="openCompany('create')" class="ml20" type="primary"
         >填报企业信息</el-button
+      >
+      <el-button v-else @click="openCompany('edit')" class="ml20" type="primary"
+        >修改企业信息</el-button
       >
     </div>
     <div class="c-part-one">
@@ -92,7 +95,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, getCurrentInstance } from 'vue'
+import { ref, reactive, getCurrentInstance, onMounted } from 'vue'
 import { Plus, Delete, DocumentCopy, Download } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 
@@ -155,24 +158,33 @@ const getReportProduct = async (id) => {
   // if(res.code == 200) {
   productData.value = res.products
   // }
-  console.log(res)
+  // console.log(res)
 }
 const carbonMetrics = ref([])
 const getCarbonMetrics = async (id) => {
   let res = await proxy.api.stage.getCarbonMetrics(id)
   if (res.code == 200) {
     carbonMetrics.value = res.data
-    console.log(res.data)
   }
 }
 // 企业相关
 const showCompany = ref(false)
-const openCompany = () => {
+const openCompany = (type) => {
   showCompany.value = true
 }
 const closeCompany = () => {
   showCompany.value = false
 }
+const companyData = ref(null)
+const getCompany = async () => {
+  let res = await proxy.api.stage.getCompany()
+  if(res.code == 200) {
+    companyData.value = res.data
+  }
+}
+onMounted(()=>{
+  getCompany()
+})
 </script>
 
 <script>
