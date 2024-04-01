@@ -31,7 +31,7 @@ export const addProcess = (data) => $post(`/lifecycle/process`, data)
 
 export const editProcess = (process_id, data) =>
   $post(`/lifecycle/process/${process_id}`, data)
-export const getOneProcess = (process_id) => $get(`/lifecycle/${process_id}`)
+export const getOneProcess = (process_id) => $get(`/lifecycle/process/${process_id}`)
 export const delProcess = (id) => $delete(`/lifecycle/process/${id}`)
 export const createIo = (data) => $post(`/lifecycle/io`, data)
 export const editIo = (id, data) => $post(`/lifecycle/io/update/${id}`, data)
