@@ -614,7 +614,7 @@ const resetForm = () => {
           to: '',
           distance: '',
           traffic: '',
-          factor_id: 1,
+          factor_id: 0,
           factor_value: '',
           is_open: true,
           factorType: 1, //0表示手动 1表示库中选择
