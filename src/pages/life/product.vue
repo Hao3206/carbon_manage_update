@@ -570,6 +570,7 @@
     :show="showEntry"
     :process="curProcess"
     :dataid="curEntryId"
+    :product_id="query.id"
     @close="closeEntry"
     @confirm="saveEntry"
   ></createEntryVue>
@@ -577,6 +578,7 @@
     :show="showOutput"
     :process="curProcess"
     :dataid="curOutputId"
+    :product_id="query.id"
     @close="closeOutput"
     @confirm="saveOutput"
   ></createOutputVue>
