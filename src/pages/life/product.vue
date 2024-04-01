@@ -561,6 +561,7 @@
   <createProcessVue
     :show="showProcess"
     :pid="curProcessId"
+    :product_id="query.value.id"
     :processType="curProcessType"
     @close="showProcess = false"
     @confirm="saveProcess"

@@ -59,7 +59,10 @@ import { Plus } from '@element-plus/icons-vue'; import { ElMessage } from
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item :label="'单位：'+form.mainOutputUnit" prop="mainOutputUnit">
+              <el-form-item
+                :label="'单位：' + form.mainOutputUnit"
+                prop="mainOutputUnit"
+              >
                 <el-cascader
                   class="wp100"
                   v-model="unitV"
@@ -80,7 +83,7 @@ import { Plus } from '@element-plus/icons-vue'; import { ElMessage } from
               v-model="form.mainOutputDesc"
             ></el-input>
           </el-form-item>
-          <div v-if="form.sideProducts.length > 0 ">副产出物</div>
+          <div v-if="form.sideProducts.length > 0">副产出物</div>
           <!-- 副产出物 -->
           <template v-for="(p, index) in form.sideProducts" :key="index">
             <el-row>
@@ -175,6 +178,10 @@ const props = defineProps({
   },
   processType: {
     type: String,
+    default: '',
+  },
+  product_id: {
+    type: [Number, String],
     default: '',
   },
 })
@@ -292,11 +299,14 @@ const close = () => {
   emits('close')
 }
 const editProcess = async () => {
-  let res = await proxy.api.life.editProcess(form.value)
+  let res = await proxy.api.life.editProcess({
+    ...form.value,
+    product_id: props.product_id,
+  })
   if (res.code == 200) {
     ElMessage.success('编辑成功')
     emits('confirm')
-  }else {
+  } else {
     ElMessage.error(res.message)
   }
 }
@@ -304,6 +314,7 @@ const createProcess = async () => {
   let res = await proxy.api.life.addProcess({
     ...form.value,
     process_type: props.processType,
+    product_id: props.product_id,
   })
   if (res.code == 200) {
     ElMessage.success('编辑成功')
