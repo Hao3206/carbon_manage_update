@@ -486,7 +486,7 @@ const addDataItem = () => {
     dataitem_name: "",
     dataitem_name_eng: "",
     data_type: "基础数据",
-    default_value: "",
+    default_value: "1",
     unit: "缺省",
     factor_id: "1",
     factor_value: "缺省",
@@ -541,6 +541,9 @@ const saveDataItem = async (index) => {
   let through = true;
   for (let p in dataItems.value[index]) {
     if (dataItems.value[index][p] == "") {
+      console.log(dataItems.value[index])
+      console.log(p)
+      console.log(dataItems.value[index][p])
       through = false;
       break;
     }

@@ -75,6 +75,10 @@ export default {
           text: '组织碳盘查',
         },
         {
+          path: '/life',
+          text: '产品碳足迹',
+        },
+        {
           path: '/carbon-plan',
           text: '碳排计划管理',
         },
@@ -104,10 +108,7 @@ export default {
           path: '/approve',
           text: '我的认证',
         },
-        {
-          path: '/life',
-          text: '产品碳足迹',
-        },
+        
       ],
     }
   },
