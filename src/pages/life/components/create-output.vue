@@ -248,67 +248,87 @@
             >
               <div class="part-title flex-bt">
                 <div>
-                  <el-icon><CaretBottom /></el-icon>路段{{ index + 1 }}
+                  <el-icon v-if="r.is_open" @click="toggleRoad(index)"
+                    ><CaretBottom
+                  /></el-icon>
+                  <el-icon v-else @click="toggleRoad(index)"
+                    ><CaretRight
+                  /></el-icon>
+                  路段{{ index + 1 }}
                 </div>
-                <el-icon><RefreshRight /></el-icon>
+                <el-icon @click="resetRoad(index)"><RefreshRight /></el-icon>
               </div>
-              <div class="road-add-factor mb20" @click="openFactor(index)">
-                {{ r.factor_value }}
-                <div v-if="!r.factor_id">
-                  <!-- <el-icon><Plus /></el-icon> -->
-                  <el-link type="primary">添加碳排放因子</el-link>
+              <div v-if="r.is_open">
+                <div class="road-add-factor mb20" @click="openFactor(index)">
+                  {{ r.factor_value }}
+                  <div v-if="!r.factor_id">
+                    <!-- <el-icon><Plus /></el-icon> -->
+                    <el-link type="primary">添加碳排放因子</el-link>
+                  </div>
+                  <el-link type="primary" v-else>重新选择</el-link>
                 </div>
-                <el-link type="primary" v-else>重新选择</el-link>
-              </div>
 
-              <el-row>
-                <el-col :span="12">
-                  <el-form-item label="始发地 ">
-                    <el-input
-                      class="wp100"
-                      placeholder="请输入"
-                      v-model="r.from"
-                    ></el-input>
-                  </el-form-item>
-                </el-col>
-                <el-col :span="12">
-                  <el-form-item label="目的地">
-                    <el-input
-                      class="wp100"
-                      placeholder="请输入"
-                      v-model="r.to"
-                    ></el-input>
-                  </el-form-item>
-                </el-col>
-              </el-row>
-              <el-row>
-                <el-col :span="12">
-                  <el-form-item label="距离（km）">
-                    <el-input
-                      class="wp100"
-                      type="number"
-                      placeholder="请输入"
-                      v-model="r.distance"
-                    ></el-input>
-                  </el-form-item>
-                </el-col>
-                <el-col :span="12">
-                  <el-form-item label="交通工具">
-                    <el-select
-                      v-model="r.traffic"
-                      placeholder="Select"
-                      style="width: 320px"
-                    >
-                      <el-option
-                        v-for="item in trafficTools"
-                        :key="item"
-                        :label="item"
-                        :value="item"
-                      />
-                    </el-select>
-                  </el-form-item>
-                </el-col>
-              </el-row>
+                <el-row>
+                  <el-col :span="12">
+                    <el-form-item label="始发地 ">
+                      <el-input
+                        class="wp100"
+                        placeholder="请输入"
+                        v-model="r.from"
+                      ></el-input>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="12">
+                    <el-form-item label="目的地">
+                      <el-input
+                        class="wp100"
+                        placeholder="请输入"
+                        v-model="r.to"
+                      ></el-input>
+                    </el-form-item>
+                  </el-col>
+                </el-row>
+                <el-row>
+                  <el-col :span="12">
+                    <el-form-item label="距离（km）">
+                      <el-input
+                        class="wp100"
+                        type="number"
+                        placeholder="请输入"
+                        v-model="r.distance"
+                      ></el-input>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="12">
+                    <el-form-item label="交通工具">
+                      <el-select
+                        v-model="r.traffic"
+                        placeholder="Select"
+                        style="width: 320px"
+                      >
+                        <el-option
+                          v-for="item in trafficTools"
+                          :key="item"
+                          :label="item"
+                          :value="item"
+                        />
+                      </el-select>
+                    </el-form-item>
+                  </el-col>
+                </el-row>
+                <el-row>
+                  <el-col :span="12">
+                    <el-form-item label="备注">
+                      <el-input
+                        class="wp100"
+                        type="number"
+                        placeholder="请输入"
+                        v-model="r.extra_info"
+                      ></el-input>
+                    </el-form-item>
+                  </el-col>
+                </el-row>
+              </div>
             </div>
             <div class="add-transport" @click="addRoad">
               <el-icon><CirclePlusFilled /></el-icon>
@@ -505,10 +525,27 @@ const resetForm = () => {
           traffic: '',
           factor_id: 1,
           factor_value: '',
+          is_open: true
         },
       ],
     },
   }
+}
+const resetRoad = (index) => {
+  form.value.transport.roads[index] = {
+    from: '',
+    to: '',
+    distance: '',
+    traffic: '',
+    factor_id: 0,
+    factor_value: '',
+    extra_info: '',
+    is_open: true,
+  }
+}
+const toggleRoad = (index) => {
+  form.value.transport.roads[index].is_open =
+    !form.value.transport.roads[index].is_open
 }
 const rules = reactive({
   process: { required: true, message: '必填项', trigger: 'blur' }, //所属工序
@@ -537,6 +574,11 @@ const nextStep = (formRef) => {
 const getOneIo = async () => {
   let res = await proxy.api.life.getOneIo(props.dataid)
   if (res.code == 200) {
+    try {
+      res.data.transport.roads.forEach((it) => {
+        it.is_open = true
+      })
+    } catch (e) {}
     form.value = res.data
   }
 }
@@ -633,6 +675,7 @@ const addRoad = () => {
     traffic: '',
     factor_id: '',
     factor_value: '',
+    is_open: true
   })
 }
 watch(
