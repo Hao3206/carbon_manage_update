@@ -131,7 +131,6 @@ watch(
             name: it.stage_name,
             type: 'bar',
             data: [it.carbon_emission],
-            barWidth: 20,
             label: {
               formatter: '{c}',
               show: true, //开启显示
