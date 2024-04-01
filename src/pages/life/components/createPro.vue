@@ -81,10 +81,10 @@
         <el-form-item label="产品边界" prop="boundary">
           <el-radio-group v-model="form.boundary">
             <el-radio label="从资源开采到产品出厂"
-              >从资源开采到产品出厂</el-radio
+              >从摇篮到大门</el-radio
             >
             <el-radio label="从资源开采到产品废弃"
-              >从资源开采到产品废弃</el-radio
+              >从摇篮到坟墓</el-radio
             >
           </el-radio-group>
         </el-form-item>
@@ -143,7 +143,7 @@ const form = ref({
   unit: '',
   weight: '',
   timePeriod: '', //时间段逗号隔开两个时间戳
-  boundary: '从资源开采到产品出厂',
+  boundary: '从摇篮到大门',
 })
 const rules = reactive({
   type: { required: true, message: '必填项', trigger: 'blur' },
@@ -186,7 +186,7 @@ const resetForm = () => {
     unit: '',
     weight: '',
     timePeriod: '', //时间段逗号隔开两个时间戳
-    boundary: '从资源开采到产品出厂',
+    boundary: '从摇篮到坟墓',
   }
   timePeriod.value = []
 }
