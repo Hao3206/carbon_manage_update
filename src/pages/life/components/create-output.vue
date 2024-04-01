@@ -1,6 +1,6 @@
 <template>
   <el-dialog
-    title="输入"
+    title="输出"
     v-model="showDialog"
     width="690px"
     :modal-append-to-body="true"

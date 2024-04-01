@@ -35,7 +35,7 @@ export const getOneProcess = (process_id) => $get(`/lifecycle/${process_id}`)
 export const delProcess = (id) => $delete(`/lifecycle/process/${id}`)
 export const createIo = (data) => $post(`/lifecycle/io`, data)
 export const editIo = (id, data) => $post(`/lifecycle/io/update/${id}`, data)
-export const deleIo = (id, data) => $delete(`/lifecycle/process/${id}`, data)
+export const deleIo = (id, data) => $delete(`/lifecycle/io/${id}`, data)
 export const getOneIo = (io_id) => $get(`/lifecycle/io_info/${io_id}`)
 export default {
   getProducts,

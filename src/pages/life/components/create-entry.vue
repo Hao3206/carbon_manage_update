@@ -309,6 +309,18 @@
                   </el-form-item>
                 </el-col>
               </el-row>
+              <el-row>
+                <el-col :span="12">
+                  <el-form-item label="备注">
+                    <el-input
+                      class="wp100"
+                      type="number"
+                      placeholder="请输入"
+                      v-model="r.extra_info"
+                    ></el-input>
+                  </el-form-item>
+                </el-col>
+              </el-row>
             </div>
             <div class="add-transport" @click="addRoad">
               <el-icon><CirclePlusFilled /></el-icon>
@@ -471,6 +483,7 @@ const form = ref({
         traffic: '',
         factor_id: 0,
         factor_value: '',
+        extra_info:"",
       },
     ],
   },
@@ -504,6 +517,7 @@ const resetForm = () => {
           traffic: '',
           factor_id: 0,
           factor_value: '',
+          extra_info:'',
         },
       ],
     },
@@ -639,6 +653,7 @@ const addRoad = () => {
     traffic: '',
     factor_id: '',
     factor_value: '',
+    extra_info:'',
   })
 }
 watch(

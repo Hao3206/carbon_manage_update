@@ -706,7 +706,7 @@ const closeEntry = () => {
 }
 // 删除输出
 const confirmDelEntry = async (type, id, index, sindex) => {
-  let res = await proxy.api.life.delIo(id, { proxyType: 'entry' })
+  let res = await proxy.api.life.deleIo(id, { proxyType: 'entry' })
   if (res.code == 200) {
     getModalData()
     ElMessage.success('删除成功')
@@ -754,25 +754,26 @@ const closeOutput = () => {
   curOutputId.value = null
 }
 // 删除输出
-const confirmDelOutput = async (id) => {
-  if (!id) {
-    modalData.value[type].listOut[index].splice(sindex, 1)
-    return
-  }
-  let res = await proxy.api.life.delIo(id, { proxyType: 'output' })
+
+const confirmDelOutput = async (type, id, index, sindex) => {
+  let res = await proxy.api.life.deleIo(id, { proxyType: 'output' })
   if (res.code == 200) {
     getModalData()
     ElMessage.success('删除成功')
   }
 }
-const delOutput = (id) => {
+const delOutput = (type, id, index, sindex) => {
+  if (!id) {
+    modalData.value[type].list[index].splice(sindex, 1)
+    return
+  }
   ElMessageBox.confirm('确认删除吗？', 'Warning', {
     confirmButtonText: '确认',
     cancelButtonText: '取消',
     type: 'warning',
   })
     .then(() => {
-      confirmDelOutput(id)
+      confirmDelOutput(type, id, index, sindex)
     })
     .catch(() => {
       ElMessage({
@@ -781,6 +782,35 @@ const delOutput = (id) => {
       })
     })
 }
+
+
+// const confirmDelOutput = async (id) => {
+//   if (!id) {
+//     modalData.value[type].listOut[index].splice(sindex, 1)
+//     return
+//   }
+//   let res = await proxy.api.life.deleIo(id, { proxyType: 'output' })
+//   if (res.code == 200) {
+//     getModalData()
+//     ElMessage.success('删除成功')
+//   }
+// }
+// const delOutput = (id) => {
+//   ElMessageBox.confirm('确认删除吗？', 'Warning', {
+//     confirmButtonText: '确认',
+//     cancelButtonText: '取消',
+//     type: 'warning',
+//   })
+//     .then(() => {
+//       confirmDelOutput(id)
+//     })
+//     .catch(() => {
+//       ElMessage({
+//         type: 'info',
+//         message: '删除已取消',
+//       })
+//     })
+// }
 /**删除工序 */
 const confirmDelProcess = async (id) => {
   let res = await proxy.api.life.delProcess(id)
