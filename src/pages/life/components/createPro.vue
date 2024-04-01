@@ -80,10 +80,10 @@
         </el-form-item>
         <el-form-item label="产品边界" prop="boundary">
           <el-radio-group v-model="form.boundary">
-            <el-radio label="从资源开采到产品出厂"
+            <el-radio label="从摇篮到大门"
               >从摇篮到大门</el-radio
             >
-            <el-radio label="从资源开采到产品废弃"
+            <el-radio label="从摇篮到坟墓"
               >从摇篮到坟墓</el-radio
             >
           </el-radio-group>
@@ -197,7 +197,7 @@ const close = () => {
 const confirm = async (formRef) => {
   formRef.validate(async (valid) => {
     if (valid) {
-      let res = await proxy.api.life.createPro(form)
+      let res = await proxy.api.life.createPro(form.value)
       if (res.code == 200) {
         ElMessage({
           type: 'success',
