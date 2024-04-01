@@ -215,21 +215,21 @@
             <div class="transport-box">
               <a
                 class="transport"
-                :class="{ active: form.isTranport }"
+                :class="{ active: form.isTransport }"
                 @click="toggleTransportType"
                 href="javascript:;"
                 >需要运输</a
               >
               <a
                 class="transport"
-                :class="{ active: !form.isTranport }"
+                :class="{ active: !form.isTransport }"
                 href="javascript:;"
                 @click="toggleTransportType"
                 >不需要运输</a
               >
             </div>
           </el-form-item>
-          <div v-if="form.isTranport">
+          <div v-if="form.isTransport">
             <el-form-item
               :label="form.quantity +'/'+ form.unit + '运输毛重'"
               prop="weight"
@@ -472,7 +472,7 @@ const form = ref({
     dataSource: '',
     desc: '', //描述
   },
-  isTranport: false,
+  isTransport: false,
   transport: {
     weight: '',
     roads: [
@@ -507,7 +507,7 @@ const resetForm = () => {
       dataSource: '',
       desc: '', //描述
     },
-    isTranport: false, //是否需要运输
+    isTransport: false, //是否需要运输
     transport: {
       weight: '',
       roads: [
@@ -591,7 +591,7 @@ const confirm = (formRef) => {
   }
 }
 const toggleTransportType = () => {
-  form.value.isTranport = !form.value.isTranport
+  form.value.isTransport = !form.value.isTransport
 }
 // 单位
 const unitV = ref('')
