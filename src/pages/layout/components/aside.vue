@@ -160,7 +160,7 @@ export default {
   font-weight: bold;
   img {
     width: 150px;
-    height: 32px;
+    height: 46px;
   }
 }
 .el-menu {

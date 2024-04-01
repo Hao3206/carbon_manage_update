@@ -48,7 +48,7 @@
         <el-form-item
           class="mr20"
           label="碳排放量（公吨CO₂e）"
-          prop="annual_output_value"
+          prop="carbon_emission"
           ><el-input
             :readonly="!editable"
             type="number"
@@ -102,12 +102,14 @@ const ruleForm = ref({
   contact_phone: '',
   annual_output_value: '',
   carbon_emission: '',
+  employee:"100",
+  
 })
 const close = () => {
   emits('close')
 }
 const confirm = async () => {
-  let res = await proxy.api.stage.setCompany(ruleForm)
+  let res = await proxy.api.stage.setCompany(ruleForm.value)
   if (res && res.code == 200) {
     ElMessageBox({
       message: '保存企业信息成功',
