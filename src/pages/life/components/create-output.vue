@@ -78,7 +78,7 @@
               </el-form-item>
             </el-col>
             <el-col :span="6">
-              <el-form-item :label="'单位：'+form.unit" prop="unit">
+              <el-form-item :label="'单位：' + form.unit" prop="unit">
                 <el-cascader
                   class="wp100"
                   v-model="unitV"
@@ -259,13 +259,96 @@
                 <el-icon @click="resetRoad(index)"><RefreshRight /></el-icon>
               </div>
               <div v-if="r.is_open">
-                <div class="road-add-factor mb20" @click="openFactor(index)">
-                  {{ r.factor_value }}
-                  <div v-if="!r.factor_id">
-                    <!-- <el-icon><Plus /></el-icon> -->
-                    <el-link type="primary">添加碳排放因子</el-link>
+                <div class="road-add-factor-wrap mb20">
+                  <div class="c-factor-custom" v-if="r.factorType == 1">
+                    找不到对应过程？<el-link
+                      @click="toggleRoadFactor(index)"
+                      type="primary"
+                      >手动输入</el-link
+                    >碳排放因子
                   </div>
-                  <el-link type="primary" v-else>重新选择</el-link>
+                  <div class="c-factor-custom" v-else>
+                    <el-link @click="toggleRoadFactor(index)" type="primary"
+                      >切换选择</el-link
+                    >数据来源
+                  </div>
+                  <div
+                    class="road-add-factor"
+                    v-if="r.factorType == 1"
+                    @click="openFactor(index)"
+                  >
+                    {{ r.factor_value }}
+                    <div v-if="!r.factor_id">
+                      <!-- <el-icon><Plus /></el-icon> -->
+                      <el-link type="primary">添加碳排放因子</el-link>
+                    </div>
+                    <el-link class="ml5" type="primary" v-else
+                      >重新选择</el-link
+                    >
+                  </div>
+                  <div v-else>
+                    <el-row>
+                      <el-col :span="9">
+                        <el-form-item label="碳排放因子" class="is-required">
+                          <el-input
+                            class="wp100"
+                            type="number"
+                            v-model="r.factor.value"
+                          ></el-input>
+                        </el-form-item>
+                      </el-col>
+                      <el-col :span="6">
+                        <el-form-item label="单位" class="is-required">
+                          <el-select
+                            class="wp100"
+                            v-model="r.factor.unit"
+                            placeholder="Select"
+                            style="width: 320px"
+                          >
+                            <el-option
+                              v-for="item in ['gCO₂e', 'kgCO₂e']"
+                              :key="item"
+                              :label="item"
+                              :value="item"
+                            />
+                          </el-select>
+                        </el-form-item>
+                      </el-col>
+                      <el-col :span="1">
+                        <div class="pt20 mt20 f16 tc">/</div>
+                      </el-col>
+                      <el-col :span="6">
+                        <el-form-item label="单位">
+                          <el-input
+                            class="wp100"
+                            v-model="form.unit"
+                            disabled
+                          ></el-input>
+                        </el-form-item>
+                      </el-col>
+                    </el-row>
+                    <el-form-item label="数据来源" class="is-required">
+                      <el-select
+                        v-model="r.factor.dataSource"
+                        placeholder="Select"
+                        style="width: 320px"
+                      >
+                        <el-option
+                          v-for="item in factorSourceArr"
+                          :key="item"
+                          :label="item"
+                          :value="item"
+                        />
+                      </el-select>
+                    </el-form-item>
+                    <el-form-item label="碳排放因子取值说明">
+                      <el-input
+                        class="wp"
+                        type="textarea"
+                        v-model="r.factor.desc"
+                      ></el-input>
+                    </el-form-item>
+                  </div>
                 </div>
 
                 <el-row>
@@ -489,8 +572,16 @@ const form = ref({
         to: '',
         distance: '',
         traffic: '',
-        factor_id: 1,
+        factor_id: 0,
         factor_value: '',
+        is_open: true,
+        factorType: 1, //0表示手动 1表示库中选择
+        factor: {
+          value: '',
+          unit: 'kgCO₂e',
+          dataSource: '',
+          desc: '', //描述
+        },
       },
     ],
   },
@@ -525,7 +616,14 @@ const resetForm = () => {
           traffic: '',
           factor_id: 1,
           factor_value: '',
-          is_open: true
+          is_open: true,
+          factorType: 1, //0表示手动 1表示库中选择
+          factor: {
+            value: '',
+            unit: 'kgCO₂e',
+            dataSource: '',
+            desc: '', //描述
+          },
         },
       ],
     },
@@ -541,6 +639,13 @@ const resetRoad = (index) => {
     factor_value: '',
     extra_info: '',
     is_open: true,
+    factorType: 1, //0表示手动 1表示库中选择
+    factor: {
+      value: '',
+      unit: 'kgCO₂e',
+      dataSource: '',
+      desc: '', //描述
+    },
   }
 }
 const toggleRoad = (index) => {
@@ -583,10 +688,13 @@ const getOneIo = async () => {
   }
 }
 const createIo = async () => {
-  let res = await proxy.api.life.createIo({ ...form.value, proxyType: 'output' })
+  let res = await proxy.api.life.createIo({
+    ...form.value,
+    proxyType: 'output',
+  })
   if (res.code == 200) {
     emits('confirm')
-  }else {
+  } else {
     ElMessage.error(res.message)
   }
 }
@@ -597,7 +705,7 @@ const editIo = async () => {
   })
   if (res.code == 200) {
     emits('confirm')
-  }else {
+  } else {
     ElMessage.error(res.message)
   }
 }
@@ -667,6 +775,13 @@ const toggleFactor = () => {
     form.value.factorType = 0
   }
 }
+const toggleRoadFactor = (index) => {
+  if (form.value.transport.roads[index].factorType == 0) {
+    form.value.transport.roads[index].factorType = 1
+  } else {
+    form.value.transport.roads[index].factorType = 0
+  }
+}
 const addRoad = () => {
   form.value.transport.roads.push({
     from: '',
@@ -675,7 +790,14 @@ const addRoad = () => {
     traffic: '',
     factor_id: '',
     factor_value: '',
-    is_open: true
+    is_open: true,
+    factorType: 1, //0表示手动 1表示库中选择
+    factor: {
+      value: '',
+      unit: 'kgCO₂e',
+      dataSource: '',
+      desc: '', //描述
+    },
   })
 }
 watch(
@@ -801,12 +923,23 @@ watch(
   display: flex;
   justify-content: flex-end;
 }
-.road-add-factor {
-  padding: 6px;
-  font-size: 14px;
-  text-align: center;
+.road-add-factor-wrap {
   border: 1px dashed #d4d6db;
   border-radius: 4px;
-  cursor: pointer;
+  padding: 6px;
+  font-size: 14px;
+  .c-factor-custom {
+    margin-top: 0;
+  }
+  .road-add-factor {
+    width: 100%;
+    padding: 10px 0 20px;
+    text-align: center;
+    cursor: pointer;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
 }
 </style>
