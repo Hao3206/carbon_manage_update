@@ -476,6 +476,7 @@ const form = ref({
   },
 })
 const resetForm = () => {
+  tabIndex.value = 0
   form.value = {
     process: '', //所属工序
     type: '',
@@ -591,7 +592,7 @@ const unitChange = (v) => {
 
 const tabIndex = ref(0)
 const handleClick = (index) => {
-  // tabIndex.value = index
+  tabIndex.value = index
 }
 /**选择因子 */
 const roadFactorIndex = ref(-1)

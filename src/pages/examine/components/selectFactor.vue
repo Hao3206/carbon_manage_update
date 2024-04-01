@@ -75,6 +75,7 @@
         <el-pagination
           background
           layout="prev, pager, next"
+          :current-page="tableData.pagination.page"
           :total="tableData.pagination.totalPages"
           @current-change="getFactors"
         />
@@ -89,7 +90,7 @@
   </el-dialog>
 </template>
 <script setup>
-import { Search } from "@element-plus/icons-vue";
+import { Search } from '@element-plus/icons-vue'
 import {
   defineProps,
   defineEmits,
@@ -97,45 +98,37 @@ import {
   ref,
   reactive,
   getCurrentInstance,
-} from "vue";
+} from 'vue'
 const props = defineProps({
   show: {
     type: Boolean,
   },
-});
+})
 
-const { proxy } = getCurrentInstance();
-const emits = defineEmits(["close", "confirm"]);
+const { proxy } = getCurrentInstance()
+const emits = defineEmits(['close', 'confirm'])
 const close = () => {
-  emits("close");
-};
+  emits('close')
+}
 const confirm = () => {
-  emits("confirm", currentRow.value);
-};
-const showDialog = ref(false);
-watch(
-  () => props.show,
-  (vlaue) => {
-    showDialog.value = vlaue;
-  },
-  { immediate: true }
-);
+  emits('confirm', currentRow.value)
+}
+
 //   过滤
 const filters = ref({
-  carbon_library_id: "",
-  name: "",
-  functionalUnit: "",
-});
+  carbon_library_id: '',
+  name: '',
+  functionalUnit: '',
+})
 // 数据
-const libaries = ref([]);
+const libaries = ref([])
 const getFactorLibraries = async () => {
-  let res = await proxy.api.examine.getFactorLibraries();
+  let res = await proxy.api.examine.getFactorLibraries()
   if (res.code == 200) {
-    libaries.value = res.data;
-    getFactors(1);
+    libaries.value = res.data
+    getFactors(1)
   }
-};
-getFactorLibraries();
+}
 const tableData = ref({
   records: [],
   pagination: {
@@ -144,21 +137,32 @@ const tableData = ref({
     totalRecords: 0,
     totalPages: 0,
   },
-});
+})
 
 const getFactors = async (page) => {
   let res = await proxy.api.examine.getFactorsList({
     ...filters.value,
     page,
     limit: 10,
-  });
+  })
   if (res.code == 200) {
-    tableData.value = res.data;
+    tableData.value = res.data
   }
-};
-const currentRow = ref({});
+}
+const currentRow = ref({})
 const handleCurrentChange = (val) => {
-  currentRow.value = val;
-};
+  currentRow.value = val
+}
+const showDialog = ref(false)
+watch(
+  () => props.show,
+  (value) => {
+    if (value) {
+      getFactorLibraries()
+    }
+    showDialog.value = value
+  },
+  { immediate: true }
+)
 </script>
 <style scoped></style>
