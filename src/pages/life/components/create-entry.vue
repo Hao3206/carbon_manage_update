@@ -554,7 +554,7 @@ const nextStep = (formRef) => {
 const getOneIo = async () => {
   let res = await proxy.api.life.getOneIo(props.dataid)
   if (res.code == 200) {
-    res.data.process = res.data.process_id
+    console.log(res.data)
     form.value = res.data
   } else {
     ElMessage.error(res.message)
