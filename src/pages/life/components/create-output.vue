@@ -540,6 +540,8 @@ const createIo = async () => {
   let res = await proxy.api.life.createIo({ ...form.value, proxyType: 'output' })
   if (res.code == 200) {
     emits('confirm')
+  }else {
+    ElMessage.error(res.message)
   }
 }
 const editIo = async () => {
@@ -549,6 +551,8 @@ const editIo = async () => {
   })
   if (res.code == 200) {
     emits('confirm')
+  }else {
+    ElMessage.error(res.message)
   }
 }
 const confirm = (formRef) => {

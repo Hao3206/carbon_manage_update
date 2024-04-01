@@ -80,13 +80,7 @@ import { Plus } from '@element-plus/icons-vue'; import { ElMessage } from
               v-model="form.mainOutputDesc"
             ></el-input>
           </el-form-item>
-          <div
-            @click="addSidePro"
-            class="add-btn"
-            :class="{ disabled: !showAddSidePro }"
-          >
-            <el-icon><CirclePlus /></el-icon>添加副产出物
-          </div>
+          <div v-if="form.sideProducts.length > 0 ">副产出物</div>
           <!-- 副产出物 -->
           <template v-for="(p, index) in form.sideProducts" :key="index">
             <el-row>
@@ -138,6 +132,13 @@ import { Plus } from '@element-plus/icons-vue'; import { ElMessage } from
               </el-col>
             </el-row>
           </template>
+          <div
+            @click="addSidePro"
+            class="add-btn"
+            :class="{ disabled: !showAddSidePro }"
+          >
+            <el-icon><CirclePlus /></el-icon>添加副产出物
+          </div>
         </div>
       </el-form>
     </div>
@@ -158,6 +159,8 @@ import {
   reactive,
   getCurrentInstance,
 } from 'vue'
+import { ElMessage } from 'element-plus'
+
 const casprops = {
   expandTrigger: 'click',
   value: 'label',
@@ -293,6 +296,8 @@ const editProcess = async () => {
   if (res.code == 200) {
     ElMessage.success('编辑成功')
     emits('confirm')
+  }else {
+    ElMessage.error(res.message)
   }
 }
 const createProcess = async () => {
@@ -303,6 +308,8 @@ const createProcess = async () => {
   if (res.code == 200) {
     ElMessage.success('编辑成功')
     emits('confirm')
+  } else {
+    ElMessage.error(res.message)
   }
 }
 const confirm = (formRef) => {

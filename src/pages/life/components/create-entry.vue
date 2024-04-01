@@ -78,7 +78,7 @@
               </el-form-item>
             </el-col>
             <el-col :span="6">
-              <el-form-item :label="'单位：'+form.unit" prop="unit">
+              <el-form-item :label="'单位：' + form.unit" prop="unit">
                 <el-cascader
                   class="wp100"
                   v-model="unitV"
@@ -534,6 +534,8 @@ const getOneIo = async () => {
   if (res.code == 200) {
     res.data.process = res.data.process_id
     form.value = res.data
+  } else {
+    ElMessage.error(res.message)
   }
 }
 const createIo = async () => {
@@ -551,6 +553,8 @@ const editIo = async () => {
   })
   if (res.code == 200) {
     emits('confirm')
+  } else {
+    ElMessage.error(res.message)
   }
 }
 const confirm = (formRef) => {
