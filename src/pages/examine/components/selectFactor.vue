@@ -76,7 +76,7 @@
           background
           layout="prev, pager, next"
           :current-page="tableData.pagination.page"
-          :total="tableData.pagination.totalPages"
+          :total="tableData.pagination.totalRecords"
           @current-change="getFactors"
         />
       </div>
