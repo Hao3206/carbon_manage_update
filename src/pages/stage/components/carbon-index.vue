@@ -11,7 +11,7 @@
           <div class="flex-bt">
             <div class="left">
               <div class="title2">
-                <div>{{p.name}}</div>
+                <div>{{ p.name }}</div>
                 <span class="unit"
                   ><i class="data">{{ p.total_carbon_emission }}</i
                   >{{ p.unit }}</span
@@ -179,7 +179,7 @@ const jumpToPlan = () => {
   background: #fff;
   display: flex;
   .left {
-    flex: 66% 0 0;
+    flex: 60% 0 0;
     height: 261px;
   }
   .right {
@@ -232,6 +232,7 @@ const jumpToPlan = () => {
     font-weight: 600;
     font-size: 22px;
     color: #191d23;
+    padding-right: 10px;
   }
   .unit {
     font-size: 12px;
@@ -281,13 +282,13 @@ const jumpToPlan = () => {
     color: rgba(128, 128, 128, 0.8);
   }
 }
-:deep().el-carousel__button{
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background-color: #58B17D;
+:deep().el-carousel__button {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #58b17d;
 }
-:deep().el-carousel__indicators{
-    bottom: -10px;
+:deep().el-carousel__indicators {
+  bottom: -10px;
 }
 </style>
