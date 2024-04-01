@@ -33,7 +33,7 @@
             placeholder=""
           />
         </el-form-item> -->
-        <el-form-item label="行业" prop="category">
+        <!-- <el-form-item label="行业" prop="category">
           <el-cascader
             class="w280"
             v-model="form.category_id"
@@ -43,8 +43,7 @@
             placeholder="请选择行业"
             ref="industryField"
           />
-          <!-- {id ,name} -->
-        </el-form-item>
+        </el-form-item> -->
       </el-form>
     </div>
     <template #footer>

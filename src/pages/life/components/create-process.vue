@@ -204,6 +204,7 @@ let formRef = ref(null)
  * form数据 接口数据样例
  */
 const form = ref({
+  product_id: 10,
   name: '',
   mainOutputQuantity: 100, //产出物数量
   mainOutputProportion: 100, //产出物占比
