@@ -186,7 +186,7 @@
           <div class="box">
             <div class="title">
               <div>全部</div>
-              <span>{{detail.productDetails.carbonResult}}</span>
+              <span>{{detail.productDetails ? detail.productDetails.carbonResult : ''}}</span>
             </div>
             <el-table :data="tableData">
               <el-table-column fixed prop="stageName" label="环节" />
