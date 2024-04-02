@@ -135,6 +135,12 @@
               @click="openCreatePro('copy', scope.$index)"
               >复制</el-link
             >
+            <el-link
+              class="mr20"
+              type="success"
+              @click="openCreatePro('edit', scope.$index)"
+              >编辑</el-link
+            >
             <el-link type="success" @click="deleteItem(scope.row.id)"
               >删除</el-link
             >
@@ -235,7 +241,7 @@ const curItem = ref({})
 const openCreatePro = (type, index) => {
   createType.value = type
   showPro.value = true
-  if (type == 'copy') {
+  if (type != 'create') {
     curItem.value = tableData.value.data[index]
   }
 }

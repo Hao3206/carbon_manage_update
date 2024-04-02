@@ -83,7 +83,7 @@ import { Plus } from '@element-plus/icons-vue'; import { ElMessage } from
               v-model="form.mainOutputDesc"
             ></el-input>
           </el-form-item>
-          <div v-if="form.sideProducts.length > 0">副产出物</div>
+          <div v-if="form.sideProducts && form.sideProducts.length > 0">副产出物</div>
           <!-- 副产出物 -->
           <template v-for="(p, index) in form.sideProducts" :key="index">
             <el-row>
@@ -253,6 +253,9 @@ const getProcess = async () => {
   let res = await proxy.api.life.getOneProcess(props.pid)
   if (res.code == 200) {
     console.log(res.data)
+    if(res.data.processName){
+      res.data.name = res.data.processName
+    }
     form.value = res.data
   }
 }

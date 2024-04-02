@@ -13,6 +13,7 @@ export const getProducts = ({
     status,
   })
 export const createPro = (data) => $post(`/carbon_footprint/product_info`, data)
+export const editPro = (product_id, data) => $post(`/carbon_footprint/product_info/${product_id}`, data)
 export const getOnePro = (id) =>
   $get(`/carbon_footprint/product_info/${id}`, {
     id,
@@ -58,4 +59,5 @@ export default {
   deleIo,
   getOneIo,
   getDataReport,
+  editPro,
 }

@@ -80,12 +80,8 @@
         </el-form-item>
         <el-form-item label="产品边界" prop="boundary">
           <el-radio-group v-model="form.boundary">
-            <el-radio label="从摇篮到大门"
-              >从摇篮到大门</el-radio
-            >
-            <el-radio label="从摇篮到坟墓"
-              >从摇篮到坟墓</el-radio
-            >
+            <el-radio label="从摇篮到大门">从摇篮到大门</el-radio>
+            <el-radio label="从摇篮到坟墓">从摇篮到坟墓</el-radio>
           </el-radio-group>
         </el-form-item>
       </el-form>
@@ -197,17 +193,26 @@ const close = () => {
 const confirm = async (formRef) => {
   formRef.validate(async (valid) => {
     if (valid) {
-      let res = await proxy.api.life.createPro(form.value)
-      if (res.code == 200) {
+      if (props.type != 'edit') {
+        let res = await proxy.api.life.createPro(form.value)
+        if (res.code == 200) {
+          resetForm()
+          formRef.resetFields()
+          emits('confirm')
+          emits('close')
+        }
         ElMessage({
-          type: 'success',
+          type: 'error',
           message: res.message,
         })
-        resetForm()
-        formRef.resetFields()
-        emits('confirm')
-        emits('close')
       } else {
+        let res = await proxy.api.life.editPro(props.curItem.id, form.value)
+        if (res.code == 200) {
+          resetForm()
+          formRef.resetFields()
+          emits('confirm')
+          emits('close')
+        }
         ElMessage({
           type: 'error',
           message: res.message,
@@ -231,7 +236,6 @@ const getOneProp = async () => {
     form.value.unit = item.unit
     form.value.weight = item.weight
     form.value.timePeriod = item.timePeriod
-
     let times = item.timePeriod.split(',')
     timePeriod.value = [new Date(times[0] * 1), new Date(times[1] * 1)]
   }
