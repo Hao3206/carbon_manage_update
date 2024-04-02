@@ -321,7 +321,7 @@
                         <el-form-item label="单位">
                           <el-input
                             class="wp100"
-                            v-model="form.unit"
+                            value="kg*km"
                             disabled
                           ></el-input>
                         </el-form-item>

@@ -51,7 +51,7 @@
           <div class="box">
             <div class="title2">
               <img src="~@/assets/images/icon-power.png" alt="" />
-              碳排放强度 <span class="unit">kgCO₂e/万元</span>
+              碳排放强度 <span class="unit">tCO₂e/万元</span>
             </div>
             <div class="con">
               {{ carbonOverviewData.carbon_intensity

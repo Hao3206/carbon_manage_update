@@ -88,13 +88,7 @@ const { proxy } = getCurrentInstance()
 const emits = defineEmits(['close', 'confirm'])
 
 const showDialog = ref(false)
-watch(
-  () => props.show,
-  (vlaue) => {
-    showDialog.value = vlaue
-  },
-  { immediate: true }
-)
+
 const ruleForm = ref({
   company_name: '',
   company_address: '',
@@ -102,12 +96,43 @@ const ruleForm = ref({
   contact_phone: '',
   annual_output_value: '',
   carbon_emission: '',
-  employee:"100",
-  
+  employee: '100',
 })
 const close = () => {
   emits('close')
 }
+const getCompany = async () => {
+  let res = await proxy.api.stage.getCompany()
+  if (res.code == 200) {
+    ruleForm.value.company_name = res.data.company_name ? res.data.company_name : ''
+    ruleForm.value.company_address = res.data.company_address
+      ? res.data.company_address
+      : ''
+    ruleForm.value.contact_person = res.data.contact_person
+      ? res.data.contact_person
+      : ''
+    ruleForm.value.contact_phone = res.data.contact_phone
+      ? res.data.contact_phone
+      : ''
+    ruleForm.value.annual_output_value = res.data.annual_output_value
+      ? res.data.annual_output_value
+      : ''
+    ruleForm.value.carbon_emission = res.data.carbon_emission
+      ? res.data.carbon_emission
+      : ''
+    ruleForm.value.employee = res.data.employee ? res.data.employee : '100'
+  }
+}
+watch(
+  () => props.show,
+  (value) => {
+    showDialog.value = value
+    if (value) {
+      getCompany()
+    }
+  },
+  { immediate: true }
+)
 const confirm = async () => {
   let res = await proxy.api.stage.setCompany(ruleForm.value)
   if (res && res.code == 200) {
