@@ -218,7 +218,7 @@
         <div class="c-left">
           <div class="c-blue-box">
             <i class="iconfont icon-shengchanguanli"></i>
-            生产
+            产品制造
           </div>
         </div>
         <div class="c-right">
@@ -391,7 +391,7 @@
         <div class="c-left">
           <div class="c-blue-box">
             <i class="iconfont icon-baozhuangguige"></i>
-            包装
+            产品生产
           </div>
         </div>
         <div class="c-right">
