@@ -84,8 +84,8 @@ const props = defineProps({
   },
   reportId: {
     type: [String, Number],
-    default: ''
-  }
+    default: '',
+  },
 })
 
 // /**数据 */
@@ -124,8 +124,6 @@ use([
 provide(THEME_KEY, 'light')
 // 处理数据
 const origionData = ref({})
-const checkList = ref(['实际值', '计划值'])
-
 const option = ref({
   tooltip: {
     trigger: 'axis',
@@ -181,7 +179,6 @@ const formatData = () => {
                 series.push({
                   name: it + m.type,
                   type: 'line',
-                  stack: 'Total',
                   data: m.units[total.value],
                   smooth: true,
                   areaStyle: {
@@ -204,7 +201,6 @@ const formatData = () => {
                 series.push({
                   name: it + m.type,
                   type: 'line',
-                  stack: 'Total',
                   data: m.units[total.value],
                   color: ['#5BBB7B', '#6A89FA'],
                   smooth: true,
@@ -256,6 +252,7 @@ const changeYear = (v) => {
 const changeUnit = (v) => {
   formatData()
 }
+const checkList = ref(['实际值', '计划值'])
 const changeCheck = (v) => {
   console.log(v)
   formatData()
@@ -293,6 +290,7 @@ export default {
   margin-left: 20px;
 }
 .chart {
+  width: 100%;
   height: 100%;
 }
 .box {
