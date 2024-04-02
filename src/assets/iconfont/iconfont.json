@@ -8,7 +8,7 @@
     {
       "icon_id": "5334182",
       "name": "签到足迹",
-      "font_class": "icon8",
+      "font_class": "icon3",
       "unicode": "e626",
       "unicode_decimal": 58918
     },
@@ -155,28 +155,28 @@
     {
       "icon_id": "8361849",
       "name": "学士帽",
-      "font_class": "icon5",
+      "font_class": "icon6",
       "unicode": "e6d0",
       "unicode_decimal": 59088
     },
     {
       "icon_id": "35202452",
       "name": "工作台 (2)",
-      "font_class": "icon3",
+      "font_class": "icon4",
       "unicode": "e61b",
       "unicode_decimal": 58907
     },
     {
       "icon_id": "35204984",
       "name": "圈",
-      "font_class": "icon6",
+      "font_class": "icon7",
       "unicode": "e61d",
       "unicode_decimal": 58909
     },
     {
       "icon_id": "35204985",
       "name": "note",
-      "font_class": "icon4",
+      "font_class": "icon5",
       "unicode": "e61e",
       "unicode_decimal": 58910
     },
@@ -190,7 +190,7 @@
     {
       "icon_id": "35204987",
       "name": "身份",
-      "font_class": "icon7",
+      "font_class": "icon8",
       "unicode": "e620",
       "unicode_decimal": 58912
     },

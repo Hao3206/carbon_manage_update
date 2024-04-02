@@ -89,6 +89,7 @@
             <el-upload
               class="wp upload"
               drag
+              v-model:file-list="fileList"
               :action="uploadUrl"
               :data="extraData"
               name="file"
@@ -186,7 +187,9 @@
           <div class="box">
             <div class="title">
               <div>全部</div>
-              <span>{{detail.productDetails ? detail.productDetails.carbonResult : ''}}</span>
+              <span>{{
+                detail.productDetails ? detail.productDetails.carbonResult : ''
+              }}</span>
             </div>
             <el-table :data="tableData">
               <el-table-column fixed prop="stageName" label="环节" />
@@ -267,6 +270,7 @@ const toggleType = (index) => {
   curIndex.value = index * 1
 }
 const extraData = ref({})
+const fileList = ref([])
 const getDataReport = async () => {
   let res = await proxy.api.life.getDataReport(query.value.id)
   if (res.code == 200) {
@@ -277,11 +281,13 @@ const getDataReport = async () => {
     extraData.value = {
       id: query.value.id,
     }
+    if (res.data.productDetails && res.data.productDetails.productPic) {
+      fileList.value = [{ url: res.data.productDetails.productPic }]
+    }
   }
 }
 
 /** 上传 **/
-const fileList = ref()
 const handlePreview = () => {}
 const handleRemove = () => {}
 const uploadUrl = ref(baseUrl + '/carbon_footprint/upload')
