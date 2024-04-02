@@ -65,7 +65,7 @@
             />
           </el-select>
         </div>
-        <div class="c-tabs-header" v-if="!editable">
+        <!-- <div class="c-tabs-header" v-if="!editable">
           <div
             @click="setFilterType(0)"
             :class="filters.type == 0 ? 'active' : ''"
@@ -78,11 +78,11 @@
           >
             年视图
           </div>
-        </div>
-        <el-button v-else type="primary" @click="openImport">
+        </div> 
+        <el-button type="primary" @click="openImport">
           <i class="iconfont icon-download mr5 f12"></i>
           批量导入数据
-        </el-button>
+        </el-button>-->
       </div>
       <!-- 表格 -->
       <el-table
@@ -186,7 +186,8 @@
   ></importDataVue>
 </template>
 <script setup>
-import { computed, ref, getCurrentInstance } from 'vue'
+import auth from '@/utils/auth'
+import { computed, ref, getCurrentInstance, onMounted } from 'vue'
 const { proxy } = getCurrentInstance()
 const editable = ref(false)
 let originForm = ref({
@@ -204,11 +205,7 @@ const setEditable = () => {
 const cancelEdit = () => {
   editable.value = false
 }
-const saveEdit = () => {
-  editable.value = false
-  originForm.value = form.value
-  originForm.value.targetYear = new Date(form.value.targetYear).getFullYear()
-}
+
 const disDate = (d) => {
   if (d.getFullYear() > 2023) {
     return true
@@ -382,6 +379,7 @@ const planYearData = ref([
     ],
   },
 ])
+const userInfo = ref({})
 const planYears = ref([])
 const changeMonthTargetData = (index) => {
   let it = planMonthData.value[index]
@@ -407,14 +405,13 @@ const changeMonthActualData = (index) => {
   }
 }
 const calcuMonthTargetData = (index) => {
- 
   let it = planMonthData.value[index]
   let dataGranularity = it.dataGranularity
   if (dataGranularity == 1) {
     // 月
     it.targetYearValue = 0
     for (let i = 1; i <= 12; i++) {
-      it.targetYearValue += it['targetMonth' + i]*1
+      it.targetYearValue += it['targetMonth' + i] * 1
     }
     console.log(it.targetYearValue)
   }
@@ -426,7 +423,7 @@ const calcuMonthActualData = (index) => {
     // 月
     it.actualYearValue = 0
     for (let i = 1; i <= 12; i++) {
-      it.actualYearValue += it['actualMonth' + i]*1
+      it.actualYearValue += it['actualMonth' + i] * 1
     }
     console.log(it.actualYearValue)
   }
@@ -449,7 +446,54 @@ const getCarbonPlanInfo = async () => {
     getCarbonPlan()
   }
 }
-getCarbonPlanInfo()
+const editCarbonPlan = async () => {
+  let data = {
+    user_id: userInfo.value.id,
+    year: form.value.targetYear,
+    data: form.value.total,
+  }
+  let res = await proxy.api.carbonPlan.editCarbonPlan(data)
+  console.log(res)
+  if (res.code == 200) {
+    ElMessage({
+      type: 'success',
+      message: res.message,
+    })
+  } else {
+    ElMessage({
+      type: 'error',
+      message: res.message,
+    })
+  }
+}
+
+const editCarbonPlanInfo = async () => {
+  let res = await proxy.api.carbonPlan.editCarbonPlanInfo(planMonthData.value)
+  if (res.code == 200) {
+    ElMessage({
+      type: 'success',
+      message: res.message,
+    })
+  } else {
+    ElMessage({
+      type: 'error',
+      message: res.message,
+    })
+  }
+}
+const saveEdit = () => {
+  editable.value = false
+  originForm.value = form.value
+  originForm.value.targetYear = new Date(form.value.targetYear).getFullYear()
+  editCarbonPlan()
+  editCarbonPlanInfo()
+}
+onMounted(() => {
+  userInfo.value = JSON.parse(localStorage.getItem('USER_INFO'))
+  console.log(userInfo.value)
+  getCarbonPlanInfo()
+})
+
 const changeYear = () => {
   getCarbonPlan()
 }
@@ -478,6 +522,7 @@ const tableRowClassName = ({ row, rowIndex }) => {
 </script>
 <script>
 import importDataVue from './components/importData.vue'
+import { ElMessage } from 'element-plus'
 export default {
   components: {
     importDataVue,
