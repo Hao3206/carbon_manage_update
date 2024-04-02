@@ -86,10 +86,24 @@
                 </div>
               </template>
             </el-upload> -->
+            <!-- v-model:file-list="fileList" -->
+            <div class="c-img">
+              <img
+                v-if="
+                  !!(detail.productDetails && detail.productDetails.productPic)
+                "
+                :src="detail.productDetails.productPic"
+              />
+              <div class="c-img-text">点击重新上传</div>
+            </div>
             <el-upload
-              class="wp upload"
+              class="wp c-upload"
+              :class="{
+                hide: !!(
+                  detail.productDetails && detail.productDetails.productPic
+                ),
+              }"
               drag
-              v-model:file-list="fileList"
               :action="uploadUrl"
               :data="extraData"
               name="file"
@@ -382,7 +396,45 @@ export default {
       }
     }
     .c-right {
+      position: relative;
       width: 30%;
+      &:hover .c-img-text {
+        display: flex;
+      }
+      .c-img-text {
+        display: flex;
+        display: none;
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 1;
+        justify-content: center;
+        align-items: center;
+        background: rgba(0, 0, 0, 0.1);
+        color: #fff;
+      }
+      .c-img {
+        width: 100%;
+        height: 176px;
+        overflow: hidden;
+        img {
+          max-width: 100%;
+          max-height: 100%;
+        }
+      }
+      .c-upload {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 2;
+        &.hide {
+          opacity: 0;
+        }
+      }
     }
   }
 }

@@ -124,6 +124,8 @@ use([
 provide(THEME_KEY, 'light')
 // 处理数据
 const origionData = ref({})
+const checkList = ref(['实际值', '计划值'])
+
 const option = ref({
   tooltip: {
     trigger: 'axis',
@@ -254,7 +256,6 @@ const changeYear = (v) => {
 const changeUnit = (v) => {
   formatData()
 }
-const checkList = ref(['实际值', '计划值'])
 const changeCheck = (v) => {
   console.log(v)
   formatData()
