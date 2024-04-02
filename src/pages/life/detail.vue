@@ -186,7 +186,7 @@
           <div class="box">
             <div class="title">
               <div>全部</div>
-              <span>145.743</span>
+              <span>{{detail.productDetails.carbonResult}}</span>
             </div>
             <el-table :data="tableData">
               <el-table-column fixed prop="stageName" label="环节" />
