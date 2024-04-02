@@ -80,7 +80,7 @@
         </div>
       </div>
       <!-- <carbonIndex :data="carbonMetrics"></carbonIndex> -->
-      <!-- <carbonIndex :data="productData"></carbonIndex> -->
+      <carbonIndex :data="productData"></carbonIndex>
     </div>
     <div class="c-part-two pb30">
       <div class="left">
