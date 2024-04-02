@@ -83,7 +83,9 @@ import { Plus } from '@element-plus/icons-vue'; import { ElMessage } from
               v-model="form.mainOutputDesc"
             ></el-input>
           </el-form-item>
-          <div v-if="form.sideProducts && form.sideProducts.length > 0">副产出物</div>
+          <div v-if="form.sideProducts && form.sideProducts.length > 0">
+            副产出物
+          </div>
           <!-- 副产出物 -->
           <template v-for="(p, index) in form.sideProducts" :key="index">
             <el-row>
@@ -253,7 +255,7 @@ const getProcess = async () => {
   let res = await proxy.api.life.getOneProcess(props.pid)
   if (res.code == 200) {
     console.log(res.data)
-    if(res.data.processName){
+    if (res.data.processName) {
       res.data.name = res.data.processName
     }
     form.value = res.data
@@ -305,7 +307,7 @@ const close = () => {
   emits('close')
 }
 const editProcess = async () => {
-  let res = await proxy.api.life.editProcess({
+  let res = await proxy.api.life.editProcess(props.pid, {
     ...form.value,
     product_id: props.product_id,
   })
@@ -332,7 +334,7 @@ const createProcess = async () => {
 const confirm = (formRef) => {
   formRef.validate((valid) => {
     if (valid) {
-      if (props.id) {
+      if (props.pid) {
         editProcess()
       } else {
         createProcess()
