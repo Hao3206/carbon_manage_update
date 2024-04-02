@@ -39,6 +39,7 @@ import { Plus } from '@element-plus/icons-vue'; import { ElMessage } from
             <el-col :span="12">
               <el-form-item label="占比（%）" prop="mainOutputProportion">
                 <el-input
+                  disabled
                   class="wp100"
                   type="number"
                   placeholder="请输入"
@@ -101,6 +102,7 @@ import { Plus } from '@element-plus/icons-vue'; import { ElMessage } from
               <el-col :span="12">
                 <el-form-item class="is-required" label="占比（%）">
                   <el-input
+                    disabled
                     class="wp100"
                     type="number"
                     placeholder="请输入"
@@ -222,6 +224,25 @@ const form = ref({
     // },
   ], //
 })
+const resetForm = () => {
+  form.value = {
+    product_id: 10,
+    name: '',
+    mainOutputQuantity: 100, //产出物数量
+    mainOutputProportion: 100, //产出物占比
+    mainOutputName: '', //产出物名称
+    mainOutputUnit: '', //产出物单位
+    mainOutputDesc: '', //产出物描述
+    sideProducts: [
+      // {
+      //   name: '',
+      //   proportion: '',
+      //   quantity: '',
+      //   unit: '',
+      // },
+    ], //
+  }
+}
 const rules = reactive({
   name: { required: true, message: '必填项', trigger: 'blur' },
   mainOutputName: { required: true, message: '必填项', trigger: 'blur' },
@@ -266,6 +287,7 @@ watch(
   (value) => {
     showDialog.value = value
     if (value) {
+      resetForm()
       getUnits()
       if (props.pid) {
         getProcess()

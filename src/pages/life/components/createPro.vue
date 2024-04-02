@@ -48,7 +48,7 @@
           </el-col>
           <el-col :span="1"></el-col>
           <el-col :span="6">
-            <el-form-item label="单位" prop="unit">
+            <el-form-item :label="'单位：'+form.unit" prop="unit">
               <el-cascader
                 class="wp100"
                 v-model="unitV"
