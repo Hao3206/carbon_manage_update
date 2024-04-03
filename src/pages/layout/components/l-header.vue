@@ -1,12 +1,12 @@
 <template>
   <el-header class="header">
     <div class="c-header-right">
-      <div class="note">
+      <!-- <div class="note">
         <el-icon :size="18" color="#333">
           <Bell />
         </el-icon>
         <span class="num">23</span>
-      </div>
+      </div> -->
       <!-- 下拉框 -->
       <el-dropdown @command="handleCommand">
         <span class="el-dropdown-link">

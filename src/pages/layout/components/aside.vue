@@ -82,32 +82,32 @@ export default {
           path: '/carbon-plan',
           text: '碳排计划管理',
         },
-        {
-          path: '/news',
-          text: '行业资讯',
-        },
-        {
-          path: '/training/online',
-          text: '碳咨询服务',
-          children: [
-            {
-              path: '/training/online',
-              text: '线上培训',
-            },
-            {
-              path: '/training/offline',
-              text: '线下培训',
-            },
-          ],
-        },
-        {
-          path: '/factor',
-          text: '环境影响因子库',
-        },
-        {
-          path: '/approve',
-          text: '我的认证',
-        },
+        // {
+        //   path: '/news',
+        //   text: '行业资讯',
+        // },
+        // {
+        //   path: '/training/online',
+        //   text: '碳咨询服务',
+        //   children: [
+        //     {
+        //       path: '/training/online',
+        //       text: '线上培训',
+        //     },
+        //     {
+        //       path: '/training/offline',
+        //       text: '线下培训',
+        //     },
+        //   ],
+        // },
+        // {
+        //   path: '/factor',
+        //   text: '环境影响因子库',
+        // },
+        // {
+        //   path: '/approve',
+        //   text: '我的认证',
+        // },
         
       ],
     }

@@ -156,7 +156,7 @@
                         <el-icon><ArrowDown /></el-icon>
                       </div>
                     </template>
-                    <div class="popup">
+                    <!-- <div class="popup">
                       <div class="title">
                         <el-icon>
                           <ArrowLeftBold />
@@ -182,7 +182,7 @@
                           />
                         </li>
                       </ul>
-                    </div>
+                    </div> -->
                     <!-- <div class="nodata" v-else>暂无明细数据</div> -->
                   </el-popover>
                 </template>

@@ -5,17 +5,17 @@
         <div class="c-back" @click="goBack">
           <el-icon><Back /></el-icon>
         </div>
-        生命周期建模/{{ query.type == 'create' ? '新建产品' : '产品名称' }}
+        生命周期建模
       </div>
-      <div class="pt20">
+      <!-- <div class="pt20">
         <el-button><i class="iconfont mr5 icon-save"></i>仅保存</el-button>
         <el-button type="primary"
           ><i class="iconfont mr5 icon-jisuan"></i>保存并计算</el-button
         >
-      </div>
+      </div> -->
     </div>
     <div class="c-title mb15">
-      <i class="iconfont icon-chanpin"></i>产品名称:RE50淋浴房
+      <i class="iconfont icon-chanpin"></i>产品
     </div>
     <div class="c-card">
       <div class="flex-bt mb20">

@@ -95,66 +95,57 @@
                 :show-overflow-tooltip="true"
                 label="数值"
               >
-                <template #default="scope">
-                  <el-popover
-                    placement="bottom"
-                    :width="310"
-                    :visible="scope.row.visible"
-                    trigger="click"
-                  >
-                    <template #reference>
-                      <div
-                        class="select-month"
-                        @click.stop="openEditDataItem(scope.$index)"
-                      >
-                        {{ scope.row.default_value }}
-                        <el-icon><ArrowDown /></el-icon>
-                      </div>
-                    </template>
-                    <div class="popup">
-                      <ul class="c-monthes2">
-                        <li>
-                          年数据：<el-input
-                            size="small"
-                            class="w86"
-                            v-model="scope.row.default_value"
-                            type="number"
-                            placeholder=""
-                            @blur="changeDefaultValue(scope.row)"
-                          />
-                        </li>
-                      </ul>
-                      <ul class="c-monthes">
-                        <li
-                          v-for="(item, index) in scope.row.values"
-                          :key="item.id"
-                        >
-                          {{ index }}月
-                          <el-input
-                            size="small"
-                            class="w86"
-                            v-model="scope.row.values[index]"
-                            type="number"
-                            placeholder=""
-                            @blur="changeMonthData(scope.row)"
-                          />
-                        </li>
-                      </ul>
-                      <div class="flex-r pt20 pb20 pr30">
-                        <el-button
-                          @click="cancelDatas(scope.$index)"
-                          class="mr10"
-                          >取消</el-button
-                        >
-                        <el-button
-                          @click="saveDatas(scope.$index)"
-                          class="c-button-blank"
-                          >保存</el-button
-                        >
-                      </div>
-                    </div>
-                  </el-popover>
-                </template>
+              <template #default="scope">
+  <el-popover placement="bottom" :width="310" :visible.sync="scope.row.visible" trigger="click">
+    <template #reference>
+      <!-- 仅展示数据值，不提供下拉箭头，表明不可编辑 -->
+      <div v-if="scope.row.data_type === '碳排系数'" class="data-value-display">
+        {{ scope.row.default_value }}
+      </div>
+      <!-- 对于其他数据类型，提供下拉箭头，表明可通过 popover 编辑 -->
+      <div v-else class="select-month" @click.stop="openEditDataItem(scope.$index)">
+        {{ scope.row.default_value }}
+        <el-icon><ArrowDown /></el-icon>
+      </div>
+    </template>
+    <div class="popup">
+      <!-- 在 popover 内部，也根据数据类型决定展示的内容 -->
+      <!-- 因为“碳排系数”不提供编辑功能，这里不需要特别处理 -->
+      <!-- 可拆分数据的处理逻辑保持不变 -->
+      <div v-if="scope.row.data_type !== '碳排系数'">
+        <ul class="c-monthes2">
+          <li>
+            年数据：<el-input
+              size="small"
+              class="w86"
+              v-model="scope.row.default_value"
+              type="number"
+              placeholder=""
+              @blur="changeDefaultValue(scope.row)"
+            />
+          </li>
+        </ul>
+        <ul class="c-monthes">
+          <li v-for="(item, index) in scope.row.values" :key="item.id">
+            {{ index + 1 }}月
+            <el-input
+              size="small"
+              class="w86"
+              v-model="scope.row.values[index]"
+              type="number"
+              placeholder=""
+              @blur="changeMonthData(scope.row)"
+            />
+          </li>
+        </ul>
+        <div class="flex-r pt20 pb20 pr30">
+          <el-button @click="cancelDatas(scope.$index)" class="mr10">取消</el-button>
+          <el-button @click="saveDatas(scope.$index)" class="c-button-blank">保存</el-button>
+        </div>
+      </div>
+    </div>
+  </el-popover>
+</template>
               </el-table-column>
               <el-table-column
                 prop="unit"
@@ -418,7 +409,9 @@ const saveTemp = (data) => {
 };
 // 编辑月数据
 const openEditDataItem = (index) => {
-  dataItems.value[index].visible = true;
+  if (this.dataItems[index].data_type !== '碳排系数') {
+    this.dataItems[index].visible = true;
+  }
 };
 const changeMonthData = (item) => {
   let total = 0;
@@ -500,6 +493,12 @@ const casprops = {
 };
 </script>
 <style scoped lang="scss">
+.fixed-data-container {
+  display: flex;
+  align-items: center; /* 垂直居中对齐 */
+  gap: 10px; /* 标签和输入框之间的间距 */
+}
+
 :deep().el-tree-node__expand-icon {
   font-size: 25px;
 }
@@ -545,6 +544,18 @@ const casprops = {
   background: #e7f1e7;
   border-radius: 50%;
 }
+.popover-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start; /* 使内容靠左对齐 */
+}
+
+/* 调整固定数据输入框的样式 */
+.fixed-data-input {
+  width: 180px; /* 或其他适合的宽度 */
+  margin-bottom: 10px; /* 如果需要，可以添加一些底部外边距 */
+}
+
 .edit-icon-wrap {
   display: flex;
 }

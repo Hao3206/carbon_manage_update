@@ -189,16 +189,16 @@
           <resultBar :detailData="detail" :curIndex="curIndex"></resultBar>
         </div>
       </div>
-      <div class="part4">
+      <!-- <div class="part4">
         <div class="part-title">碳足迹构成分析</div>
         <div class="part-main">
           <div class="box box-chart">
             <analysis1Vue :chartData="detail['charData']"></analysis1Vue>
-          </div>
+          </div> -->
           <!-- <div class="box box-chart">
             <analysis2Vue></analysis2Vue>
           </div> -->
-          <div class="box">
+          <!-- <div class="box">
             <div class="title">
               <div>全部</div>
               <span>{{
@@ -218,7 +218,7 @@
                 </template>
               </el-table-column>
             </el-table>
-          </div>
+          </div> -->
           <!-- <div class="box">
             <div class="title">
               <div>全部</div>
@@ -242,8 +242,8 @@
               </el-table-column>
             </el-table>
           </div> -->
-        </div>
-      </div>
+        <!-- </div> -->
+      <!-- </div> -->
     </div>
   </div>
 </template>
@@ -278,7 +278,8 @@ const jumpToProduct = () => {
 const detail = ref({})
 const tableData = ref([])
 /**图表筛选 */
-const types = ['按清单', '按类型', '按工序', '按环节']
+// const types = ['按清单', '按类型', '按工序', '按环节']
+const types = ['按清单', '按工序', '按环节']
 const curIndex = ref(-1)
 const toggleType = (index) => {
   curIndex.value = index * 1

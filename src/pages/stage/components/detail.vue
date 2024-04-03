@@ -16,7 +16,7 @@
 
   <div class="box">
     <div class="filters">
-      <div class="subtitle">趋势分析</div>
+      <div class="subtitle">趋势分析 </div>
       <div class="flex-l">
         <el-checkbox-group
           class="mr20"
@@ -127,6 +127,13 @@ const origionData = ref({})
 const option = ref({
   tooltip: {
     trigger: 'axis',
+    formatter: function (params) {
+    let result = params[0].name + '<br/>';
+    params.forEach(function (item) {
+      result += item.seriesName + ': ' + item.value + ' tCO2e<br/>';
+    });
+    return result;
+  }
   },
   smooth: true,
   grid: {
@@ -153,9 +160,13 @@ const option = ref({
     ],
   },
   yAxis: {
-    type: 'value',
-    name: '趋势分析',
-  },
+  type: 'value',
+  name: '趋势分析',
+  axisLabel: {
+    formatter: '{value} tCO2e'
+  }
+},
+
   legend: {
     top: '92%',
     data: [],

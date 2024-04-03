@@ -3,7 +3,7 @@ npm run build
 
 #定义变量
 
-local_dir="/Users/hao/Project/进行中项目/temp-manage-web/dist"
+local_dir="/Users/hao/Project/进行中项目/temp-manage-webnew/temp-manage-web/dist"
 remote_host="101.35.43.81"
 remote_user="root"
 remote_dir="/var/www/your_frontend"
