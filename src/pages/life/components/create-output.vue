@@ -460,6 +460,7 @@ import {
 import { Plus } from '@element-plus/icons-vue'
 import selectFactor from '@/pages/examine/components/selectFactor.vue'
 import { ElMessage } from 'element-plus'
+import {getParentsByLabel} from './unitShow'
 const casprops = {
   expandTrigger: 'click',
   value: 'label',
@@ -685,6 +686,12 @@ const getOneIo = async () => {
       })
     } catch (e) {}
     form.value = res.data
+    if (form.value.unit) {
+      unitV.value = getParentsByLabel(
+        unitsOptions.value,
+        form.value.unit
+      )
+    }
   }
 }
 const createIo = async () => {
@@ -802,16 +809,16 @@ const addRoad = () => {
 }
 watch(
   () => props.show,
-  (value) => {
+  async (value) => {
     showDialog.value = value
     if (value) {
       init()
       resetForm()
+      await getUnits()
       if (props.dataid) {
         getOneIo()
       }
       form.value.process = props.process.id * 1
-      getUnits()
     }
   },
   { immediate: true }

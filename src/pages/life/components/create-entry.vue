@@ -811,12 +811,12 @@ const addRoad = () => {
 }
 watch(
   () => props.show,
-  (value) => {
+  async (value) => {
     showDialog.value = value
     if (value) {
       init()
       resetForm()
-      getUnits()
+      await getUnits()
       if (props.dataid) {
         getOneIo()
       }

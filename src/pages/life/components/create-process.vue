@@ -167,6 +167,7 @@ import {
   getCurrentInstance,
 } from 'vue'
 import { ElMessage } from 'element-plus'
+import { getParentsByLabel } from './unitShow'
 
 const casprops = {
   expandTrigger: 'click',
@@ -263,6 +264,9 @@ const unitChange2 = (v, index) => {
 
 const addSidePro = () => {
   if (showAddSidePro.value) {
+    if(Object.prototype.toString.call(form.value.sideProducts) != '[object Array]') {
+      form.value.sideProducts = []
+    }
     form.value.sideProducts.push({
       name: '', //名称
       proportion: '', //百分比
@@ -280,15 +284,31 @@ const getProcess = async () => {
       res.data.name = res.data.processName
     }
     form.value = res.data
+    if (form.value.mainOutputUnit) {
+      unitV.value = getParentsByLabel(
+        unitsOptions.value,
+        form.value.mainOutputUnit
+      )
+    }
+    if (
+      Object.prototype.toString.call(form.value.sideProducts) ==
+      '[object Array]'
+    ) {
+      form.value.sideProducts.forEach((it) => {
+        if (it.unit) {
+          it.unitV = getParentsByLabel(unitsOptions.value, it.unit)
+        }
+      })
+    }
   }
 }
 watch(
   () => props.show,
-  (value) => {
+  async (value) => {
     showDialog.value = value
     if (value) {
       resetForm()
-      getUnits()
+      await getUnits()
       if (props.pid) {
         getProcess()
       }
