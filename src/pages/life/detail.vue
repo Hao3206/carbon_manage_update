@@ -195,10 +195,10 @@
           <div class="box box-chart">
             <analysis1Vue :chartData="detail['charData']"></analysis1Vue>
           </div> -->
-          <!-- <div class="box box-chart">
+      <!-- <div class="box box-chart">
             <analysis2Vue></analysis2Vue>
           </div> -->
-          <!-- <div class="box">
+      <!-- <div class="box">
             <div class="title">
               <div>全部</div>
               <span>{{
@@ -219,7 +219,7 @@
               </el-table-column>
             </el-table>
           </div> -->
-          <!-- <div class="box">
+      <!-- <div class="box">
             <div class="title">
               <div>全部</div>
               <span>145.743</span>
@@ -242,7 +242,7 @@
               </el-table-column>
             </el-table>
           </div> -->
-        <!-- </div> -->
+      <!-- </div> -->
       <!-- </div> -->
     </div>
   </div>
@@ -307,8 +307,9 @@ const handlePreview = () => {}
 const handleRemove = () => {}
 const uploadUrl = ref(baseUrl + '/carbon_footprint/upload')
 
-const businessLicenseSuccess = (file, files) => {
-  console.log(files)
+const businessLicenseSuccess = (res, file, files) => {
+  console.log(res.data)
+  detail.value.productDetails.productPic = res.data
 }
 onMounted(() => {
   query.value = router.currentRoute.value.query
@@ -421,8 +422,8 @@ export default {
         height: 176px;
         overflow: hidden;
         img {
-          max-width: 100%;
-          max-height: 100%;
+          width: 100%;
+          height: auto;
         }
       }
       .c-upload {
