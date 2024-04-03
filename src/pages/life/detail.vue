@@ -109,7 +109,7 @@
               name="file"
               multiple
               accept="image/*"
-              limit="1"
+              :limit="1"
               :on-success="businessLicenseSuccess"
             >
               <div class="upload-icon">+</div>
