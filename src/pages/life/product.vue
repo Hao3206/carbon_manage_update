@@ -218,7 +218,7 @@
         <div class="c-left">
           <div class="c-blue-box">
             <i class="iconfont icon-shengchanguanli"></i>
-            产品制造
+            零件制造
           </div>
         </div>
         <div class="c-right">

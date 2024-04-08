@@ -127,7 +127,7 @@
         </ul>
         <ul class="c-monthes">
           <li v-for="(item, index) in scope.row.values" :key="item.id">
-            {{ index + 1 }}月
+            {{ index  }}月
             <el-input
               size="small"
               class="w86"
