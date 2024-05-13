@@ -109,9 +109,20 @@
 </template>
 
 <script setup>
-import { ref } from "vue";
+import { ref,getCurrentInstance } from "vue";
 import { Search, Plus, MoreFilled } from "@element-plus/icons-vue";
 import { useRouter } from "vue-router";
+const { proxy } = getCurrentInstance()
+
+
+const getCertInfo = async () => {
+  let res = await proxy.api.cert.getCertInfo()
+  if (res.code == 200) {
+    console.log(res)
+  }
+}
+getCertInfo()
+
 
 const year = ref("");
 

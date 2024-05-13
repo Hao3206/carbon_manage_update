@@ -46,8 +46,8 @@
               @change="industryChange"
               placeholder="请选择行业"
             />
-          </el-form-item>
-          <el-form-item label="核查机构" prop="region">
+          <!-- </el-form-item> -->
+          <!-- <el-form-item label="核查机构" prop="region">
             <el-select
               class="wp"
               v-model="ruleForm.region"
@@ -55,7 +55,7 @@
             >
               <el-option label="重庆凯瑞质量检测认证中心" value="1" />
               <el-option label="广州赛宝认证中心" value="2" />
-            </el-select>
+            </el-select> -->
           </el-form-item>
           <el-form-item label="核查年份">
             <el-input v-model="ruleForm.year" placeholder="请输入" />
@@ -112,8 +112,8 @@
           </el-form-item>
           <el-form-item label="生命周期阶段" prop="stage">
             <el-select class="wp" v-model="ruleForm.stage" placeholder="请选择">
-              <el-option label="重庆凯瑞质量检测认证中心" value="1" />
-              <el-option label="广州赛宝认证中心" value="2" />
+              <el-option label="从摇篮到坟墓" value="1" />
+              <el-option label="从摇篮到大门" value="2" />
             </el-select>
           </el-form-item>
           <el-form-item label="产品系列规格/型号" prop="model">
@@ -250,9 +250,8 @@ function back() {
   router.back()
 }
 
-
-const selectCertTypeIndex = ref(null);
-const selectCertCompnayIndex = ref(null);
+const selectCertTypeIndex = ref(0);
+const selectCertCompnayIndex = ref(0);
 const images = ref([
   { url: 'src/assets/images/cer1.png' },
   { url: 'src/assets/images/cer2.png' },
@@ -264,12 +263,14 @@ const images = ref([
 
 const selectCertType = (index) => {
   selectCertTypeIndex.value = index;
+  console.log(selectCertTypeIndex)
 };
 
 const selectCertCompnay = (index) => {
   selectCertCompnayIndex.value = index;
-};
+  console.log(selectCertCompnayIndex)
 
+};
 
 
 const activeName = ref('first')
@@ -329,6 +330,14 @@ const rules = reactive({
   addrress: { required: true, message: '必填项', trigger: 'blur' },
 })
 
+const requestData = {
+    ...ruleForm,  // 展开ruleForm中的所有属性
+    selectedCertTypeIndex: selectCertTypeIndex.value,  // 添加选中的认证类型索引
+    selectedCertCompanyIndex: selectCertCompnayIndex.value  // 如果需要，也添加公司选择索引
+  };
+
+
+
 const casprops = {
   expandTrigger: 'click',
   value: 'id',
@@ -344,8 +353,20 @@ const businessLicenseSuccess = (file, files) => {
 const goBack = () => {
   router.go(-1)
 }
-const saveData = () => {
-  router.go(-1)
+// const saveData = () => {
+//   router.go(-1)
+// }
+
+const saveData = async () => {
+  let res = await proxy.api.cert.submitCert(requestData)
+  if (res && res.code == 200) {
+    ElMessageBox({
+      message: '认证企业',
+      type: 'success',
+    })
+    console.log(res)
+  }
+
 }
 
 const showSelectPro = ref(false)
@@ -358,6 +379,9 @@ const cancelSelectPro = () => {
 const consfirmSelectPro = (data) => {
   showSelectPro.value = false
 }
+
+
+
 </script>
 
 <style scoped>
@@ -379,7 +403,6 @@ export default {
   },
   data() {
     return {
-      selectedTypeIndex: 1,
       cards: [
         {
           title: '组织碳认证',
@@ -396,15 +419,6 @@ export default {
       ]
     };
   },
-  methods: {
-    selectCard(index) {
-      console.log("test123" + index)
-      this.selectedTypeIndex = index;
-    }
-  }
-
-  
-
 }
 </script>
 

@@ -4,6 +4,8 @@ import stage from './modules/stage'
 import carbonPlan from './modules/carbon-plan'
 import news from './modules/news'
 import life from './modules/life'
+import cert from './modules/cert'
+
 
 export default {
   login,
@@ -12,4 +14,5 @@ export default {
   carbonPlan,
   news,
   life,
+  cert,
 }
