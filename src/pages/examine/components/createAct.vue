@@ -99,7 +99,7 @@
   <el-popover placement="bottom" :width="310" :visible.sync="scope.row.visible" trigger="click">
     <template #reference>
       <!-- 仅展示数据值，不提供下拉箭头，表明不可编辑 -->
-      <div v-if="scope.row.data_type === '碳排系数'" class="data-value-display">
+      <div v-if="scope.row.data_type !== '基础数据'" class="data-value-display">
         {{ scope.row.default_value }}
       </div>
       <!-- 对于其他数据类型，提供下拉箭头，表明可通过 popover 编辑 -->
@@ -112,7 +112,7 @@
       <!-- 在 popover 内部，也根据数据类型决定展示的内容 -->
       <!-- 因为“碳排系数”不提供编辑功能，这里不需要特别处理 -->
       <!-- 可拆分数据的处理逻辑保持不变 -->
-      <div v-if="scope.row.data_type !== '碳排系数'">
+      <div v-if="scope.row.data_type === '基础数据'">
         <ul class="c-monthes2">
           <li>
             年数据：<el-input
@@ -142,6 +142,26 @@
           <el-button @click="cancelDatas(scope.$index)" class="mr10">取消</el-button>
           <el-button @click="saveDatas(scope.$index)" class="c-button-blank">保存</el-button>
         </div>
+        
+      </div>
+      <div v-if="scope.row.data_type !== '基础数据'">
+        <ul class="c-monthes2">
+          <li>
+            {{scope.row.data_type}}<el-input
+              size="small"
+              class="w86"
+              v-model="scope.row.default_value"
+              type="number"
+              placeholder=""
+              @blur="changeDefaultValue(scope.row)"
+            />
+          </li>
+        </ul>
+        <div class="flex-r pt20 pb20 pr30">
+          <el-button @click="cancelDatas(scope.$index)" class="mr10">取消</el-button>
+          <el-button @click="saveDatas(scope.$index)" class="c-button-blank">保存</el-button>
+        </div>
+        
       </div>
     </div>
   </el-popover>
@@ -409,7 +429,7 @@ const saveTemp = (data) => {
 };
 // 编辑月数据
 const openEditDataItem = (index) => {
-  if (this.dataItems[index].data_type !== '碳排系数') {
+  if (this.dataItems[index].data_type === '基础数据') {
     this.dataItems[index].visible = true;
   }
 };

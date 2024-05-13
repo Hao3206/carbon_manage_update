@@ -4,26 +4,23 @@
       <el-button class="icon" @click="back" :icon="Back" circle />
       <div class="title">申请认证</div>
     </div>
-    <div class="c-container">
-      <el-tabs v-model="activeName" class="" @tab-click="handleChangeTab">
-        <el-tab-pane label="选择认证" name="first">
-          <div class="c-auth-state">
-            <div class="c-card" v-for="i in 4" :key="i">
-              <div class="icon"></div>
-              <div>
-                <div class="title">组织碳盘查报告</div>
-                <div class="subtitle">
-                  基于浙东碳管理平台产品碳足迹测算及结果，根据ISO
-                  14067及PCR要求输出碳足迹报告（由认证机构盖章）及证书
-                </div>
-              </div>
-            </div>
-          </div>
-        </el-tab-pane>
-        <el-tab-pane label="使用激活码" name="second"></el-tab-pane>
-      </el-tabs>
+  <div class="c-container base-info">
+    <div class="title">选择认证项目</div>
+    <div class="c-auth-state">
+      <div 
+        v-for="(card, index) in cards"
+        :key="index"
+        class="c-card" 
+        :class="{ 'is-selected': selectedIndex === index }"
+        @click="selectCard(index)"
+      >
+        <div>
+          <div class="title">{{ card.title }}</div>
+          <div class="subtitle">{{ card.subtitle }}</div>
+        </div>
+      </div>
     </div>
-
+  </div>
     <el-form
       ref="formRef"
       :model="ruleForm"
@@ -211,6 +208,24 @@
           </el-form-item>
         </div>
       </div>
+
+<div class="c-container base-info">
+  <div class="title">选择认证机构</div>
+  <div class="c-auth-state-new">
+    <!-- 使用v-for循环生成6个图片卡片 -->
+    <div 
+  v-for="(image, index) in images"
+  :key="index"
+  class="c-card"
+  :class="{ 'is-selected': selectedIndex === index }"
+  @click="selectCard(index)"
+>
+  <div class="card-image" :style="{ backgroundImage: 'url(' + image.url + ')' }"></div>
+</div>
+  </div>
+</div>
+
+    
     </el-form>
     <div class="flex-c">
       <el-button class="w80" @click="goBack">取 消</el-button>
@@ -234,6 +249,22 @@ const router = useRouter()
 function back() {
   router.back()
 }
+
+
+const selectedIndex = ref(null);
+const images = ref([
+  { url: 'src/assets/images/cer1.png' },
+  { url: 'src/assets/images/cer2.png' },
+  { url: 'src/assets/images/cer3.png' },
+  { url: 'src/assets/images/cer4.png' },
+  { url: 'src/assets/images/cer5.png' },
+  { url: 'src/assets/images/cer6.png' }
+]);
+
+const selectCard = (index) => {
+  selectedIndex.value = index;
+};
+
 
 const activeName = ref('first')
 const handleChangeTab = (name) => {}
@@ -320,14 +351,65 @@ const consfirmSelectPro = (data) => {
   showSelectPro.value = false
 }
 </script>
+
+<style scoped>
+.c-card {
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+.is-selected {
+  background-color: #def1de !important; /* 使用 !important 确保样式应用 */
+}
+</style>
+
+
 <script>
 import myProductVue from './components/myProduct.vue'
 export default {
   components: {
     myProductVue,
   },
+  data() {
+    return {
+      selectedIndex: 1,
+      cards: [
+        {
+          title: '组织碳认证',
+          subtitle: '组织碳核查认证通过第三方机构对企业碳排放数据进行复核，是一种确保企业碳排放数据更加真实、准确、客观的机制，认证标准为ISO 14064。'
+        },
+        {
+          title: '产品碳认证',
+          subtitle: '产品碳足迹认证是对企业的产品碳足迹的评估与验证。产品碳足迹认证作为评估产品在生命周期内碳排放量的重要手段，正逐渐成为各行各业实施绿色转型的必备证书。产品碳足迹认证依据标准为ISO14067:2018、PAS 2050：2011。'
+        },
+        {
+          title: '碳中和认证',
+          subtitle: '碳中和认证能够为企业实现碳中和目标提供权威的背书。所有企业都可以开展碳中和认证，能够帮助企业规范控制碳排放，实现节能减排的良性循环和长期效益，增强企业应对环境和政策风险的能力，提升企业社会形象，吸引更多投资者、客户、消费者等利益相关者。认证标准为ISO 14068。'
+        }
+      ]
+    };
+  },
+  methods: {
+    selectCard(index) {
+      console.log("test123" + index)
+      this.selectedIndex = index;
+    }
+  }
+
+  
+
 }
 </script>
+
+<style scoped>
+.c-card {
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+.is-selected {
+  background-color: #def1de; /* 更明亮的绿色背景表示选中状态 */
+}
+</style>
+
 <style lang="scss" scoped>
 .c-top {
   display: flex;
@@ -362,7 +444,62 @@ export default {
     display: flex;
     align-items: center;
     width: calc(50% - 10px);
-    height: 138px;
+    // height: 138px;
+    background: #f2f8f2;
+    border: 1px solid #e3ebea;
+    border-radius: 6px;
+    margin-top: 22px;
+    .icon {
+      margin: 0 22px;
+      width: 78px;
+      height: 78px;
+      background: url('@/assets/images/approve-create-icon.png') 0 0 /100% no-repeat;
+    }
+    .title {
+      font-weight: 400;
+      font-size: 18px;
+      line-height: 25px;
+      color: #000000;
+
+    }
+    .subtitle {
+      margin-top: 13px;
+      padding-right: 93px;
+      font-weight: 400;
+      font-size: 14px;
+      line-height: 23px;
+      color: #7d9e88;
+      opacity: 0.8;
+    }
+  }
+  .c-card:nth-child(-n + 2) {
+    margin-top: 12px;
+  }
+  .c-card::after {
+    content: '可用';
+    position: absolute;
+    top: 0px;
+    right: 0px;
+    width: 65px;
+    height: 22px;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 25px;
+    text-align: center;
+    color: #94b09d;
+    background: url('@/assets/images/approve-create-badge.png') 0 0 /100% no-repeat;
+  }
+}
+
+.c-auth-state-new {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  .c-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: calc(33.333% - 10px);  // 改为每行三个
     background: #f2f8f2;
     border: 1px solid #e3ebea;
     border-radius: 6px;
@@ -381,7 +518,7 @@ export default {
     }
     .subtitle {
       margin-top: 13px;
-      padding-right: 93px;
+      padding-right: 15px;  // 这里可以稍微减小padding右侧距离，确保文本不被挤压
       font-weight: 400;
       font-size: 14px;
       line-height: 23px;
@@ -389,11 +526,11 @@ export default {
       opacity: 0.8;
     }
   }
-  .c-card:nth-child(-n + 2) {
+  .c-card:nth-child(-n + 3) {
     margin-top: 12px;
   }
   .c-card::after {
-    content: '暂无可用';
+    content: '可用';
     position: absolute;
     top: 0px;
     right: 0px;
@@ -406,7 +543,25 @@ export default {
     color: #94b09d;
     background: url('@/assets/images/approve-create-badge.png') 0 0 /100% no-repeat;
   }
+  .card-image {
+  background-size: cover;
+  background-position: center;
+  width: 100%;
+  height: 230px;  // 确保高度足够
+  // border: 1px solid red;  // 调试边框
 }
+
+}
+
+
+.card-image {
+  background-size: cover;
+  background-position: center;
+  width: 100%;
+  height: 300px;  // 确保高度足够
+  // border: 1px solid red;  // 调试边框
+}
+
 .base-info {
   .title {
     margin-bottom: 22px;

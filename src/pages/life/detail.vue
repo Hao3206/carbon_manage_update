@@ -176,7 +176,7 @@
         </div>
       </div>
       <div class="part3">
-        <div class="part-title">碳足迹结果</div>
+        <div class="part-title">碳足迹构成分析</div>
         <div class="part-main">
           <div class="btns">
             <template v-for="(item, index) in types" :key="index">

@@ -4,7 +4,8 @@
     <div class="c-container">
       <div class="c-filters">
         <div>
-          <el-date-picker v-model="year" type="year" placeholder="选择年份" />
+          <!-- <el-date-picker v-model="year" type="year" placeholder="选择年份" /> -->
+          认证状态：
           <el-select v-model="status" class="ml10" placeholder="选择状态">
             <el-option
               v-for="item in statusOptions"
