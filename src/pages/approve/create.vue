@@ -11,8 +11,8 @@
         v-for="(card, index) in cards"
         :key="index"
         class="c-card" 
-        :class="{ 'is-selected': selectedIndex === index }"
-        @click="selectCard(index)"
+        :class="{ 'is-selected': selectCertTypeIndex === index }"
+        @click="selectCertType(index)"
       >
         <div>
           <div class="title">{{ card.title }}</div>
@@ -217,8 +217,8 @@
   v-for="(image, index) in images"
   :key="index"
   class="c-card"
-  :class="{ 'is-selected': selectedIndex === index }"
-  @click="selectCard(index)"
+  :class="{ 'is-selected': selectCertCompnayIndex === index }"
+  @click="selectCertCompnay(index)"
 >
   <div class="card-image" :style="{ backgroundImage: 'url(' + image.url + ')' }"></div>
 </div>
@@ -251,7 +251,8 @@ function back() {
 }
 
 
-const selectedIndex = ref(null);
+const selectCertTypeIndex = ref(null);
+const selectCertCompnayIndex = ref(null);
 const images = ref([
   { url: 'src/assets/images/cer1.png' },
   { url: 'src/assets/images/cer2.png' },
@@ -261,9 +262,14 @@ const images = ref([
   { url: 'src/assets/images/cer6.png' }
 ]);
 
-const selectCard = (index) => {
-  selectedIndex.value = index;
+const selectCertType = (index) => {
+  selectCertTypeIndex.value = index;
 };
+
+const selectCertCompnay = (index) => {
+  selectCertCompnayIndex.value = index;
+};
+
 
 
 const activeName = ref('first')
@@ -300,6 +306,8 @@ const ruleForm = reactive({
   recipient: '',
   mobile: '',
   addrress: '',
+
+
 })
 
 const rules = reactive({
@@ -371,7 +379,7 @@ export default {
   },
   data() {
     return {
-      selectedIndex: 1,
+      selectedTypeIndex: 1,
       cards: [
         {
           title: '组织碳认证',
@@ -391,7 +399,7 @@ export default {
   methods: {
     selectCard(index) {
       console.log("test123" + index)
-      this.selectedIndex = index;
+      this.selectedTypeIndex = index;
     }
   }
 
