@@ -17,4 +17,13 @@ export default [
       title: "认证",
     },
   },
+  {
+    path: "/approve/edit",
+    name: "approveEdit",
+    component: () => import("@/pages/approve/edit.vue"),
+    meta: {
+      // 页面标题title
+      title: "认证详情",
+    },
+  },
 ];

@@ -72,7 +72,7 @@
           <el-form-item label=""></el-form-item>
         </div>
       </div>
-      <div class="c-container product-info">
+      <div class="c-container product-info" v-if="selectCertTypeIndex === 1">
         <div class="product-header">
           <div class="title">认证产品信息</div>
           <el-button class="select-product" @click="openSelectProduct">
@@ -89,7 +89,6 @@
               placeholder="请输入请输入  /tCO₂e"
             >
               <template #append>
-                <!-- <div>/tCO₂e</div> -->
                 <el-select
                   v-model="ruleForm.emissionUnit"
                   placeholder=""
@@ -150,7 +149,7 @@
             <el-upload
               class="wp upload"
               drag
-              action="https://run.mocky.io/v3/9d059bf9-4660-45f2-925d-ce80ad6c4d15"
+              action="http://10.24.7.163:8887/certification/upload"
               name="file"
               multiple
               :on-success="businessLicenseSuccess"
@@ -171,7 +170,7 @@
             <el-upload
               class="wp upload"
               drag
-              action="https://run.mocky.io/v3/9d059bf9-4660-45f2-925d-ce80ad6c4d15"
+              action="http://10.24.7.163:8887/certification/upload"
               name="file"
               multiple
             >
@@ -229,7 +228,8 @@
     </el-form>
     <div class="flex-c">
       <el-button class="w80" @click="goBack">取 消</el-button>
-      <el-button class="w80" type="primary" @click="saveData">保 存</el-button>
+      <el-button class="w80" @click="saveData">保存草稿</el-button>
+      <el-button class="w80" type="primary" @click="submitData">提 交</el-button>
     </div>
   </div>
   <myProductVue
@@ -239,7 +239,8 @@
   ></myProductVue>
 </template>
 <script setup>
-import { ref, reactive, getCurrentInstance } from 'vue'
+import { ref, reactive, getCurrentInstance,onMounted } from 'vue'
+import { ElMessageBox } from 'element-plus';
 import { useRouter } from 'vue-router'
 import { Back } from '@element-plus/icons-vue'
 
@@ -330,11 +331,11 @@ const rules = reactive({
   addrress: { required: true, message: '必填项', trigger: 'blur' },
 })
 
-const requestData = {
-    ...ruleForm,  // 展开ruleForm中的所有属性
-    selectedCertTypeIndex: selectCertTypeIndex.value,  // 添加选中的认证类型索引
-    selectedCertCompanyIndex: selectCertCompnayIndex.value  // 如果需要，也添加公司选择索引
-  };
+// const requestData = {
+//     ...ruleForm,  // 展开ruleForm中的所有属性
+//     selectedCertTypeIndex: selectCertTypeIndex.value,  // 添加选中的认证类型索引
+//     selectedCertCompanyIndex: selectCertCompnayIndex.value  // 如果需要，也添加公司选择索引
+//   };
 
 
 
@@ -357,7 +358,87 @@ const goBack = () => {
 //   router.go(-1)
 // }
 
+
+const getCertDetail = async (certId) => {
+  try {
+    // 假设 'certId' 是你想要获取详情的认证的ID
+    let res = await proxy.api.cert.getCertDetail(certId);
+    console.log(res)
+    if (res && res.code === 200) {
+      // 假设服务器响应的数据在 res.data 中
+      console.log('Certification details:', res.data);
+
+      // 更新前端的状态或模型，例如 ruleForm
+      // 这里你可能需要按字段更新，或者做一些适配
+      Object.assign(ruleForm, res.data.details);
+
+      ElMessageBox({
+        message: '认证详情加载成功',
+        type: 'success',
+      });
+    } else {
+      ElMessageBox({
+        message: '加载认证详情失败: ' + (res.message || '未知错误'),
+        type: 'error',
+      });
+    }
+  } catch (error) {
+    console.error('Failed to load certification details:', error);
+    ElMessageBox({
+      message: '请求错误，请检查网络或服务器配置',
+      type: 'error',
+    });
+  }
+};
+
+// onMounted(() => {
+//   const certId = 2;  // 假设这是要获取详情的认证ID
+//   getCertDetail(certId);
+// });
+
+
 const saveData = async () => {
+  const requestData = {
+    ...ruleForm,  // 展开 ruleForm 中的所有属性
+    selectedCertTypeIndex: selectCertTypeIndex.value,  // 添加选中的认证类型索引
+    selectedCertCompanyIndex: selectCertCompnayIndex.value,  // 添加公司选择索引
+    status: "待提交"
+  };
+
+  try {
+    let res = await proxy.api.cert.submitCert(requestData);
+    console.log('Response:', res);
+    if (res && res.code == 200) {
+      ElMessageBox({
+        message: '认证企业',
+        type: 'success',
+      });
+    } else {
+      ElMessageBox({
+        message: '认证失败: ' + (res.message || '未知错误'),
+        type: 'error',
+      });
+    }
+  } catch (error) {
+    console.error('Failed to save data:', error);
+    ElMessageBox({
+      message: '请求失败，请检查控制台日志了解详情',
+      type: 'error',
+    });
+  }
+}
+
+
+const submitData = async () => {
+  const requestData = {
+    ...ruleForm,  // 展开 ruleForm 中的所有属性
+    selectedCertTypeIndex: selectCertTypeIndex.value,  // 添加选中的认证类型索引
+    selectedCertCompanyIndex: selectCertCompnayIndex.value,  // 添加公司选择索引
+    status: "待审核"
+  };
+
+  console.log('Sending:', requestData);
+
   let res = await proxy.api.cert.submitCert(requestData)
   if (res && res.code == 200) {
     ElMessageBox({
@@ -368,6 +449,7 @@ const saveData = async () => {
   }
 
 }
+
 
 const showSelectPro = ref(false)
 const openSelectProduct = () => {
