@@ -25,7 +25,7 @@ const routes = [
       ...training,
       ...news,
       ...factor,
-      ...life
+      ...life,
     ],
     redirect: '/stage',
   },
@@ -50,6 +50,13 @@ const router = createRouter({
   },
   routes: routes,
 })
+
+// 动态添加路由记录
+// router.addRoute('layout', {
+//   path: '/not-found',
+//   name: 'ceshiadd',
+//   component: () => import('@/pages/not-found/404.vue'),
+// })
 
 router.beforeEach((to, from, next) => {
   /* 路由发生变化修改页面title */
