@@ -13,9 +13,7 @@ const { $get, $post, $put, $delete } = new GetData()
 
 export const getCertInfo = () => $get(`/certification/all`)
 
-export const submitCert = (data) => {
-  $post(`/certification/`, data)
-}
+export const submitCert = (data) => $post(`/certification/`, data)
 
 export const getCertDetail = (cert_id) =>
   $get(`/certification/${cert_id}`)
