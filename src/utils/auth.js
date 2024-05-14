@@ -19,6 +19,11 @@ const remove = function () {
 const setToken = function (data) {
   localStorage.setItem('USER_TOKEN', data)
 }
+
+const setRole = function (data) {
+  localStorage.setItem('USER_ROLE', data)
+}
+
 const getToken = function () {
   let res = localStorage.getItem('USER_TOKEN')
   if (res) {
@@ -27,6 +32,16 @@ const getToken = function () {
     return null
   }
 }
+
+const getRole = function () {
+  let res = localStorage.getItem('USER_ROLE')
+  if (res) {
+    return res
+  } else {
+    return null
+  }
+}
+
 const removeToken = function() {
   localStorage.removeItem('USER_TOKEN')
 }
@@ -38,4 +53,6 @@ export default {
   removeToken,
   setToken,
   getToken,
+  setRole,
+  getRole
 }

@@ -10,55 +10,60 @@
       text-color="#204b40"
       active-text-color="#fff"
     >
-      <!-- 有二级菜单 -->
-      <template v-for="(item, index) in sliders">
-        <template v-if="index > 0">
-          <template v-if="item.children && item.children.length > 0">
-            <el-sub-menu :index="item.path" :key="index">
-              <template #title>
-                <span :class="'iconfont mr10 f18 icon-icon' + index"></span>
-                <span>{{ item.text }}</span>
-              </template>
-              <el-menu-item
-                v-for="child in item.children"
-                :key="child.path"
-                :index="child.path"
-              >
-                <span class="pl20">{{ child.text }}</span>
-              </el-menu-item>
-            </el-sub-menu>
-          </template>
-
-          <!-- 没有二级菜单 -->
-          <!-- 应该是只有首页没有二级菜单 -->
-          <template v-else>
-            <el-menu-item :index="item.path" :key="item.path">
-              <template #title>
-                <span :class="'iconfont mr10 f18 icon-icon' + index"></span>
-                <span>{{ item.text }}</span>
-              </template>
+      <!-- 遍历菜单项 -->
+      <template v-for="(item, index) in sliders" :key="index">
+        <!-- 检查角色权限并显示菜单 -->
+        <template v-if="hasAccess(item)">
+          <el-sub-menu v-if="item.children && item.children.length > 0" :index="item.path">
+            <template #title>
+              <span :class="'iconfont mr10 f18 icon-icon' + index"></span>
+              <span>{{ item.text }}</span>
+            </template>
+            <el-menu-item
+              v-for="child in item.children"
+              :key="child.path"
+              :index="child.path"
+              v-if="hasAccess(child)"
+            >
+              <span class="pl20">{{ child.text }}</span>
             </el-menu-item>
-          </template>
+          </el-sub-menu>
+          <el-menu-item v-else :index="item.path">
+            <template #title>
+              <span :class="'iconfont mr10 f18 icon-icon' + index"></span>
+              <span>{{ item.text }}</span>
+            </template>
+          </el-menu-item>
         </template>
       </template>
     </el-menu>
   </el-aside>
 </template>
+
+
 <script>
+import auth from '@/utils/auth'
+
 export default {
   data() {
     return {
       // 默认显示的页面
-      defaultActive: '/home',
+      defaultActive: '/stage',
+      currentUserRole: 'user',  // 假设当前用户的角色
+
       sliders: [
         {
           path: '/home',
           text: '首页',
           icon: 'shouye',
+          roles:[],  // 这里定义谁可以看到
+
         },
         {
           path: '/stage',
           text: '碳工作台',
+          roles: ['admin', 'user'],  // 这里定义谁可以看到
+
           // children: [
           //   {
           //     path: '/stage',
@@ -73,18 +78,26 @@ export default {
         {
           path: '/examine',
           text: '组织碳盘查',
+          roles: ['admin', 'user'],  // 这里定义谁可以看到
+
         },
         {
           path: '/life',
           text: '产品碳足迹',
+          roles: ['admin', 'user'],  // 这里定义谁可以看到
+
         },
         {
           path: '/carbon-plan',
           text: '碳排计划管理',
+          roles: ['admin', 'user'],  // 这里定义谁可以看到
+
         },
         {
           path: '/news',
           text: 'CBAM填报指引',
+          roles: [ 'admin'],  // 这里定义谁可以看到
+
         },
         // {
         //   path: '/training/online',
@@ -103,10 +116,14 @@ export default {
         {
           path: '/factor',
           text: '环境影响因子库',
+          roles: [ 'admin'],  // 这里定义谁可以看到
+
         },
         {
           path: '/approve',
           text: '我的认证',
+          roles: ['admin'],  // 这里定义谁可以看到
+
         },
         
       ],
@@ -131,10 +148,35 @@ export default {
     },
   },
   methods: {
+  fetchUserProfile() {
+    // console.log("auth!!!!!!!!!!!!!!!!!!!!!!1")
+    const result = auth.getRole()
+    if (result)
+    {    this.currentUserRole = result
+    }
+    // const result = auth.getToken()
+    console.log(result)
+    // console.log()
+    // console.log("auth!!!!!!!!!!!!!!!!!!!!!!2")
+
+    // this.currentUserRole = 'user'
+  },
+
+    hasAccess(item) {
+      return item.roles.includes(this.currentUserRole);
+    },
+  },
+
+    created() {
+    // this.currentUserRole = 'user'
+    this.fetchUserProfile();
+  },
+
+
     // hanlderPush(path) {
     //   this.$router.push(path)
     // },
-  },
+
 }
 </script>
 <style scoped lang="scss">

@@ -263,6 +263,7 @@ export default {
       if (res && res.code == 200) {
         console.log(res.data.access_token)
         auth.setToken(res.data.access_token)
+        auth.setRole(res.data.role)
         this.getUserInfo()
         // 记住账号密码
         setCookie('CARBON_TRADE_USER_NAME', this.login_model.username)
@@ -274,6 +275,10 @@ export default {
         } else {
           this.$router.push('/stage')
         }
+      }
+      else{
+        // 或者使用更简单的消息提示
+        ElMessage.error('登录失败，请检查您的用户名和密码，再次尝试。');
       }
     },
     async register() {
