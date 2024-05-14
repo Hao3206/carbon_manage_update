@@ -100,10 +100,10 @@ export default {
         //     },
         //   ],
         // },
-        // {
-        //   path: '/factor',
-        //   text: '环境影响因子库',
-        // },
+        {
+          path: '/factor',
+          text: '环境影响因子库',
+        },
         {
           path: '/approve',
           text: '我的认证',

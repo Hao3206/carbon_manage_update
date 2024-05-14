@@ -80,7 +80,7 @@
           <el-table-column
             :show-overflow-tooltip="true"
             prop="name"
-            label="因子库名称"
+            label="名称"
             width="180"
           />
           <el-table-column
@@ -102,8 +102,8 @@
           />
           <el-table-column
             :show-overflow-tooltip="true"
-            prop="model4"
-            label="产品3级分类"
+            prop="dataSources"
+            label="数据来源"
             width="220"
           />
           <el-table-column
@@ -112,10 +112,17 @@
             label="适用地区"
             width="180"
           >
+          </el-table-column>    
+          <el-table-column
+            :show-overflow-tooltip="true"
+            prop="carbonValue"
+            label="数值"
+            width="180"
+          >
           </el-table-column>
           <el-table-column
             :show-overflow-tooltip="true"
-            prop="unit"
+            prop="functionalUnit"
             label="因子单位"
             width="180"
           >

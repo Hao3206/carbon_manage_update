@@ -256,12 +256,12 @@ function back() {
 const selectCertTypeIndex = ref(0);
 const selectCertCompnayIndex = ref(0);
 const images = ref([
-  { url: 'src/assets/images/cer1.png' },
-  { url: 'src/assets/images/cer2.png' },
-  { url: 'src/assets/images/cer3.png' },
-  { url: 'src/assets/images/cer4.png' },
-  { url: 'src/assets/images/cer5.png' },
-  { url: 'src/assets/images/cer6.png' }
+  { url: '/images/cer1.png' },
+  { url: '/images/cer2.png' },
+  { url: '/images/cer3.png' },
+  { url: '/images/cer4.png' },
+  { url: '/images/cer5.png' },
+  { url: '/images/cer6.png' }
 ]);
 
 const selectCertType = (index) => {
@@ -346,6 +346,9 @@ const casprops = {
   value: 'id',
   label: 'name',
 }
+
+const route = useRoute();  // 获取当前路由实例
+
 const industryOptions = proxy.constants.industryOptions
 const industryChange = (v) => {
   console.log(v)
@@ -402,7 +405,6 @@ const getCertDetail = async (certId) => {
 
 
 onMounted(async() => {
-  const route = useRoute();  // 获取当前路由实例
   // console.log("Route params:", route.params);
   // console.log("router,params")
   console.log(route.params.id)
@@ -412,14 +414,21 @@ onMounted(async() => {
 });
 
 const submitData = async () => {
+  const certID = route.params.id
+  console.log('Sending:', certID);
+
   const requestData = {
     ...ruleForm,  // 展开 ruleForm 中的所有属性
     selectedCertTypeIndex: selectCertTypeIndex.value,  // 添加选中的认证类型索引
     selectedCertCompanyIndex: selectCertCompnayIndex.value,  // 添加公司选择索引
-    status: "待审核"
+    status: "待审核",
+    id:certID
   };
 
   console.log('Sending:', requestData);
+  // const certID = route.params.id
+
+  console.log('Sending:', certID);
 
   let res = await proxy.api.cert.submitCert(requestData)
   
@@ -441,11 +450,14 @@ const submitData = async () => {
 
 
 const saveData = async () => {
+  const certID = route.params.id
+
   const requestData = {
     ...ruleForm,  // 展开 ruleForm 中的所有属性
     selectedCertTypeIndex: selectCertTypeIndex.value,  // 添加选中的认证类型索引
     selectedCertCompanyIndex: selectCertCompnayIndex.value,  // 添加公司选择索引
-    status: "待提交"
+    status: "待提交",
+    id:certID
   };
 
     let res = await proxy.api.cert.submitCert(requestData);

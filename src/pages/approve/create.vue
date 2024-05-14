@@ -143,56 +143,52 @@
         </div>
       </div>
       <div class="c-container base-info">
-        <div class="title">认证材料 (可提交申请后补充)</div>
-        <div class="content">
-          <el-form-item class="wp50" label="营业执照">
-            <el-upload
-              class="wp upload"
-              drag
-              action="http://10.24.7.163:8887/certification/upload"
-              name="file"
-              multiple
-              :on-success="businessLicenseSuccess"
-            >
-              <!-- <el-icon class="el-icon--upload"><upload-filled /></el-icon> -->
-              <div class="upload-icon">+</div>
-              <div class="el-upload__text">点击上传文件</div>
-              <!-- <template #tip> -->
-                <div class="lhn1 color-808080">
-                  支持 pdf、png、jpg、xlsx、doc、docx、zip
-                  格式，文件大小不超过10MB
-                </div>
-              <!-- </template> -->
-            </el-upload>
-            <!-- <el-input v-model="ruleForm.businessLicense" placeholder="请输入" /> -->
-          </el-form-item>
-          <el-form-item class="wp50" label="其他凭证">
-            <el-upload
-              class="wp upload"
-              drag
-              action="http://10.24.7.163:8887/certification/upload"
-              name="file"
-              multiple
-            >
-              <!-- <el-icon class="el-icon--upload"><upload-filled /></el-icon> -->
-              <div class="upload-icon">+</div>
-              <div class="el-upload__text">上传其他凭证</div>
-              <!-- <template #tip> -->
-                <div class="lhn1 color-808080">
-                  支持 pdf、png、jpg、xlsx、doc、docx、zip
-                  格式，文件大小不超过10MB
-                </div>
-              <!-- </template> -->
-            </el-upload>
-            <!-- <el-input v-model="ruleForm.otherLiscence" placeholder="请输入" /> -->
-          </el-form-item>
-          <el-form-item class="wp mt-20" label="">
-            <el-checkbox v-model="ruleForm.promise"
-              >本企业承诺：本企业将遵守第三方机构的认证规则和程序，支付认证所需的文件审批、现场核查及其他有关的费用。</el-checkbox
-            >
-          </el-form-item>
-        </div>
-      </div>
+    <div class="title">认证材料 (可提交申请后补充)</div>
+    <div class="content">
+      <!-- 营业执照上传 -->
+      <el-form-item class="wp50" label="营业执照">
+        <el-upload
+          class="wp upload"
+          drag
+          action="http://10.24.7.163:8887/certification/upload"
+          name="file"
+          multiple
+          :on-success="businessLicenseSuccess"
+          :before-upload="beforeUpload"
+        >
+          <div class="upload-icon">+</div>
+          <div class="el-upload__text">点击上传文件</div>
+          <div class="upload-tip color-808080">
+            支持 pdf、png、jpg、xlsx、doc、docx、zip 格式，文件大小不超过10MB
+          </div>
+        </el-upload>
+      </el-form-item>
+      <!-- 其他凭证上传 -->
+      <el-form-item class="wp50" label="其他凭证">
+        <el-upload
+          class="wp upload"
+          drag
+          action="http://10.24.7.163:8887/certification/upload"
+          name="file"
+          multiple
+          :on-success="otherDocsSuccess"
+          :before-upload="beforeUpload"
+        >
+          <div class="upload-icon">+</div>
+          <div class="el-upload__text">上传其他凭证</div>
+          <div class="upload-tip color-808080">
+            支持 pdf、png、jpg、xlsx、doc、docx、zip 格式，文件大小不超过10MB
+          </div>
+        </el-upload>
+      </el-form-item>
+      <!-- 承诺复选框 -->
+      <el-form-item class="wp mt-20">
+        <el-checkbox v-model="ruleForm.promise">
+          本企业承诺：本企业将遵守第三方机构的认证规则和程序，支付认证所需的文件审批、现场核查及其他有关的费用。
+        </el-checkbox>
+      </el-form-item>
+    </div>
+  </div>
       <div class="c-container base-info">
         <div class="title">认证寄送信息</div>
         <div class="content">
@@ -254,13 +250,16 @@ function back() {
 const selectCertTypeIndex = ref(0);
 const selectCertCompnayIndex = ref(0);
 const images = ref([
-  { url: 'src/assets/images/cer1.png' },
-  { url: 'src/assets/images/cer2.png' },
-  { url: 'src/assets/images/cer3.png' },
-  { url: 'src/assets/images/cer4.png' },
-  { url: 'src/assets/images/cer5.png' },
-  { url: 'src/assets/images/cer6.png' }
+  { url: '/images/cer1.png' },
+  { url: '/images/cer2.png' },
+  { url: '/images/cer3.png' },
+  { url: '/images/cer4.png' },
+  { url: '/images/cer5.png' },
+  { url: '/images/cer6.png' }
 ]);
+
+{/* <img src="@/assets/images/logo.png" alt="" /> */}
+
 
 const selectCertType = (index) => {
   selectCertTypeIndex.value = index;
@@ -312,6 +311,29 @@ const ruleForm = reactive({
 
 })
 
+const businessLicenseSuccess = (response, file) => {
+  console.log('Business license uploaded:', response);
+};
+
+const otherDocsSuccess = (response, file) => {
+  console.log('Other documents uploaded:', response);
+};
+
+const beforeUpload = (file) => {
+  const isAllowedType = ['application/pdf', 'image/png', 'image/jpeg', 'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/zip'].includes(file.type);
+  const isSizeValid = file.size / 1024 / 1024 < 10;
+
+  if (!isAllowedType) {
+    this.$message.error('不支持的文件类型');
+    return false;
+  }
+  if (!isSizeValid) {
+    this.$message.error('文件大小超过10MB限制');
+    return false;
+  }
+  return true;
+};
+
 const rules = reactive({
   company: { required: true, message: '必填项', trigger: 'blur' },
   venueName: { required: true, message: '必填项', trigger: 'blur' },
@@ -347,9 +369,6 @@ const casprops = {
 const industryOptions = proxy.constants.industryOptions
 const industryChange = (v) => {
   console.log(v)
-}
-const businessLicenseSuccess = (file, files) => {
-  console.log(files)
 }
 const goBack = () => {
   router.go(-1)
