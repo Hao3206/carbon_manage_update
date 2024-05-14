@@ -1,119 +1,52 @@
 <template>
-  <div>
-    <!-- <div class="c-page-title">行业资讯</div>
-    <div class="c-card">
-      <a class="more" href="javascript:;">查看更多</a>
-      <el-tabs v-model="activeName" class="demo-tabs" @tab-click="handleClick">
-        <el-tab-pane label="公司动态" name="first">
-          <div class="list">
-            <div class="c-pic">
-              <img src="~@/assets/images/pic.png" alt="" />
-            </div>
-            <ul>
-              <li>
-                <a href="javascript:;">
-                  <div class="title">
-                    <span class="point">· </span>
-                    包装碳中和，碳阻迹携手生态伙伴将绿色包装进行到底
-                  </div>
-                  <div class="time">2023-04</div>
-                </a>
-              </li>
-              <li>
-                <a href="javascript:;">
-                  <div class="title">
-                    <span class="point">· </span>
-                    国资委印发《中央企业节约能源与生态环境保护监督管理办法》--央企采取有力措施控制碳排放...
-                  </div>
-                  <div class="time">2023-04</div>
-                </a>
-              </li>
-              <li>
-                <a href="javascript:;">
-                  <div class="title">
-                    <span class="point">· </span>
-                    碳排放管理员、碳汇计量评估师等纳入职业分类大典
-                  </div>
-                  <div class="time">2023-04</div>
-                </a>
-              </li>
-              <li>
-                <a href="javascript:;">
-                  <div class="title">
-                    <span class="point">· </span>
-                    包装碳中和，碳阻迹携手生态伙伴将绿色包装进行到底
-                  </div>
-                  <div class="time">2023-04</div>
-                </a>
-              </li>
-            </ul>
-          </div>
-        </el-tab-pane>
-        <el-tab-pane label="行业动态" name="second">无数据</el-tab-pane>
-        <el-tab-pane label="原创干货" name="third">无数据</el-tab-pane>
-        <el-tab-pane label="政策解读" name="fourth">无数据</el-tab-pane>
-      </el-tabs>
-    </div> -->
-    <div class="c-card mt20">
-      <div class="c-card-title pb20">碳价行情</div>
-      <div class="clearfix">
-        <div class="cell fl" :class="showTradeInfo ? '' : 'larger'">
-          <chartVue></chartVue>
-        </div>
-        <div class="cell p20 fl" :class="showTradeInfo ? '' : 'close'">
-          <div class="open-box" v-if="!showTradeInfo" @click="toggleTradeInfo">
-            展开成交情况
-          </div>
-          <div class="flex-bt">
-            <div>{{ tradeData.date }}配额成交情况</div>
-            <div class="f12" @click="toggleTradeInfo">
-              <span v-if="showTradeInfo">收起成交情况</span>
-              <span v-else>展开成交情况</span>
-            </div>
-          </div>
-          <div class="box">
-            <div class="box-title">大宗交易</div>
-            <div class="c-table-list">
-              <div>
-                <div class="label">成交量</div>
-                <div class="value">{{ tradeData.info.DZ_INFO.volume }}</div>
-              </div>
-              <div>
-                <div class="label">成交额</div>
-                <div class="value">{{ tradeData.info.DZ_INFO.amount }}</div>
-              </div>
-              <div>
-                <div class="label">成交均价</div>
-                <div class="value">
-                  {{ tradeData.info.DZ_INFO.average_price }}
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="box">
-            <div class="box-title">挂牌交易</div>
-            <div class="c-table-list">
-              <div>
-                <div class="label">成交量</div>
-                <div class="value">{{ tradeData.info.GP_INFO.volume }}</div>
-              </div>
-              <div>
-                <div class="label">成交额</div>
-                <div class="value">{{ tradeData.info.GP_INFO.amount }}</div>
-              </div>
-              <div>
-                <div class="label">成交均价</div>
-                <div class="value">
-                  {{ tradeData.info.GP_INFO.average_price }}
-                </div>
-              </div>
-            </div>
-          </div>
-          <div></div>
-        </div>
-      </div>
-    </div>
+  <div class="c-page-title">CBAM填报指引</div>
+
+  <div class="c-card guide-title">
+
+    <span class="label">相关文件：</span><br>
+    <span class="attachment-label">附件: 通讯表单 CBAM communication template for installations 23.10.2023.xlsx</span>
+
+    <el-button
+              type="primary"
+              class="download-button ml20"
+              icon="Download"
+              @click="downloadReport"
+              >下载</el-button
+            >
   </div>
+  <div class="c-card guide-title">
+  填报指南：
+  <div class="gallery">
+    <!-- 添加所有25张图片 -->
+    <img src="~@/assets/images/tgs_00.png" alt="Slide 1">
+    <img src="~@/assets/images/tgs_01.png" alt="Slide 1">
+    <img src="~@/assets/images/tgs_02.png" alt="Slide 2">
+    <img src="~@/assets/images/tgs_03.png" alt="Slide 3">
+    <img src="~@/assets/images/tgs_04.png" alt="Slide 4">
+    <img src="~@/assets/images/tgs_05.png" alt="Slide 5">
+    <img src="~@/assets/images/tgs_06.png" alt="Slide 6">
+    <img src="~@/assets/images/tgs_07.png" alt="Slide 7">
+    <img src="~@/assets/images/tgs_08.png" alt="Slide 8">
+    <img src="~@/assets/images/tgs_09.png" alt="Slide 9">
+    <img src="~@/assets/images/tgs_10.png" alt="Slide 10">
+    <img src="~@/assets/images/tgs_11.png" alt="Slide 11">
+    <img src="~@/assets/images/tgs_12.png" alt="Slide 12">
+    <img src="~@/assets/images/tgs_13.png" alt="Slide 13">
+    <img src="~@/assets/images/tgs_14.png" alt="Slide 14">
+    <img src="~@/assets/images/tgs_15.png" alt="Slide 15">
+    <img src="~@/assets/images/tgs_16.png" alt="Slide 16">
+    <img src="~@/assets/images/tgs_17.png" alt="Slide 17">
+    <img src="~@/assets/images/tgs_18.png" alt="Slide 18">
+    <img src="~@/assets/images/tgs_19.png" alt="Slide 19">
+    <img src="~@/assets/images/tgs_20.png" alt="Slide 20">
+    <img src="~@/assets/images/tgs_21.png" alt="Slide 21">
+    <img src="~@/assets/images/tgs_22.png" alt="Slide 22">
+    <img src="~@/assets/images/tgs_23.png" alt="Slide 23">
+    <img src="~@/assets/images/tgs_24.png" alt="Slide 24">
+    <img src="~@/assets/images/tgs_25.png" alt="Slide 25">
+  </div>
+</div>
+
 </template>
 <script setup>
 import { ref, getCurrentInstance } from 'vue'
@@ -121,28 +54,6 @@ import dates from '@/utils/dates.js'
 const { proxy } = getCurrentInstance()
 
 const activeName = ref('first')
-const handleClick = (name) => {
-  console.log(name)
-}
-var showTradeInfo = ref(true)
-const toggleTradeInfo = () => {
-  showTradeInfo.value = !showTradeInfo.value
-}
-// 获取交易数据
-const tradeData = ref({
-  date: '',
-  info: {
-    DZ_INFO: {},
-    GP_INFO: {},
-  },
-})
-const getTradeInfo = async () => {
-  let res = await proxy.api.news.getTradeInfo()
-  if (res && res.code == 200) {
-    tradeData.value = res.data
-  }
-}
-getTradeInfo()
 </script>
 <script>
 import chartVue from './components/chart.vue'
@@ -151,11 +62,24 @@ export default {
     chartVue,
   },
 }
+
+const downloadReport = () => {
+  const url = 'path_to_your_file/CBAM_communication_template_for_installations_23.10.2023.xlsx'; // 替换为实际的文件URL
+  const link = document.createElement('a');
+  link.href = url;
+  link.setAttribute('download', 'CBAM communication template for installations 23.10.2023.xlsx'); // 设置下载的文件名
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
 </script>
 <style lang="scss" scoped>
 .card {
   position: relative;
 }
+
+
 .more {
   align-items: center;
   text-align: center;
@@ -283,8 +207,54 @@ export default {
   }
 }
 </style>
+
+
 <style scoped>
-:deep().el-button {
+/* :deep().el-button {
   padding: 0 8px;
+} */
+
+.download-button {
+  margin-top: 20px;
+  margin-bottom: 20px;
 }
+
+.guide-title {
+  font-size: 24px; /* 调整“填报指南”标题的大小 */
+  font-weight: bold;
+  margin-top: 20px;
+  margin-bottom: 10px;
+}
+
+.gallery img {
+    width: 100%;        /* 图片宽度适应其容器宽度 */
+    height: auto;       /* 高度自动调整以保持图片宽高比 */
+    margin-bottom: 10px; /* 添加一些底部外边距 */
+}
+
+.label {
+  font-size: 24px; /* "相关文件"文字大小 */
+}
+
+.attachment-label {
+  font-size: 20px; /* "附件"文字大小，相对更小 */
+  margin-right: 5px; /* 右边距 */
+}
+
+.file-name {
+  font-size: 14px; /* 文件名文字大小，与"附件"一致 */
+  margin-left: 5px; /* 左边距 */
+  white-space: nowrap; /* 不换行 */
+  overflow: hidden; /* 隐藏溢出的内容 */
+  text-overflow: ellipsis; /* 用省略号表示被截断的文本 */
+  max-width: 60%; /* 最大宽度限制 */
+}
+
+:deep(.el-button.download-button) {
+  font-size: 16px; /* 增大按钮内文字大小 */
+  padding: 10px 20px; /* 调整按钮内边距 */
+}
+
+
 </style>
+

@@ -5,7 +5,7 @@ export default [
     component: () => import("@/pages/news/index.vue"),
     meta: {
       // 页面标题title
-      title: "行业资讯",
+      title: "CBAM填报指引",
     },
   },
 ];

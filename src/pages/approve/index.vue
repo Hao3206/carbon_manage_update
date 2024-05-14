@@ -4,7 +4,8 @@
     <div class="c-container">
       <div class="c-filters">
         <div>
-          <el-date-picker v-model="year" type="year" placeholder="选择年份" />
+          <!-- <el-date-picker v-model="year" type="year" placeholder="选择年份" /> -->
+          认证状态：
           <el-select v-model="status" class="ml10" placeholder="选择状态">
             <el-option
               v-for="item in statusOptions"
@@ -33,66 +34,60 @@
         >
       </div>
       <div class="c-content">
-        <div class="c-card" v-for="i in 1" :key="i">
-          <div class="header">
-            <div class="left">
-              <div class="icon"></div>
-              <div class="state">
-                <div class="title">产品碳足迹认证</div>
-                <div>
-                  <el-tag type="success" color="#dbeedf" class="mr20" effect="light" round>
-                    演示样例
-                  </el-tag>
-                  <el-tag
-                    type="danger"
-                    class="mr20"
-                    color="transparent"
-                    effect="plain"
-                    round
-                  >
-                    待提交
-                  </el-tag>
-                </div>
-              </div>
-            </div>
-            <div class="right">
-              <el-button class="w90 blank-primary" size="large" round>查看</el-button>
-              <el-button
-                class="w90 f20"
-                size="large"
-                :icon="MoreFilled"
-                round
-              ></el-button>
-            </div>
-          </div>
-          <div class="line"></div>
-          <div class="c-list">
-            <div class="ul">
-              <div class="label">企业名</div>
-              <div class="value">浙东碳管理平台演示场站</div>
-              <div class="label">行业</div>
-              <div class="value">
-                制造业/橡胶和塑料制品业/橡胶制品业/轮胎制造
-              </div>
-              <div class="label">核查机构</div>
-              <div class="value">宁波暂时科技认证中心</div>
-              <div class="label">产品名称</div>
-              <div class="value">低碳水杯</div>
-            </div>
-            <div class="ul">
-              <div class="label">场地名称</div>
-              <div class="value">浙东碳管理平台演示场站</div>
-              <div class="label">备注</div>
-              <div class="value">无</div>
-              <div class="label">核查年份</div>
-              <div class="value">2023</div>
-              <div class="label">最近更新</div>
-              <div class="value">2023.10.30 22:59</div>
-            </div>
+        <div v-for="cert in certifications" :key="cert.id" class="c-card">
+    <div class="header">
+      <div class="left">
+        <!-- <div class="icon"></div> -->
+        <div class="state">
+          <div class="title">{{ cert.certificationType }}</div>
+          <div>
+            <el-tag type="success" color="#dbeedf" class="mr20" effect="light" round>
+              {{ cert.tag1 }}
+            </el-tag>
+            <el-tag
+              type="danger"
+              class="mr20"
+              color="transparent"
+              effect="plain"
+              round
+            >
+              {{ cert.status }}
+            </el-tag>
           </div>
         </div>
       </div>
-      <div class="flex-r">
+      <div class="right">
+        <el-button class="w90 blank-primary" size="large" round @click="editApprove(cert.id)">查看</el-button>
+        <el-button class="w90 f20" size="large" :icon="MoreFilled" round></el-button>
+      </div>
+    </div>
+    <div class="line"></div>
+    <div class="c-list">
+      <div class="ul">
+        <div class="label">企业名</div>
+        <div class="value">{{ cert.companyName }}</div>
+        <div class="label">行业</div>
+        <div class="value">{{ cert.industry }}</div>
+        <div class="label">核查机构</div>
+        <div class="value">{{ cert.organization }}</div>
+        <div class="label" v-if="cert.certificationType === '产品碳认证'">产品名字</div>
+        <div class="value" v-if="cert.certificationType === '产品碳认证'">{{ cert.productName }}</div>
+      </div>
+      <div class="ul">
+        <div class="label" v-if="cert.certificationType === '组织碳认证'">场地名称</div>
+        <div class="value" v-if="cert.certificationType === '组织碳认证'">{{ cert.venueName }}</div>
+        <div class="label">备注</div>
+        <div class="value">{{ cert.remark }}</div>
+        <div class="label">核查年份</div>
+        <div class="value">{{ cert.checkYear }}</div>
+        <div class="label">最近更新</div>
+        <div class="value">{{ cert.lastUpdated }}</div>
+      </div>
+    </div>
+  </div>
+
+      </div>
+      <!-- <div class="flex-r">
         <el-pagination
           layout="prev, pager, next"
           hide-on-single-page
@@ -102,15 +97,49 @@
           @next-click="next"
           @current-change="change"
         />
-      </div>
+      </div> -->
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref } from "vue";
+import { ref,getCurrentInstance } from "vue";
 import { Search, Plus, MoreFilled } from "@element-plus/icons-vue";
 import { useRouter } from "vue-router";
+const { proxy } = getCurrentInstance()
+
+
+const getCertInfo = async () => {
+  let res = await proxy.api.cert.getCertInfo()
+  if (res.code == 200) {
+    console.log(res)
+//     const temp_data = [
+//   {
+//     id: 1,
+//     certificationType: '产品碳足迹认证',
+//     tag1: '演示样例',
+//     status: '待提交',
+//     companyName: '浙东碳管理平台演示场站',
+//     industry: '制造业/橡胶和塑料制品业/橡胶制品业/轮胎制造',
+//     organization: '宁波暂时科技认证中心',
+//     productName: '低碳水杯',
+//     venueName: '浙东碳管理平台演示场站',
+//     remark: '无',
+//     checkYear: '2023',
+//     lastUpdated: '2023.10.30 22:59'
+//   },
+// ]
+    // certifications.value = res.data;
+    certifications.value = res.data;
+    console.log(res.data)
+  }
+}
+getCertInfo()
+
+const certifications = ref([
+
+])
+
 
 const year = ref("");
 
@@ -156,6 +185,12 @@ const router = useRouter();
 function newApprove() {
   router.push({ name: "approveCreate" });
 }
+
+const editApprove = (certId) => {
+  console.log(certId)
+  router.push({ name: "approveEdit", params: { id: certId } });
+};
+
 function prev(value) {
   // alert(value);
 }

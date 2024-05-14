@@ -82,10 +82,10 @@ export default {
           path: '/carbon-plan',
           text: '碳排计划管理',
         },
-        // {
-        //   path: '/news',
-        //   text: '行业资讯',
-        // },
+        {
+          path: '/news',
+          text: 'CBAM填报指引',
+        },
         // {
         //   path: '/training/online',
         //   text: '碳咨询服务',
@@ -104,10 +104,10 @@ export default {
         //   path: '/factor',
         //   text: '环境影响因子库',
         // },
-        // {
-        //   path: '/approve',
-        //   text: '我的认证',
-        // },
+        {
+          path: '/approve',
+          text: '我的认证',
+        },
         
       ],
     }
