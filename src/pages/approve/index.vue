@@ -187,6 +187,7 @@ function newApprove() {
 }
 
 const editApprove = (certId) => {
+  console.log(certId)
   router.push({ name: "approveEdit", params: { id: certId } });
 };
 

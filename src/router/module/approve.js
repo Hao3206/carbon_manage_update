@@ -18,7 +18,7 @@ export default [
     },
   },
   {
-    path: "/approve/edit",
+    path: "/approve/edit/:id",
     name: "approveEdit",
     component: () => import("@/pages/approve/edit.vue"),
     meta: {
