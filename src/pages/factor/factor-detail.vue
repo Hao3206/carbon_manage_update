@@ -141,16 +141,16 @@
         >
         </el-table-column>
       </el-table>
-      <!-- <div class="flex-r pt20">
+      <div class="flex-r pt20">
         <el-pagination
           background
           layout="prev, pager, next"
-          :total="900"
+          :total="2000"
           :page-size="20"
           :current-page="curPage"
           @current-change="handleCurrentChange"
         />
-      </div> -->
+      </div>
     </div>
   </div>
   <setFactorVue

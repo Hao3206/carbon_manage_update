@@ -73,15 +73,15 @@
         </el-table-column>
         <el-table-column label="操作">
           <template #default="scope">
-            <el-link class="mr20" type="success" @click="jumpToDetail(scope.row.datasetId)">
+            <el-link class="mr20" type="success" @click="jumpToDetail(scope.row.datasetId,scope.row.nameAbbrEn)">
               详情
             </el-link>
-            <el-link
+            <!-- <el-link
               class="mr20"
               type="success"
               @click="openCreateFactor('preview', scope.$index)"
               >基本信息</el-link
-            >
+            > -->
             <el-link type="success" @click="deleteItem(scope.$index)"
               >删除</el-link
             >
@@ -92,7 +92,7 @@
         <el-pagination
           layout="prev, pager, next"
           hide-on-single-page
-          :total="900"
+          :total="20"
           :page-size="20"
           :current-page="curPage"
           @current-change="handleCurrentChange"
@@ -115,11 +115,14 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import dates from '@/utils/dates.js'
 const { proxy } = getCurrentInstance()
 const router = useRouter()
-const jumpToDetail = (id) => {
+const jumpToDetail = (id,nameAbbrEn) => {
+  console.log(nameAbbrEn)
   router.push({
     name: 'factorDetail',
     query: {
-      id: id
+      id: id,
+      nameAbbrEn:nameAbbrEn
+
     }
   })
 }

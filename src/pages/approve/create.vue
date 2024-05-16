@@ -250,12 +250,12 @@ function back() {
 const selectCertTypeIndex = ref(0);
 const selectCertCompnayIndex = ref(0);
 const images = ref([
-  { url: '/images/cer1.png' },
-  { url: '/images/cer2.png' },
-  { url: '/images/cer3.png' },
-  { url: '/images/cer4.png' },
-  { url: '/images/cer5.png' },
-  { url: '/images/cer6.png' }
+  { url: '/images/1.png' },
+  { url: '/images/2.png' },
+  { url: '/images/3.png' },
+  { url: '/images/4.png' },
+  { url: '/images/5.png' },
+  { url: '/images/6.png' }
 ]);
 
 {/* <img src="@/assets/images/logo.png" alt="" /> */}
@@ -622,7 +622,7 @@ export default {
     position: relative;
     display: flex;
     align-items: center;
-    width: calc(33.333% - 10px);  // 改为每行三个
+    width: calc(16.63% - 10px);  // 改为每行三个
     background: #f2f8f2;
     border: 1px solid #e3ebea;
     border-radius: 6px;
@@ -667,8 +667,9 @@ export default {
     background: url('@/assets/images/approve-create-badge.png') 0 0 /100% no-repeat;
   }
   .card-image {
-  background-size: cover;
-  background-position: center;
+  background-size: contain;  // 背景图片调整为包含在容器内
+  background-position: center;  // 背景图片居中显示
+  background-repeat: no-repeat;  // 避免背景图片重复
   width: 100%;
   height: 230px;  // 确保高度足够
   // border: 1px solid red;  // 调试边框

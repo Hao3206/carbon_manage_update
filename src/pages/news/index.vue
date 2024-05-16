@@ -4,7 +4,7 @@
   <div class="c-card guide-title">
 
     <span class="label">相关文件：</span><br>
-    <span class="attachment-label">附件: 通讯表单 CBAM communication template for installations 23.10.2023.xlsx</span>
+    <span class="attachment-label">附件: CBAM通信表.xlsx</span>
 
     <el-button
               type="primary"
@@ -64,10 +64,10 @@ export default {
 }
 
 const downloadReport = () => {
-  const url = 'path_to_your_file/CBAM_communication_template_for_installations_23.10.2023.xlsx'; // 替换为实际的文件URL
+  const url = 'https://work.tempwill.com/static/CBAM通信表.xlsx'; // 替换为实际的文件URL
   const link = document.createElement('a');
   link.href = url;
-  link.setAttribute('download', 'CBAM communication template for installations 23.10.2023.xlsx'); // 设置下载的文件名
+  link.setAttribute('download', 'CBAM通信表.xlsx'); // 设置下载的文件名
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);

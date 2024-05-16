@@ -5,7 +5,7 @@
         <div class="c-back" @click="goToList">
           <el-icon><Back /></el-icon>
         </div>
-        CPCD
+        {{table_name}}
       </div>
       <div>
         <el-button>
@@ -225,8 +225,9 @@ const filters = ref({
   model4: '',
 })
 filters.value.carbon_library_id = router.currentRoute.value.query.id
+const table_name = router.currentRoute.value.query.nameAbbrEn
 const getFactors = async (page) => {
-  console.log(page)
+  console.log(table_name)
   let res = await proxy.api.examine.getFactorsList({
     ...filters.value,
     page,
